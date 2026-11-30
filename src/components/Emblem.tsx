@@ -1,8 +1,8 @@
 import type { AlgorithmId } from "../lib/ciphers";
 
 /** Hand-drawn cryptographic emblems — one per algorithm. */
-export default function Emblem({ id, size = 26 }: { id: AlgorithmId; size?: number }) {
-  const p = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+export default function Emblem({ id, size = 26, className }: { id: AlgorithmId; size?: number; className?: string }) {
+  const p = { className, width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
   switch (id) {
     case "caesar":

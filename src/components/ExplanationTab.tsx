@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { AlgorithmMeta, Lang } from "../data/types";
 import type { Dict } from "../i18n/ui";
+import MasriCard from "./MasriCard";
 import { Chip, FormulaBox, Reveal, SectionHead, StrengthMeter } from "./ui";
 
 export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta; lang: Lang; t: Dict }) {
@@ -63,6 +64,8 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
           </div>
         </div>
       </Reveal>
+
+      <MasriCard id={meta.id} accent={accent} />
 
       {/* ---------- what is it ---------- */}
       <Reveal delay={0.05}>
