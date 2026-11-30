@@ -3,7 +3,12 @@ import type { AlgorithmMeta, AlgoContent, Localized } from "./types";
 import { contentA } from "./content-a";
 import { contentB } from "./content-b";
 
-const content = { ...contentA, ...contentB } as Record<AlgorithmId, Localized<AlgoContent>>;
+const raw = { ...contentA, ...contentB } as Record<AlgorithmId, Localized<AlgoContent>>;
+
+/** Cipher names always stay in English, even when the interface is Arabic. */
+const content = Object.fromEntries(
+  (Object.keys(raw) as AlgorithmId[]).map((id) => [id, { ...raw[id], ar: { ...raw[id].ar, name: raw[id].en.name } }])
+) as Record<AlgorithmId, Localized<AlgoContent>>;
 
 type Meta = Omit<AlgorithmMeta, "content">;
 
