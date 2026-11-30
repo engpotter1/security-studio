@@ -1,7 +1,7 @@
 import type { Lang } from "../data/types";
 
 const en = {
-  brand: { title: "Security", sub: "Interactive Cipher & Cryptography Studio" },
+  brand: { title: "Shadow Protocol", sub: "Interactive Cipher & Cryptography Studio" },
   nav: {
     studio: "Studio",
     grid: "All algorithms",
@@ -206,7 +206,7 @@ const en = {
 export type Dict = typeof en;
 
 const ar: Dict = {
-  brand: { title: "الأمن السيبراني", sub: "استوديو الشيفرات والتشفير التفاعلي" },
+  brand: { title: "Shadow Protocol", sub: "استوديو الشيفرات والتشفير التفاعلي" },
   nav: {
     studio: "الاستوديو",
     grid: "كل الخوارزميات",
