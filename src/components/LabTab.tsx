@@ -215,9 +215,18 @@ export default function LabTab({ meta, lang, t, text, setText, mode, setMode, ke
               </div>
               <div dir="ltr" className="ltr relative min-h-[74px] overflow-x-auto rounded-xl border bg-black/55 px-3.5 py-3" style={{ borderColor: `${accent}33` }}>
                 {result.output ? (
+                  result.output.length <= 400 && !isHash ? (
+                  <pre dir="ltr" className="mono whitespace-pre-wrap break-all text-[13.5px] sm:text-[14px] font-medium leading-relaxed" style={{ color: accent, textShadow: `0 0 20px ${accent}44` }}>
+                    {result.output.split("").map((ch, i) => (
+                      <motion.span key={`${i}-${ch}`} initial={{ opacity: 0, y: -7, scale: 1.4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }} transition={{ duration: 0.28, delay: Math.min(i, 30) * 0.008 }} className="inline-block whitespace-pre">
+                        {ch}
+                      </motion.span>
+                    ))}
+                  </pre>
+                ) : (
                   <motion.pre key={result.output.slice(0, 40)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mono whitespace-pre-wrap break-all text-[13.5px] sm:text-[14px] font-medium leading-relaxed" style={{ color: accent, textShadow: `0 0 20px ${accent}44` }}>
                     {result.output}
-                  </motion.pre>
+                  </motion.pre>)
                 ) : (
                   <span className="mono text-[13px] text-white/25">{t.lab.resultEmpty}</span>
                 )}
