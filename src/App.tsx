@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { UI } from "./i18n/ui";
 import type { Lang } from "./data/types";
 import { ALGORITHMS, DEFAULT_TEXT, byId } from "./data/algorithms";
@@ -16,11 +16,14 @@ const GOLD = "#F5B82E";
 
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
-  const [lang, setLang] = useState<Lang>(() => (typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("ar") ? "ar" : "en"));
+  const [lang, setLang] = useState<Lang>("en"); // English is always the default; Arabic is a toggle
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [current, setCurrent] = useState<AlgorithmId | null>(null);
   const [tab, setTab] = useState<Tab>("explain");
   const [labs, setLabs] = useState<Partial<Record<AlgorithmId, LabState>>>({});
+
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.3 });
 
   const t = UI[lang];
   const meta = current ? byId(current) : null;
@@ -95,6 +98,8 @@ export default function App() {
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden">
       {!introDone && <IntroScreen onDone={() => setIntroDone(true)} />}
+
+      <motion.div className="scroll-progress" style={{ scaleX: progress }} />
 
       <Ambient accent={accent} theme={theme} />
 
