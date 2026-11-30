@@ -48,10 +48,13 @@ export default function Studio({
 
   return (
     <div className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-9 pb-24 overflow-x-hidden">
-      <button onClick={onBack} className="group mt-4 sm:mt-6 inline-flex items-center gap-2 text-[12px] sm:text-[12.5px] font-semibold text-white/45 transition-colors hover:text-[#F5B82E]">
-        <LayoutGrid size={14} />
-        {t.common.back}
-      </button>
+      <nav aria-label="breadcrumb" className="mt-4 sm:mt-6 flex flex-wrap items-center gap-1.5 text-[12px] sm:text-[12.5px] font-semibold text-white/45">
+        <button onClick={onBack} className="inline-flex items-center gap-1.5 hover:text-[#F5B82E]"><LayoutGrid size={14} />{lang === "ar" ? "الرئيسية" : "Home"}</button>
+        <ChevronRight size={12} className="rtl:-scale-x-100 opacity-50" />
+        <span className="text-white/70">{meta.n}. {c.name}</span>
+        <ChevronRight size={12} className="rtl:-scale-x-100 opacity-50" />
+        <span style={{ color: accent }}>{tab === "explain" ? t.tabs.explain : t.tabs.lab}</span>
+      </nav>
 
       {/* ============================ header ============================ */}
       <motion.div key={meta.id} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 0.8, 0.24, 1] }}>
@@ -120,6 +123,17 @@ export default function Studio({
           </div>
         </div>
       </motion.div>
+
+      
+      {tab === "explain" && (
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-[12px]">
+          <span className="mono uppercase tracking-wider text-white/35">{lang === "ar" ? "اقفز إلى" : "Jump to"}</span>
+          {[["history", lang === "ar" ? "التاريخ والمميزات والعيوب" : "History, Pros & Cons"], ["example", lang === "ar" ? "مثال محلول" : "Worked example"]].map(([id, label]) => (
+            <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })} className="rounded-full border border-white/12 px-3 py-1 text-white/70 hover:text-white" style={{ borderColor: `${accent}44` }}>{label}</button>
+          ))}
+          <button onClick={() => setTab("lab")} className="rounded-full px-3 py-1 font-bold text-black" style={{ background: accent }}>{lang === "ar" ? "افتح المعمل العملي" : "Open the Lab"} →</button>
+        </div>
+      )}
 
       {/* ============================ body ============================ */}
       <div className="mt-6 sm:mt-8">

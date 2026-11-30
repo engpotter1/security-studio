@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Languages, LayoutGrid, Moon, Sun } from "lucide-react";
+import { Home, Languages, LayoutGrid, Moon, Sun } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
 import { ALGORITHMS } from "../data/algorithms";
@@ -70,25 +70,6 @@ export default function Navbar({
             </span>
           </button>
 
-          <div className="mx-auto hidden items-center gap-1 lg:flex">
-            {ALGORITHMS.map((a) => (
-              <button
-                key={a.id}
-                onClick={() => onPick(a.id)}
-                title={`${a.n}. ${a.content[lang].name}`}
-                className="group relative grid h-9 w-9 place-items-center rounded-lg transition-all duration-300 hover:-translate-y-0.5"
-                style={{
-                  color: current === a.id ? a.accent : theme === "light" ? "rgba(20,25,38,0.45)" : "rgba(255,255,255,0.32)",
-                  background: current === a.id ? `${a.accent}18` : "transparent",
-                  border: `1px solid ${current === a.id ? `${a.accent}44` : "transparent"}`,
-                }}
-              >
-                <Emblem id={a.id} size={18} />
-                <span className="mono absolute -bottom-0.5 end-0.5 text-[7px] opacity-40">{a.n}</span>
-              </button>
-            ))}
-          </div>
-
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {onToggleTheme && (
               <button
@@ -100,8 +81,11 @@ export default function Navbar({
                 {theme === "dark" ? <Sun size={16} className="text-[#F5B82E]" /> : <Moon size={16} className="text-[#1a2030]" />}
               </button>
             )}
-            <button onClick={() => setOpen((v) => !v)} className="btn btn-ghost !px-2.5 !py-2 lg:hidden" aria-label={t.nav.grid}>
-              <LayoutGrid size={16} />
+            <button onClick={onHome} className="btn btn-ghost !px-2.5 sm:!px-3 !py-2 text-[12.5px]" aria-label={lang === "ar" ? "الرئيسية" : "Home"}>
+              <Home size={15} /><span className="hidden sm:inline">{lang === "ar" ? "الرئيسية" : "Home"}</span>
+            </button>
+            <button onClick={() => setOpen((v) => !v)} className="btn btn-ghost !px-2.5 sm:!px-3 !py-2 text-[12.5px]" aria-label={t.nav.grid} aria-expanded={open}>
+              <LayoutGrid size={15} /><span className="hidden sm:inline">{lang === "ar" ? "كل الشفرات (11)" : "All ciphers (11)"}</span>
             </button>
             <button onClick={onToggleLang} className="btn btn-gold !px-3 sm:!px-4 !py-2 sm:!py-2.5 text-[12.5px] sm:text-[14px]" title={t.nav.langTitle}>
               <Languages size={14} className="sm:w-[15px] sm:h-[15px]" />
@@ -114,11 +98,11 @@ export default function Navbar({
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
-            className={`overflow-hidden border-t backdrop-blur-xl lg:hidden ${
+            className={`overflow-hidden border-t backdrop-blur-xl ${
               theme === "light" ? "border-black/8 bg-[#F5F3EC]/95" : "border-white/6 bg-[#0B0D14]/95"
             }`}
           >
-            <div className="grid grid-cols-2 gap-2 p-3 sm:p-4 sm:grid-cols-3 max-h-[60vh] overflow-y-auto">
+            <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-2 p-3 sm:p-4 sm:grid-cols-3 lg:grid-cols-4 max-h-[60vh] overflow-y-auto">
               {ALGORITHMS.map((a) => (
                 <button
                   key={a.id}

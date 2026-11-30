@@ -16,6 +16,7 @@ import {
 import type { AlgorithmMeta, Lang } from "../data/types";
 import type { Dict } from "../i18n/ui";
 import MasriCard from "./MasriCard";
+import HistoryProsCons from "./HistoryProsCons";
 import { Chip, FormulaBox, Reveal, SectionHead, StrengthMeter } from "./ui";
 
 export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta; lang: Lang; t: Dict }) {
@@ -66,6 +67,7 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
       </Reveal>
 
       <MasriCard id={meta.id} accent={accent} />
+      <HistoryProsCons meta={meta} lang={lang} />
 
       {/* ---------- what is it ---------- */}
       <Reveal delay={0.05}>
@@ -147,7 +149,7 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
 
       {/* ---------- worked example ---------- */}
       <Reveal delay={0.05}>
-        <section>
+        <section id="example" className="scroll-mt-28">
           <SectionHead kicker="04" title={t.sections.example} accent={accent} icon={<Scale size={17} />} />
           <div className="glass overflow-hidden rounded-2xl">
             <div className="flex flex-wrap items-center gap-3 border-b border-white/6 px-4 py-3">
