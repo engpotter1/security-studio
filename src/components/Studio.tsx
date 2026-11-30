@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, BookOpenText, FlaskConical, LayoutGrid } from "lucide-react";
+import { ChevronLeft, ChevronRight, BookOpenText, FlaskConical, LayoutGrid } from "lucide-react";
 import type { AlgorithmMeta, Lang } from "../data/types";
 import type { Dict } from "../i18n/ui";
 import { ALGORITHMS } from "../data/algorithms";
@@ -133,7 +133,7 @@ export default function Studio({
       {/* ============================ prev / next ============================ */}
       <div className="mt-10 sm:mt-12 grid gap-3 sm:grid-cols-2">
         <button onClick={() => onPick(prev.id)} className="group glass flex items-center gap-3 sm:gap-4 rounded-2xl p-3.5 sm:p-4 text-start transition-all duration-300 hover:-translate-y-0.5" style={{ borderColor: "rgba(255,255,255,0.07)" }}>
-          <ArrowLeft size={16} className="shrink-0 text-white/30 transition-colors group-hover:text-white/70 rtl:rotate-180" />
+          <ChevronLeft size={18} className="arrow-nudge-start shrink-0 text-white/30 transition-all duration-300 group-hover:text-white/80 rtl:-scale-x-100" />
           <span className="min-w-0 flex-1">
             <span className="mono block text-[9.5px] sm:text-[10px] uppercase tracking-[0.18em] text-white/28">prev · {String(prev.n).padStart(2, "0")}</span>
             <span className="block truncate text-[13.5px] sm:text-[14.5px] font-bold text-white/80">{prev.content[lang].name}</span>
@@ -151,7 +151,7 @@ export default function Studio({
             <span className="mono block text-[9.5px] sm:text-[10px] uppercase tracking-[0.18em] text-white/28">next · {String(next.n).padStart(2, "0")}</span>
             <span className="block truncate text-[13.5px] sm:text-[14.5px] font-bold text-white/80">{next.content[lang].name}</span>
           </span>
-          <ArrowRight size={16} className="shrink-0 text-white/30 transition-colors group-hover:text-white/70 rtl:rotate-180 sm:order-first" />
+          <ChevronRight size={18} className="arrow-nudge-end shrink-0 text-white/30 transition-all duration-300 group-hover:text-white/80 rtl:-scale-x-100 sm:order-first" />
         </button>
       </div>
     </div>

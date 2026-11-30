@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, BookOpen, FlaskConical, MousePointerClick, Radio } from "lucide-react";
+import { ChevronDown, ArrowUpRight, BookOpen, FlaskConical, MousePointerClick, Radio } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang, CategoryKey } from "../data/types";
 import { ALGORITHMS, CATEGORY_ORDER } from "../data/algorithms";
@@ -67,9 +67,9 @@ export default function Home({ t, lang, onPick }: { t: Dict; lang: Lang; onPick:
 
           <Reveal delay={0.18}>
             <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-              <button onClick={() => onPick(ALGORITHMS[0].id)} className="btn btn-gold !px-5 sm:!px-6 !py-3 !text-[13.5px] sm:!text-[14px] w-full sm:w-auto justify-center">
+              <button onClick={() => onPick(ALGORITHMS[0].id)} className="group btn btn-gold !px-5 sm:!px-6 !py-3 !text-[13.5px] sm:!text-[14px] w-full sm:w-auto justify-center">
                 <FlaskConical size={16} /> {t.home.ctaPrimary}
-                <ArrowUpRight size={15} className="rtl:rotate-90" />
+                <ArrowUpRight size={15} className="rtl:-scale-x-100 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
               <a href="#how" className="btn btn-ghost !px-5 !py-3 !text-[13.5px] sm:!text-[14px] w-full sm:w-auto justify-center text-center">
                 <BookOpen size={15} /> {t.home.ctaSecondary}
@@ -124,7 +124,7 @@ export default function Home({ t, lang, onPick }: { t: Dict; lang: Lang; onPick:
                     <span className="rounded-lg border border-white/8 bg-black/45 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[12px] sm:text-[13px] text-white/70 truncate">{SAMPLE}</span>
                   </div>
                   <div className="flex items-center justify-center text-white/20">
-                    <motion.span animate={{ y: [0, 3, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>↓</motion.span>
+                    <motion.span animate={{ y: [0, 5, 0], opacity: [0.35, 1, 0.35] }} transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}><ChevronDown size={18} /></motion.span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-[45px] sm:w-[52px] shrink-0 text-[9.5px] sm:text-[10px] uppercase tracking-wider text-white/30">output</span>

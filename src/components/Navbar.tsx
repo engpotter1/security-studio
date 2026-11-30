@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Languages, LayoutGrid, Moon, ShieldHalf, Sun } from "lucide-react";
+import { Languages, LayoutGrid, Moon, Sun } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
 import { ALGORITHMS } from "../data/algorithms";
@@ -61,7 +61,7 @@ export default function Navbar({
               className="relative grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl border transition-all duration-300 group-hover:scale-105"
               style={{ borderColor: `${accent}55`, background: `linear-gradient(150deg, ${accent}22, transparent)`, color: accent }}
             >
-              <ShieldHalf size={17} className="sm:w-[19px] sm:h-[19px]" />
+              <img src="/logo-sm.png" alt="" className="h-full w-full rounded-[10px] object-cover" draggable={false} />
               <span className="absolute inset-0 rounded-xl opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:anim-ring" style={{ boxShadow: `0 0 0 1px ${accent}66` }} />
             </span>
             <span className="leading-tight truncate">
