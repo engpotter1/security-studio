@@ -1,24 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { Lock } from "lucide-react";
 import { UI } from "./i18n/ui";
 import type { Lang } from "./data/types";
 import { ALGORITHMS, DEFAULT_TEXT, byId } from "./data/algorithms";
 import { defaultKey, type AlgorithmId, type KeyState, type Mode } from "./lib/ciphers";
 import Ambient from "./components/Ambient";
-import Navbar from "./components/Navbar";
+import Navbar, { type View } from "./components/Navbar";
 import Home from "./components/Home";
+import Playground from "./components/Playground";
+import About from "./components/About";
 import Studio, { type Tab } from "./components/Studio";
 import IntroScreen from "./components/IntroScreen";
 
 type LabState = { text: string; mode: Mode; key: KeyState };
 
-const GOLD = "#F5B82E";
+const CYAN = "#22d3ee";
 
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
   const [lang, setLang] = useState<Lang>("en"); // English is always the default; Arabic is a toggle
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [current, setCurrent] = useState<AlgorithmId | null>(null);
+  const [view, setView] = useState<View>("home");
+  const [current, setCurrent] = useState<AlgorithmId | null>(null); // deep-dive studio
   const [tab, setTab] = useState<Tab>("explain");
   const [labs, setLabs] = useState<Partial<Record<AlgorithmId, LabState>>>({});
 
@@ -27,7 +31,7 @@ export default function App() {
 
   const t = UI[lang];
   const meta = current ? byId(current) : null;
-  const accent = meta?.accent ?? GOLD;
+  const accent = meta?.accent ?? CYAN;
 
   /* ---------- direction + document language ---------- */
   useEffect(() => {
@@ -42,7 +46,7 @@ export default function App() {
     document.documentElement.classList.toggle("light", theme === "light");
   }, [theme]);
 
-  /* ---------- per-algorithm lab state ---------- */
+  /* ---------- per-algorithm lab state (deep-dive studio) ---------- */
   const lab: LabState = useMemo(() => {
     if (!current) return { text: "", mode: "encrypt", key: defaultKey };
     return labs[current] ?? { text: DEFAULT_TEXT[current], mode: "encrypt", key: { ...defaultKey } };
@@ -59,18 +63,25 @@ export default function App() {
     [current]
   );
 
-  const pick = useCallback((id: AlgorithmId) => {
+  const goView = useCallback((v: View) => {
+    setCurrent(null);
+    setView(v);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const openDeep = useCallback((id: AlgorithmId) => {
     setCurrent(id);
     setTab("explain");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  const home = useCallback(() => {
+  const closeDeep = useCallback(() => {
     setCurrent(null);
+    setView("tools");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  /* ---------- keyboard navigation ---------- */
+  /* ---------- keyboard navigation inside the deep-dive ---------- */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
@@ -79,12 +90,12 @@ export default function App() {
       const i = ALGORITHMS.findIndex((a) => a.id === current);
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        pick(ALGORITHMS[(i + (lang === "ar" ? -1 : 1) + ALGORITHMS.length) % ALGORITHMS.length].id);
+        openDeep(ALGORITHMS[(i + (lang === "ar" ? -1 : 1) + ALGORITHMS.length) % ALGORITHMS.length].id);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        pick(ALGORITHMS[(i + (lang === "ar" ? 1 : -1) + ALGORITHMS.length) % ALGORITHMS.length].id);
+        openDeep(ALGORITHMS[(i + (lang === "ar" ? 1 : -1) + ALGORITHMS.length) % ALGORITHMS.length].id);
       } else if (e.key === "Escape") {
-        home();
+        closeDeep();
       } else if (e.key.toLowerCase() === "l") {
         setTab("lab");
       } else if (e.key.toLowerCase() === "e") {
@@ -93,11 +104,11 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [current, lang, pick, home]);
+  }, [current, lang, openDeep, closeDeep]);
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden">
-      {!introDone && <IntroScreen onDone={() => setIntroDone(true)} />}
+      {!introDone && <IntroScreen onDone={() => setIntroDone(true)} t={t} />}
 
       <motion.div className="scroll-progress" style={{ scaleX: progress }} />
 
@@ -106,10 +117,9 @@ export default function App() {
       <Navbar
         t={t}
         lang={lang}
-        accent={accent}
-        current={current}
-        onHome={home}
-        onPick={pick}
+        view={view}
+        deep={current !== null}
+        onView={goView}
         onToggleLang={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
         theme={theme}
         onToggleTheme={() => setTheme((th) => (th === "dark" ? "light" : "dark"))}
@@ -117,7 +127,7 @@ export default function App() {
 
       <AnimatePresence mode="wait">
         <motion.main
-          key={current ?? "home"}
+          key={current ?? view}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
@@ -131,8 +141,8 @@ export default function App() {
               t={t}
               tab={tab}
               setTab={setTab}
-              onBack={home}
-              onPick={pick}
+              onBack={closeDeep}
+              onPick={openDeep}
               text={lab.text}
               setText={(s) => patchLab({ text: s })}
               mode={lab.mode}
@@ -140,11 +150,23 @@ export default function App() {
               keyState={lab.key}
               setKeyState={(k) => patchLab({ key: k })}
             />
+          ) : view === "tools" ? (
+            <Playground t={t} lang={lang} onDeep={openDeep} />
+          ) : view === "about" ? (
+            <About t={t} />
           ) : (
-            <Home t={t} lang={lang} onPick={pick} />
+            <Home t={t} lang={lang} onStart={() => goView("tools")} />
           )}
         </motion.main>
       </AnimatePresence>
+
+      {/* footer */}
+      <footer className="relative mt-6 border-t border-cyan-400/15 py-8">
+        <div className="mono flex items-center justify-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.4em] text-cyan-300/70" dir="ltr">
+          <Lock size={13} className="text-cyan-400" style={{ filter: "drop-shadow(0 0 6px rgba(34,211,238,0.9))" }} />
+          {t.footer2.tag}
+        </div>
+      </footer>
     </div>
   );
 }
