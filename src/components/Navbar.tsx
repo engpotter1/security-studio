@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Home, Languages, Moon, Sun, UserRound, Wrench } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
-import { LOGO_URL } from "../assets";
+import { LOGO_URL } from "../assets-logo";
 
 export type View = "home" | "tools" | "about";
 
