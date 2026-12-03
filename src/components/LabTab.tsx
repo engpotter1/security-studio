@@ -49,6 +49,7 @@ import {
   VigenereStream,
   XorViz,
 } from "./viz";
+import { useAccent } from "../lib/accent";
 
 type Props = {
   meta: AlgorithmMeta;
@@ -71,7 +72,7 @@ const MATRIX_PRESETS: { label: string; size: 2 | 3; m: number[] }[] = [
 ];
 
 export default function LabTab({ meta, lang, t, text, setText, mode, setMode, keyState, setKeyState }: Props) {
-  const accent = meta.accent;
+  const accent = useAccent(meta.accent);
   const c = meta.content[lang];
   const isHash = meta.id === "sha256";
   const [traceOpen, setTraceOpen] = useState(true);
@@ -140,7 +141,7 @@ export default function LabTab({ meta, lang, t, text, setText, mode, setMode, ke
                       style={{ color: mode === m ? "#141003" : "rgba(255,255,255,0.55)" }}
                     >
                       {mode === m && (
-                        <motion.span layoutId={`mode-${meta.id}`} className="absolute inset-0 rounded-[9px]" style={{ background: `linear-gradient(160deg,#ffd97a,${accent} 60%,#c98d13)` }} transition={{ type: "spring", stiffness: 380, damping: 30 }} />
+                        <motion.span layoutId={`mode-${meta.id}`} className="absolute inset-0 rounded-[9px]" style={{ background: `linear-gradient(160deg,#a5f3fc,${accent} 60%,#0891b2)` }} transition={{ type: "spring", stiffness: 380, damping: 30 }} />
                       )}
                       <span className="relative flex items-center gap-1.5">
                         {m === "encrypt" ? <Lock size={13} /> : <LockOpen size={13} />}
@@ -586,7 +587,7 @@ function KeyControls(props: {
           })}
         </div>
         <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/8 bg-white/[0.02] px-3 py-2.5 transition-colors hover:border-white/16">
-          <input type="checkbox" checked={keyState.pad} onChange={(e) => set({ pad: e.target.checked })} className="h-4 w-4 accent-[#F5B82E]" />
+          <input type="checkbox" checked={keyState.pad} onChange={(e) => set({ pad: e.target.checked })} className="h-4 w-4 accent-[#22D3EE]" />
           <span className="text-[12.5px] text-white/65">{t.lab.padOption}</span>
         </label>
       </div>
@@ -652,7 +653,7 @@ function KeyControls(props: {
                 next[i] = mod(parseInt(e.target.value || "0", 10), 26);
                 set({ matrix: next });
               }}
-              className="mono h-12 rounded-lg border bg-black/50 text-center text-[15px] font-bold outline-none transition-all focus:border-[#F5B82E]"
+              className="mono h-12 rounded-lg border bg-black/50 text-center text-[15px] font-bold outline-none transition-all focus:border-[#22D3EE]"
               style={{ borderColor: `${accent}33`, color: accent }}
             />
           ))}
