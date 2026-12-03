@@ -2,8 +2,10 @@ import { motion } from "framer-motion";
 import { Lightbulb, MessageCircle, ShieldAlert, Wand2 } from "lucide-react";
 import type { AlgorithmId } from "../lib/ciphers";
 import { MASRI } from "../data/masri";
+import { useAccent } from "../lib/accent";
 
-export default function MasriCard({ id, accent }: { id: AlgorithmId; accent: string }) {
+export default function MasriCard({ id, accent: darkAccent }: { id: AlgorithmId; accent: string }) {
+  const accent = useAccent(darkAccent);
   const m = MASRI[id];
   const rows = [
     { icon: Lightbulb, label: "الفكرة ببساطة", text: m.simple },
