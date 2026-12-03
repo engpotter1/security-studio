@@ -190,9 +190,29 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         isLight ? "bg-[#F5F3EC]" : "bg-[#0B0D14]"
       }`}
     >
+      <img
+        src={scene}
+        alt=""
+        aria-hidden
+        draggable={false}
+        className="anim-kenburns absolute inset-0 h-full w-full object-cover"
+        style={{ objectPosition: "50% 38%" }}
+      />
+      {/* glow pulse over the laptop lock */}
       <div
-        className="absolute inset-0 bg-cover bg-no-repeat"
-        style={{ backgroundImage: `url(${scene})`, backgroundPosition: "50% 38%" }}
+        aria-hidden
+        className="anim-lockpulse absolute rounded-full mix-blend-screen"
+        style={{
+          left: "58%", top: "52%", width: "18vw", height: "18vw", minWidth: 120, minHeight: 120,
+          background: "radial-gradient(circle, rgba(56,224,255,0.5), transparent 65%)",
+          filter: "blur(18px)",
+        }}
+      />
+      {/* drifting scan line */}
+      <div
+        aria-hidden
+        className="anim-scanline absolute inset-x-0 h-[2px] opacity-25"
+        style={{ background: "linear-gradient(90deg, transparent, rgba(103,232,249,0.8) 50%, transparent)" }}
       />
       <div
         className="absolute inset-0"
