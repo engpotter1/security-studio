@@ -5,7 +5,7 @@ import { HAMZA_AVATAR_URL } from "../assets-avatar-hamza";
 import { MAHMOUD_AVATAR_URL } from "../assets-avatar-mahmoud";
 
 const TEAM: { name: string; photo?: string; pos?: string }[] = [
-  { name: "Mohamed Ibrahim" },
+  { name: "Mohammed Ebrahim" },
   { name: "Mahmoud Emam", photo: MAHMOUD_AVATAR_URL, pos: "50% 46%" },
   { name: "Hamza Nashy", photo: HAMZA_AVATAR_URL, pos: "50% 45%" },
   { name: "Omar Mahmoud" },
@@ -188,13 +188,13 @@ export default function About({ t }: { t: Dict }) {
             <Crown size={12} /> {t.about2.leader}
           </motion.span>
           <div className="mt-5 flex justify-center">
-            <HaloAvatar size={96} name="Mohammed Selima" />
+            <HaloAvatar size={96} name="Mohammed Seleema" />
           </div>
           <span
             className="mt-4 block text-[19px] font-extrabold tracking-wide text-white light:text-slate-900"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            Mohammed Selima
+            Mohammed Seleema
           </span>
           <span className="mono mt-1.5 block text-[10px] uppercase tracking-[0.3em] text-cyan-300/70 light:text-teal-700/70">
             Shadow Protocol
