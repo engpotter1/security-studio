@@ -104,7 +104,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
   return (
     <div
       onClick={finish}
-      className="fixed inset-0 z-[999] overflow-hidden cursor-pointer select-none"
+      className="intro-failsafe fixed inset-0 z-[999] overflow-hidden cursor-pointer select-none"
       style={{
         background: "#000",
         display: gone ? "none" : undefined,
@@ -166,6 +166,8 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           0%, 100% { filter: drop-shadow(0 0 18px rgba(34,211,238,.45)); }
           50% { filter: drop-shadow(0 0 34px rgba(34,211,238,.75)); }
         }
+        @keyframes intro-gone { to { visibility: hidden; } }
+        .intro-failsafe { animation: intro-gone 0.01s linear 6.8s forwards; }
         @keyframes ambient-star {
           0%, 100% { opacity: .12; }
           50% { opacity: .55; }
