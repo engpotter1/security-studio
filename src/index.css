@@ -334,6 +334,14 @@
 .anim-spin-slow { animation: spin-slow 26s linear infinite; }
 .anim-dash { stroke-dasharray: 6 10; animation: dash-move 6s linear infinite; }
 .anim-flicker { animation: flicker 5s ease-in-out infinite; }
+@keyframes gridDrift { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(44px,44px,0); } }
+.anim-grid-drift { animation: gridDrift 26s linear infinite; will-change: transform; }
+@keyframes orbDriftA { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6vw,4vh,0) scale(1.12); } }
+.anim-orb-a { animation: orbDriftA 34s ease-in-out infinite; will-change: transform; }
+@keyframes orbDriftB { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-5vw,-5vh,0) scale(1.15); } }
+.anim-orb-b { animation: orbDriftB 44s ease-in-out infinite; will-change: transform; }
+@keyframes orbDriftC { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(5vw,-6vh,0) scale(1.1); } }
+.anim-orb-c { animation: orbDriftC 52s ease-in-out infinite; will-change: transform; }
 
 .grid-bg {
   background-image:
