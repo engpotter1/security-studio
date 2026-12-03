@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Dict } from "../i18n/ui";
-import { LOGO_URL } from "../assets";
+import { LOGO_URL } from "../assets-logo";
 
 const DURATION = 3800;
 
