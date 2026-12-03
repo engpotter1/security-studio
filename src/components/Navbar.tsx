@@ -101,7 +101,7 @@ export default function Navbar({
             {onToggleTheme && (
               <button
                 onClick={onToggleTheme}
-                className="hidden h-[34px] w-[34px] cursor-pointer place-items-center rounded-full border border-cyan-400/25 bg-black/40 text-cyan-300 transition-colors hover:bg-cyan-400/10 light:border-teal-600/25 light:bg-white/70 light:text-teal-700 min-[420px]:grid"
+                className="grid h-[34px] w-[34px] shrink-0 cursor-pointer place-items-center rounded-full border border-cyan-400/25 bg-black/40 text-cyan-300 transition-colors hover:bg-cyan-400/10 light:border-teal-600/25 light:bg-white/70 light:text-teal-700"
               >
                 {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
               </button>
