@@ -70,7 +70,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
   const runLabel = isHash ? t.pg.runHash : mode === "encrypt" ? t.pg.runEnc : t.pg.runDec;
 
   const inputCls =
-    "mono w-full rounded-md border border-white/12 bg-black/60 px-3.5 py-2.5 text-[14px] text-cyan-100 outline-none transition-colors placeholder:text-white/25 focus:border-cyan-400/70";
+    "mono w-full rounded-xl border border-white/12 bg-black/60 px-3.5 py-2.5 text-[14px] text-cyan-100 outline-none transition-colors placeholder:text-white/25 focus:border-cyan-400/70 focus:shadow-[0_0_0_3px_rgba(34,211,238,0.12)]";
   const labelCls = "mono mb-1.5 block text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300/80";
 
   const keyControls = useMemo(() => {
@@ -190,7 +190,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, delay: 0.08 }}
-        className="mt-8 rounded-xl border border-cyan-400/20 bg-[#0a0e15]/90 p-5 sm:p-8"
+        className="mt-8 rounded-3xl border border-cyan-400/20 bg-[#0a0e15]/90 p-5 sm:p-8"
         style={{ boxShadow: "0 24px 70px -40px rgba(0,0,0,1), inset 0 0 60px -50px rgba(34,211,238,0.4)" }}
       >
         {/* algorithm + operation */}
@@ -207,7 +207,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
           </div>
           <div>
             <label className={labelCls}>{t.pg.selectOp}</label>
-            <div className="flex overflow-hidden rounded-md border border-white/12" role="group">
+            <div className="flex overflow-hidden rounded-xl border border-white/12" role="group">
               {isHash ? (
                 <span className="mono flex-1 bg-cyan-400 px-3 py-2.5 text-center text-[12.5px] font-bold uppercase tracking-[0.14em] text-black">{t.pg.hashOp}</span>
               ) : (
@@ -248,34 +248,38 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
           <motion.button
             onClick={run}
             whileTap={{ scale: 0.98 }}
-            className="mono inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-cyan-400 px-6 py-3 text-[13.5px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-cyan-300"
+            className="mono inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-cyan-400 px-6 py-3 text-[13.5px] font-bold uppercase tracking-[0.2em] text-black transition hover:bg-cyan-300"
             style={{ boxShadow: "0 0 26px -8px rgba(34,211,238,0.8)" }}
           >
             <Play size={15} /> {runLabel}
           </motion.button>
           <button
             onClick={clear}
-            className="mono inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-white/15 bg-black/40 px-6 py-3 text-[12.5px] font-bold uppercase tracking-[0.18em] text-white/60 transition hover:border-white/35 hover:text-white"
+            className="mono inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/40 px-6 py-3 text-[12.5px] font-bold uppercase tracking-[0.18em] text-white/60 transition hover:border-white/35 hover:text-white"
           >
             <Eraser size={15} /> {t.pg.clear}
           </button>
         </div>
 
         {/* result */}
-        <div ref={resultRef} className="mt-7 rounded-lg border border-dashed border-cyan-400/45 bg-cyan-400/[0.04] p-4 sm:p-5">
+        <div ref={resultRef} className="mt-7 rounded-2xl border border-dashed border-cyan-400/45 bg-cyan-400/[0.04] p-4 sm:p-5">
           <div className={labelCls}>{t.pg.result}</div>
-          <div
-            className={`mono min-h-[54px] w-full rounded-md bg-black px-4 py-3.5 text-[14px] leading-relaxed break-all ${
+          <motion.div
+            key={result.error ?? result.out ?? "empty"}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className={`mono min-h-[54px] w-full rounded-xl bg-black px-4 py-3.5 text-[14px] leading-relaxed break-all ${
               result.error ? "text-rose-300" : result.out ? "text-cyan-200" : "text-white/30"
             }`}
             dir="auto"
           >
             {result.error ?? (result.out || t.pg.resultPh)}
-          </div>
+          </motion.div>
           <button
             onClick={copy}
             disabled={!result.out}
-            className={`mono mt-3 inline-flex items-center gap-2 rounded-md border px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.16em] transition ${
+            className={`mono mt-3 inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.16em] transition ${
               result.out
                 ? "cursor-pointer border-cyan-400/60 text-cyan-300 hover:bg-cyan-400/10"
                 : "cursor-not-allowed border-white/10 text-white/25"
@@ -286,7 +290,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
         </div>
 
         {/* algorithm info */}
-        <div className="mt-7 rounded-lg border border-cyan-400/25 bg-[#0a1018]/80 p-5 sm:p-6">
+        <div className="mt-7 rounded-2xl border border-cyan-400/25 bg-[#0a1018]/80 p-5 sm:p-6">
           <div className="flex items-center gap-2 text-[15px] font-bold tracking-[0.14em] text-cyan-300" style={{ fontFamily: "var(--font-display)" }}>
             <Info size={17} /> {t.pg.infoTitle}
           </div>
@@ -306,7 +310,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
           </div>
           <button
             onClick={() => onDeep(id)}
-            className="mono mt-5 inline-flex cursor-pointer items-center gap-2 rounded-md border border-cyan-400/50 px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.16em] text-cyan-300 transition hover:bg-cyan-400/10"
+            className="mono mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-cyan-400/50 px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.16em] text-cyan-300 transition hover:bg-cyan-400/10"
           >
             <BookOpenText size={14} /> {t.pg.deep}
           </button>
