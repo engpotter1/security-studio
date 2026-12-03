@@ -20,6 +20,8 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
     let h = 0;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let particles: P[] = [];
+    type Col = { x: number; y: number; speed: number; size: number; chars: string[] };
+    let cols: Col[] = [];
     const mouse = { x: -9999, y: -9999 };
     let raf = 0;
 
@@ -44,6 +46,19 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       seed();
+      const colCount = Math.max(10, Math.min(30, Math.round(w / 26)));
+      const gap = w / colCount;
+      cols = Array.from({ length: colCount }, (_, i) => {
+        const size = 12;
+        const len = 6 + Math.floor(Math.random() * 10);
+        return {
+          x: gap * i + gap / 2,
+          y: Math.random() * h,
+          speed: 0.18 + Math.random() * 0.35,
+          size,
+          chars: Array.from({ length: len }, () => (Math.random() > 0.5 ? "1" : "0")),
+        };
+      });
     };
 
     const hexToRgb = (hex: string) => {
@@ -55,6 +70,27 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       ctx.clearRect(0, 0, w, h);
       const isLight = themeRef.current === "light";
       const [cr, cg, cb] = isLight ? [13, 148, 136] : hexToRgb(accentRef.current);
+
+      // binary rain: soft drifting 0/1 columns
+      const rainAlpha = isLight ? 0.16 : 0.2;
+      ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      for (const c of cols) {
+        if (!reduced) {
+          c.y += c.speed;
+          if (c.y - c.chars.length * c.size > h + 40) {
+            c.y = -20;
+            if (Math.random() > 0.6) c.chars = c.chars.map(() => (Math.random() > 0.5 ? "1" : "0"));
+          }
+        }
+        for (let k = 0; k < c.chars.length; k++) {
+          const cy = c.y - k * c.size;
+          if (cy < -20 || cy > h + 20) continue;
+          const fade = 1 - k / c.chars.length;
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},${(rainAlpha * fade).toFixed(3)})`;
+          ctx.fillText(c.chars[k], c.x, cy);
+        }
+      }
 
       for (const p of particles) {
         if (!reduced) {
@@ -114,6 +150,16 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
 
     resize();
     draw();
+
+    const onVis = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+      } else {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(draw);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
     window.addEventListener("resize", resize);
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseout", onLeave);
@@ -122,6 +168,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseout", onLeave);
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
 
