@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 
 const DURATION = 4800;
@@ -56,6 +56,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
 
   // binary 0/1 rain, inspired by the reference intro's falling-code backdrop
   useEffect(() => {
+    try {
     const canvas = rainRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -95,6 +96,9 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
     ctx.fillRect(0, 0, w, h);
     tick();
     return () => cancelAnimationFrame(raf);
+    } catch {
+      return undefined;
+    }
   }, []);
 
   return (
