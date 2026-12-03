@@ -1,35 +1,32 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Home, Languages, LayoutGrid, Moon, Sun } from "lucide-react";
+import { Home, Languages, Moon, Sun, UserRound, Wrench } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
-import { ALGORITHMS } from "../data/algorithms";
-import type { AlgorithmId } from "../lib/ciphers";
-import Emblem from "./Emblem";
+import { LOGO_URL } from "../assets";
+
+export type View = "home" | "tools" | "about";
 
 export default function Navbar({
   t,
   lang,
-  onHome,
-  onPick,
-  current,
+  view,
+  deep,
+  onView,
   onToggleLang,
-  accent,
   theme = "dark",
   onToggleTheme,
 }: {
   t: Dict;
   lang: Lang;
-  onHome: () => void;
-  onPick: (id: AlgorithmId) => void;
-  current: AlgorithmId | null;
+  view: View;
+  deep: boolean;
+  onView: (v: View) => void;
   onToggleLang: () => void;
-  accent: string;
   theme?: "dark" | "light";
   onToggleTheme?: () => void;
 }) {
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -37,6 +34,12 @@ export default function Navbar({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const links: { v: View; label: string; icon: typeof Home }[] = [
+    { v: "home", label: t.nav2.home, icon: Home },
+    { v: "tools", label: t.nav2.tools, icon: Wrench },
+    { v: "about", label: t.nav2.about, icon: UserRound },
+  ];
 
   return (
     <motion.header
@@ -50,78 +53,59 @@ export default function Navbar({
           scrolled
             ? theme === "light"
               ? "border-black/8 bg-[#F5F3EC]/85 backdrop-blur-xl"
-              : "border-white/8 bg-[#0B0D14]/85 backdrop-blur-xl"
-            : "border-transparent bg-transparent"
+              : "border-cyan-400/15 bg-black/85 backdrop-blur-xl"
+            : theme === "light"
+              ? "border-transparent bg-transparent"
+              : "border-cyan-400/15 bg-black/70 backdrop-blur-md"
         }`}
-        style={scrolled ? { boxShadow: theme === "light" ? "0 14px 40px -28px rgba(0,0,0,0.25)" : "0 18px 50px -32px rgba(0,0,0,1)" } : undefined}
       >
-        <div className="mx-auto flex h-[64px] sm:h-[68px] max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-9">
-          <button onClick={onHome} className="group flex items-center gap-2.5 sm:gap-3 text-start min-w-0">
-            <span
-              className="relative grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl border transition-all duration-300 group-hover:scale-105"
-              style={{ borderColor: `${accent}55`, background: `linear-gradient(150deg, ${accent}22, transparent)`, color: accent }}
-            >
-              <img src="/logo-sm.png" alt="" className="h-full w-full rounded-[10px] object-cover" draggable={false} />
-              <span className="absolute inset-0 rounded-xl opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:anim-ring" style={{ boxShadow: `0 0 0 1px ${accent}66` }} />
-            </span>
-            <span className="leading-tight truncate">
-              <span className="block text-[13.5px] sm:text-[15px] font-bold tracking-tight text-white/95 truncate">{t.brand.title}</span>
-              <span className="mono block text-[9px] sm:text-[9.5px] uppercase tracking-[0.16em] text-white/35 truncate">{t.brand.sub}</span>
+        <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-2 px-3 sm:h-[66px] sm:gap-4 sm:px-6">
+          {/* brand */}
+          <button onClick={() => onView("home")} className="group flex min-w-0 cursor-pointer items-center gap-2.5 text-start">
+            <img src={LOGO_URL} alt="Shadow Protocol logo" className="h-9 w-9 shrink-0 rounded-md object-cover sm:h-10 sm:w-10" style={{ boxShadow: "0 0 14px -3px rgba(34,211,238,0.55)" }} />
+            <span className="mono truncate text-[13px] font-bold tracking-[0.18em] text-white sm:text-[15px]" dir="ltr">
+              SHADOW <span className="text-cyan-400 italic">PROTOCOL</span>
             </span>
           </button>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* links + toggles */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <nav className="flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-black/40 p-1 sm:gap-1.5 sm:px-1.5">
+              {links.map((l) => {
+                const active = !deep && view === l.v;
+                return (
+                  <button
+                    key={l.v}
+                    onClick={() => onView(l.v)}
+                    className={`mono flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] transition-colors sm:px-3 sm:text-[12px] ${
+                      active ? "bg-cyan-400/15 text-cyan-300" : "text-white/55 hover:text-white"
+                    }`}
+                  >
+                    <l.icon size={13} className="shrink-0" />
+                    <span className="hidden min-[420px]:inline">{l.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <button
+              onClick={onToggleLang}
+              title={t.nav.langTitle}
+              className="mono flex cursor-pointer items-center gap-1 rounded-lg border border-cyan-400/25 bg-black/40 px-2 py-2 text-[11px] font-bold text-cyan-300 transition-colors hover:bg-cyan-400/10 sm:px-2.5"
+            >
+              <Languages size={14} />
+              {t.nav.langBtn}
+            </button>
             {onToggleTheme && (
               <button
                 onClick={onToggleTheme}
-                className="btn btn-ghost !px-2.5 !py-2"
-                title={theme === "dark" ? "Light Mode" : "Dark Mode"}
-                aria-label="Toggle Theme"
+                className="grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-lg border border-cyan-400/25 bg-black/40 text-cyan-300 transition-colors hover:bg-cyan-400/10"
               >
-                {theme === "dark" ? <Sun size={16} className="text-[#F5B82E]" /> : <Moon size={16} className="text-[#1a2030]" />}
+                {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
               </button>
             )}
-            <button onClick={onHome} className="btn btn-ghost !px-2.5 sm:!px-3 !py-2 text-[12.5px]" aria-label={lang === "ar" ? "الرئيسية" : "Home"}>
-              <Home size={15} /><span className="hidden sm:inline">{lang === "ar" ? "الرئيسية" : "Home"}</span>
-            </button>
-            <button onClick={() => setOpen((v) => !v)} className="btn btn-ghost !px-2.5 sm:!px-3 !py-2 text-[12.5px]" aria-label={t.nav.grid} aria-expanded={open}>
-              <LayoutGrid size={15} /><span className="hidden sm:inline">{lang === "ar" ? "كل الشفرات (11)" : "All ciphers (11)"}</span>
-            </button>
-            <button onClick={onToggleLang} className="btn btn-gold !px-3 sm:!px-4 !py-2 sm:!py-2.5 text-[12.5px] sm:text-[14px]" title={t.nav.langTitle}>
-              <Languages size={14} className="sm:w-[15px] sm:h-[15px]" />
-              <span>{t.nav.langBtn}</span>
-            </button>
           </div>
         </div>
-
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            className={`overflow-hidden border-t backdrop-blur-xl ${
-              theme === "light" ? "border-black/8 bg-[#F5F3EC]/95" : "border-white/6 bg-[#0B0D14]/95"
-            }`}
-          >
-            <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-2 p-3 sm:p-4 sm:grid-cols-3 lg:grid-cols-4 max-h-[60vh] overflow-y-auto">
-              {ALGORITHMS.map((a) => (
-                <button
-                  key={a.id}
-                  onClick={() => {
-                    onPick(a.id);
-                    setOpen(false);
-                  }}
-                  className="flex items-center gap-2 rounded-xl border border-white/8 bg-white/[0.02] px-3 py-2 text-start"
-                  style={current === a.id ? { borderColor: `${a.accent}66`, background: `${a.accent}14` } : undefined}
-                >
-                  <span style={{ color: a.accent }}>
-                    <Emblem id={a.id} size={17} />
-                  </span>
-                  <span className="mono text-[11px] font-bold text-white/80 truncate">{a.n}. {a.content[lang].name}</span>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
       </div>
     </motion.header>
   );
