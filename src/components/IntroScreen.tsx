@@ -11,6 +11,7 @@ type Particle = {
 
 export default function IntroScreen({ onDone }: { onDone: () => void }) {
   const [exiting, setExiting] = useState(false);
+  const [gone, setGone] = useState(false);
 
   const particles = useMemo<Particle[]>(() => {
     let seed = 1337;
@@ -35,8 +36,13 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
   }, []);
 
   const finish = () => {
-    setExiting(true);
-    onDone();
+    setExiting((was) => {
+      if (!was) {
+        onDone();
+        setTimeout(() => setGone(true), EXIT_MS);
+      }
+      return true;
+    });
   };
 
   useEffect(() => {
@@ -53,6 +59,8 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       className="fixed inset-0 z-[999] overflow-hidden cursor-pointer select-none"
       style={{
         background: "#000",
+        display: gone ? "none" : undefined,
+        pointerEvents: exiting ? "none" : "auto",
         animation: exiting
           ? `intro-exit ${EXIT_MS}ms cubic-bezier(.6,0,.8,.4) forwards`
           : undefined,
