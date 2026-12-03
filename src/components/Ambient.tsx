@@ -218,7 +218,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         className="absolute inset-0"
         style={{
           background: isLight
-            ? "radial-gradient(120% 90% at 50% 0%, rgba(245,243,236,0.30) 0%, rgba(238,236,228,0.78) 100%)"
+            ? "radial-gradient(120% 90% at 50% 0%, rgba(226,232,244,0.06) 0%, rgba(214,224,240,0.42) 100%)"
             : "radial-gradient(120% 90% at 50% 0%, rgba(4,5,9,0.18) 0%, rgba(4,5,9,0.62) 100%)",
         }}
       />
@@ -243,7 +243,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         className="absolute inset-0"
         style={{
           background: isLight
-            ? "radial-gradient(120% 90% at 50% 0%, transparent 50%, rgba(235,231,220,0.45) 100%)"
+            ? "radial-gradient(120% 90% at 50% 0%, transparent 55%, rgba(214,224,240,0.28) 100%)"
             : "radial-gradient(120% 90% at 50% 0%, transparent 46%, rgba(4,5,9,0.6) 100%)",
         }}
       />
