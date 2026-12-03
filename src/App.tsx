@@ -11,6 +11,7 @@ import Home from "./components/Home";
 import Playground from "./components/Playground";
 import About from "./components/About";
 import Studio, { type Tab } from "./components/Studio";
+import { themedAccent } from "./lib/accent";
 import IntroScreen from "./components/IntroScreen";
 
 type LabState = { text: string; mode: Mode; key: KeyState };
@@ -31,7 +32,7 @@ export default function App() {
 
   const t = UI[lang];
   const meta = current ? byId(current) : null;
-  const accent = meta?.accent ?? CYAN;
+  const accent = themedAccent(meta?.accent ?? CYAN, theme === "light");
 
   /* ---------- direction + document language ---------- */
   useEffect(() => {
@@ -161,8 +162,8 @@ export default function App() {
       </AnimatePresence>
 
       {/* footer */}
-      <footer className="relative mt-6 border-t border-cyan-400/15 py-8">
-        <div className="mono flex items-center justify-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.4em] text-cyan-300/70" dir="ltr">
+      <footer className="relative mt-6 border-t border-cyan-400/15 py-8 light:border-teal-600/20">
+        <div className="mono flex items-center justify-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.4em] text-cyan-300/70 light:text-teal-700" dir="ltr">
           <Lock size={13} className="text-cyan-400" style={{ filter: "drop-shadow(0 0 6px rgba(34,211,238,0.9))" }} />
           {t.footer2.tag}
         </div>
