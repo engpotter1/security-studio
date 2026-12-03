@@ -18,10 +18,11 @@ import type { Dict } from "../i18n/ui";
 import MasriCard from "./MasriCard";
 import HistoryProsCons from "./HistoryProsCons";
 import { Chip, FormulaBox, Reveal, SectionHead, StrengthMeter } from "./ui";
+import { useAccent } from "../lib/accent";
 
 export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta; lang: Lang; t: Dict }) {
   const c = meta.content[lang];
-  const accent = meta.accent;
+  const accent = useAccent(meta.accent);
   const [rawStep, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   // clamp defensively: the reset effect runs after the first render of a new algorithm
@@ -172,7 +173,7 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
             <div className="grid gap-0 lg:grid-cols-12">
               <div className="border-b border-white/6 p-5 lg:col-span-7 lg:border-b-0 lg:border-e">
                 <div className="space-y-2">
-                  <Row label={t.sections.examplePlain} value={c.example.plaintext} accent="#57B8FF" />
+                  <Row label={t.sections.examplePlain} value={c.example.plaintext} accent="#38BDF8" />
                   <Row label={c.example.keyLabel} value={c.example.keyValue} accent={accent} />
                   <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
                   <Row label={t.sections.exampleCipher} value={step >= c.example.steps.length - 1 ? c.example.ciphertext : "• • •"} accent="#38E0B0" strong />
