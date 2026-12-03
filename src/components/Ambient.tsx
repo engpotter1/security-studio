@@ -54,7 +54,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
       const isLight = themeRef.current === "light";
-      const [cr, cg, cb] = isLight ? [180, 125, 16] : hexToRgb(accentRef.current);
+      const [cr, cg, cb] = isLight ? [13, 148, 136] : hexToRgb(accentRef.current);
 
       for (const p of particles) {
         if (!reduced) {
@@ -82,7 +82,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           const dy = a.y - b.y;
           const d = Math.hypot(dx, dy);
           if (d < 145) {
-            const alpha = (1 - d / 145) * (isLight ? 0.16 : 0.2);
+            const alpha = (1 - d / 145) * (isLight ? 0.22 : 0.2);
             ctx.strokeStyle = `rgba(${cr},${cg},${cb},${alpha})`;
             ctx.lineWidth = 0.6;
             ctx.beginPath();
@@ -94,7 +94,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       }
 
       for (const p of particles) {
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${isLight ? 0.45 : 0.5})`;
+        ctx.fillStyle = `rgba(${cr},${cg},${cb},${isLight ? 0.55 : 0.5})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -134,14 +134,20 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         isLight ? "bg-[#F5F3EC]" : "bg-[#0B0D14]"
       }`}
     >
-      <div className={`absolute inset-0 grid-bg ${isLight ? "opacity-70" : "opacity-60"}`} />
       <div
-        className="anim-flicker absolute -top-[22vh] start-[8vw] h-[60vh] w-[60vw] rounded-full opacity-[0.16] blur-[130px]"
+        className={`anim-grid-drift absolute -inset-[44px] grid-bg ${isLight ? "opacity-80" : "opacity-60"}`}
+      />
+      <div
+        className="anim-orb-a absolute -top-[22vh] start-[8vw] h-[60vh] w-[60vw] rounded-full opacity-[0.16] blur-[130px]"
         style={{ background: `radial-gradient(circle, ${accent}, transparent 68%)` }}
       />
       <div
-        className="absolute bottom-[-24vh] end-[-10vw] h-[62vh] w-[52vw] rounded-full opacity-[0.12] blur-[140px]"
-        style={{ background: "radial-gradient(circle, #38BDF8, transparent 70%)" }}
+        className="anim-orb-b absolute bottom-[-24vh] end-[-10vw] h-[62vh] w-[52vw] rounded-full opacity-[0.12] blur-[140px]"
+        style={{ background: `radial-gradient(circle, ${isLight ? "#0EA5A4" : "#38BDF8"}, transparent 70%)` }}
+      />
+      <div
+        className="anim-orb-c absolute top-[38vh] start-[-14vw] h-[46vh] w-[46vw] rounded-full opacity-[0.10] blur-[120px]"
+        style={{ background: "radial-gradient(circle, #22D3EE, transparent 72%)" }}
       />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#22D3EE]/45 to-transparent" />
       <canvas ref={ref} className="absolute inset-0" />
