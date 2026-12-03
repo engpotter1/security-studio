@@ -459,10 +459,12 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
         </div>
       </motion.div>
 
-      {/* Egyptian-Arabic simple explanation */}
-      <div className="mt-8">
-        <MasriCard id={id} accent={CYAN} />
-      </div>
+      {/* Egyptian-Arabic simple explanation (Arabic mode only) */}
+      {lang === "ar" && (
+        <div className="mt-8">
+          <MasriCard id={id} accent={CYAN} />
+        </div>
+      )}
     </div>
   );
 }
