@@ -37,7 +37,7 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
           <motion.div
             initial="hidden"
             animate="show"
-            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.14, delayChildren: 0.15 } } }}
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } } }}
             className="max-w-[640px]"
           >
             <motion.h1
