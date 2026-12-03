@@ -4,10 +4,10 @@ import type { Dict } from "../i18n/ui";
 import { HAMZA_AVATAR_URL } from "../assets-avatar-hamza";
 import { MAHMOUD_AVATAR_URL } from "../assets-avatar-mahmoud";
 
-const TEAM: { name: string; photo?: string }[] = [
+const TEAM: { name: string; photo?: string; pos?: string }[] = [
   { name: "Mohamed Ibrahim" },
-  { name: "Mahmoud Emam", photo: MAHMOUD_AVATAR_URL },
-  { name: "Hamza Nashy", photo: HAMZA_AVATAR_URL },
+  { name: "Mahmoud Emam", photo: MAHMOUD_AVATAR_URL, pos: "50% 46%" },
+  { name: "Hamza Nashy", photo: HAMZA_AVATAR_URL, pos: "50% 45%" },
   { name: "Omar Mahmoud" },
 ];
 
@@ -211,7 +211,7 @@ export default function About({ t }: { t: Dict }) {
               viewport={{ once: true, margin: "-30px" }}
               transition={{ duration: 0.5, delay: 0.12 + i * 0.09 }}
               className="about-card group relative overflow-hidden rounded-3xl light:shadow-[0_18px_44px_-28px_rgba(15,23,42,.35)]"
-              style={{ aspectRatio: "3 / 4" }}
+              style={{ aspectRatio: "3 / 4.2" }}
             >
               <span className="sheen" />
               {m.photo ? (
@@ -220,7 +220,7 @@ export default function About({ t }: { t: Dict }) {
                   alt={m.name}
                   draggable={false}
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.07]"
-                  style={{ objectPosition: "50% 32%" }}
+                  style={{ objectPosition: m.pos ?? "50% 50%" }}
                 />
               ) : (
                 <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(120%_100%_at_50%_0%,#0f2b31_0%,#0a1017_55%,#070b10_100%)] light:bg-[radial-gradient(120%_100%_at_50%_0%,#f0fdfa_0%,#ffffff_55%,#e6fffb_100%)]">
