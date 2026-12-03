@@ -13,6 +13,7 @@ import About from "./components/About";
 import Studio, { type Tab } from "./components/Studio";
 import { themedAccent } from "./lib/accent";
 import IntroScreen from "./components/IntroScreen";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 type LabState = { text: string; mode: Mode; key: KeyState };
 
@@ -111,6 +112,7 @@ export default function App() {
   }, [current, lang, openDeep, closeDeep]);
 
   return (
+    <ErrorBoundary>
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden">
       <IntroScreen onDone={() => setIntroDone(true)} t={t} />
 
@@ -172,5 +174,6 @@ export default function App() {
         </div>
       </footer>
     </div>
+    </ErrorBoundary>
   );
 }
