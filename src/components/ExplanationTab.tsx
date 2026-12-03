@@ -67,7 +67,7 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
         </div>
       </Reveal>
 
-      <MasriCard id={meta.id} accent={accent} />
+      {lang === "ar" && <MasriCard id={meta.id} accent={accent} />}
       <HistoryProsCons meta={meta} lang={lang} />
 
       {/* ---------- what is it ---------- */}
