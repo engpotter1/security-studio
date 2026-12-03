@@ -22,7 +22,7 @@ export function Tilt({
   const [hover, setHover] = useState(false);
   const gx = useTransform(mx, [0, 1], ["0%", "100%"]);
   const gy = useTransform(my, [0, 1], ["0%", "100%"]);
-  const glareBg = useMotionTemplate`radial-gradient(420px circle at ${gx} ${gy}, #ffe9b0, transparent 62%)`;
+  const glareBg = useMotionTemplate`radial-gradient(420px circle at ${gx} ${gy}, #cffafe, transparent 62%)`;
 
   const onMove = useCallback((e: React.MouseEvent) => {
     const r = ref.current?.getBoundingClientRect();
@@ -85,7 +85,7 @@ export function Reveal({
 }
 
 /* ---------------- always-LTR formula box ---------------- */
-export function FormulaBox({ text, caption, accent = "#F5B82E" }: { text: string; caption?: string; accent?: string }) {
+export function FormulaBox({ text, caption, accent = "#22D3EE" }: { text: string; caption?: string; accent?: string }) {
   return (
     <div className="relative w-full max-w-full overflow-hidden rounded-2xl border border-white/10 bg-[#070910]/85">
       <div className="absolute inset-y-0 start-0 w-[3px]" style={{ background: `linear-gradient(180deg, ${accent}, transparent)` }} />
@@ -111,7 +111,7 @@ export function FormulaBox({ text, caption, accent = "#F5B82E" }: { text: string
 /* ---------------- chip ---------------- */
 export function Chip({
   children,
-  color = "#F5B82E",
+  color = "#22D3EE",
   filled = false,
   className = "",
 }: {
@@ -138,7 +138,7 @@ export function Chip({
 export function SectionHead({
   kicker,
   title,
-  accent = "#F5B82E",
+  accent = "#22D3EE",
   icon,
 }: {
   kicker?: string;
@@ -166,7 +166,7 @@ export function SectionHead({
 }
 
 /* ---------------- strength meter ---------------- */
-export function StrengthMeter({ value, accent = "#F5B82E", max = 5 }: { value: number; accent?: string; max?: number }) {
+export function StrengthMeter({ value, accent = "#22D3EE", max = 5 }: { value: number; accent?: string; max?: number }) {
   return (
     <div className="flex shrink-0 items-center gap-[4px] sm:gap-[5px]" title={`${value}/${max}`}>
       {Array.from({ length: max }).map((_, i) => (
@@ -213,7 +213,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
 }
 
 /* ---------------- animated number ---------------- */
-export function Stat({ value, label, accent = "#F5B82E" }: { value: string; label: string; accent?: string }) {
+export function Stat({ value, label, accent = "#22D3EE" }: { value: string; label: string; accent?: string }) {
   return (
     <div className="group relative overflow-hidden rounded-xl border border-white/8 bg-white/[0.02] px-3 sm:px-4 py-2.5 sm:py-3 transition-colors hover:border-white/15">
       <div className="mono text-[19px] sm:text-[22px] font-bold leading-none" style={{ color: accent }}>
