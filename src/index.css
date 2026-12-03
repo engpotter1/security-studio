@@ -540,3 +540,10 @@ html.light .on-dark .text-white\/75 { color: rgba(255, 255, 255, 0.78) !importan
 html.light .on-dark .text-white\/70 { color: rgba(255, 255, 255, 0.72) !important; }
 html.light .on-dark .text-white\/60 { color: rgba(255, 255, 255, 0.62) !important; }
 html.light .on-dark .text-white\/45 { color: rgba(255, 255, 255, 0.5) !important; }
+
+/* intro particles */
+.boot-particle { animation: boot-float linear infinite alternate; }
+@keyframes boot-float {
+  from { transform: translateY(0) translateX(0); }
+  to { transform: translateY(-26px) translateX(10px); }
+}
