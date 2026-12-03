@@ -248,10 +248,11 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           ))}
         </div>
         <div
-          className="mt-3 text-[10px] tracking-[.55em] text-cyan-500/0 uppercase"
+          className="mt-3 text-[15px] font-semibold tracking-[.55em] text-cyan-500/0 uppercase"
           style={{
             animation: "letter-in .8s ease 3.35s both",
-            color: "rgba(34,211,238,.55)",
+            color: "rgba(125,231,249,.9)",
+            textShadow: "0 0 18px rgba(34,211,238,.65)",
           }}
         >
           Protocol
