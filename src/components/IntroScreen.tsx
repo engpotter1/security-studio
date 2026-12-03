@@ -52,6 +52,50 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
   }, []);
 
   const letters = "SHADOW".split("");
+  const rainRef = useRef<HTMLCanvasElement>(null);
+
+  // binary 0/1 rain, inspired by the reference intro's falling-code backdrop
+  useEffect(() => {
+    const canvas = rainRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const fs = 13;
+    const n = Math.min(46, Math.max(18, Math.floor(w / 18)));
+    const gap = w / n;
+    const drops = Array.from({ length: n }, (_, i) => ({
+      x: gap * i + gap / 2,
+      y: Math.random() * h,
+      v: 0.5 + Math.random() * 1.1,
+    }));
+    let raf = 0;
+    const tick = () => {
+      ctx.fillStyle = "rgba(0,0,0,0.14)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.font = `${fs}px ui-monospace, monospace`;
+      ctx.textAlign = "center";
+      for (const d of drops) {
+        const ch = Math.random() > 0.5 ? "1" : "0";
+        ctx.fillStyle = "rgba(165,243,252,0.85)";
+        ctx.fillText(ch, d.x, d.y);
+        d.y += d.v * fs;
+        if (d.y > h + fs) { d.y = -fs; d.v = 0.5 + Math.random() * 1.1; }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, w, h);
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   return (
     <div
@@ -123,6 +167,15 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           50% { opacity: .55; }
         }
       `}</style>
+
+      <canvas ref={rainRef} aria-hidden className="absolute inset-0 opacity-70" />
+
+      {/* soft center spotlight so the logo reads over the rain */}
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: "radial-gradient(46% 38% at 50% 46%, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.45) 55%, transparent 100%)" }}
+      />
 
       {/* ambient static stars */}
       {Array.from({ length: 26 }).map((_, i) => {
