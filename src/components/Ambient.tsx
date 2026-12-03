@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 type P = { x: number; y: number; vx: number; vy: number; r: number };
 
-export default function Ambient({ accent = "#F5B82E", theme = "dark" }: { accent?: string; theme?: "dark" | "light" }) {
+export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent?: string; theme?: "dark" | "light" }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const accentRef = useRef(accent);
   accentRef.current = accent;
@@ -141,9 +141,9 @@ export default function Ambient({ accent = "#F5B82E", theme = "dark" }: { accent
       />
       <div
         className="absolute bottom-[-24vh] end-[-10vw] h-[62vh] w-[52vw] rounded-full opacity-[0.12] blur-[140px]"
-        style={{ background: "radial-gradient(circle, #57B8FF, transparent 70%)" }}
+        style={{ background: "radial-gradient(circle, #38BDF8, transparent 70%)" }}
       />
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F5B82E]/45 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#22D3EE]/45 to-transparent" />
       <canvas ref={ref} className="absolute inset-0" />
       <div
         className="absolute inset-0"
