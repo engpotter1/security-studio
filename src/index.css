@@ -563,3 +563,12 @@ html.light .on-dark .text-white\/45 { color: rgba(255, 255, 255, 0.5) !important
   from { transform: translateY(0) translateX(0); }
   to { transform: translateY(-26px) translateX(10px); }
 }
+
+
+/* cinematic scene motion (transform/opacity only) */
+@keyframes kenburns { 0%,100% { transform: scale(1.02) translate(0,0); } 50% { transform: scale(1.085) translate(-1.1%,0.9%); } }
+.anim-kenburns { animation: kenburns 38s ease-in-out infinite; will-change: transform; }
+@keyframes lockpulse { 0%,100% { opacity: .25; transform: scale(.92); } 50% { opacity: .8; transform: scale(1.06); } }
+.anim-lockpulse { animation: lockpulse 4.2s ease-in-out infinite; will-change: opacity, transform; }
+@keyframes scanlineY { 0% { transform: translateY(-6vh); opacity: 0; } 12% { opacity: .22; } 88% { opacity: .22; } 100% { transform: translateY(106vh); opacity: 0; } }
+.anim-scanline { animation: scanlineY 11s linear infinite; will-change: transform, opacity; }
