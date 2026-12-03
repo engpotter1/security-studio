@@ -201,7 +201,7 @@ export default function About({ t }: { t: Dict }) {
           </span>
         </motion.div>
 
-        {/* member grid */}
+        {/* member grid - full-bleed portrait cards */}
         <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
           {TEAM.map((m, i) => (
             <motion.div
@@ -210,15 +210,38 @@ export default function About({ t }: { t: Dict }) {
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, margin: "-30px" }}
               transition={{ duration: 0.5, delay: 0.12 + i * 0.09 }}
-              className="about-card rounded-3xl bg-[#0b0f16]/92 px-3 py-7 text-center light:bg-white light:shadow-[0_18px_44px_-28px_rgba(15,23,42,.3)]"
+              className="about-card group relative overflow-hidden rounded-3xl light:shadow-[0_18px_44px_-28px_rgba(15,23,42,.35)]"
+              style={{ aspectRatio: "3 / 4" }}
             >
               <span className="sheen" />
-              <div className="flex justify-center">
-                <HaloAvatar size={76} name={m.name} photo={m.photo} delay={i * 0.7} />
+              {m.photo ? (
+                <img
+                  src={m.photo}
+                  alt={m.name}
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.07]"
+                  style={{ objectPosition: "50% 32%" }}
+                />
+              ) : (
+                <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(120%_100%_at_50%_0%,#0f2b31_0%,#0a1017_55%,#070b10_100%)] light:bg-[radial-gradient(120%_100%_at_50%_0%,#f0fdfa_0%,#ffffff_55%,#e6fffb_100%)]">
+                  <span className="absolute inset-6 rounded-full border border-cyan-300/15 light:border-teal-600/15" />
+                  <span
+                    className="relative font-black tracking-tight text-cyan-200/85 light:text-teal-700/80"
+                    style={{ fontSize: "clamp(30px,9vw,46px)", fontFamily: "var(--font-display)" }}
+                  >
+                    {initials(m.name)}
+                  </span>
+                </div>
+              )}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-3.5">
+                <span className="block text-[13px] font-bold leading-tight text-white drop-shadow-[0_1px_6px_rgba(0,0,0,.6)]">
+                  {m.name}
+                </span>
+                <span className="mono mt-1 block text-[8px] uppercase tracking-[0.24em] text-cyan-200/80">
+                  Shadow Protocol
+                </span>
               </div>
-              <span className="mt-3.5 block text-[14px] font-bold text-white/90 light:text-slate-800">
-                {m.name}
-              </span>
             </motion.div>
           ))}
         </div>
