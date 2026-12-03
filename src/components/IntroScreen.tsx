@@ -52,7 +52,7 @@ export default function IntroScreen({ onDone, t }: { onDone: () => void; t: Dict
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.2, ease: "easeOut" }}
-            className="relative aspect-square w-[min(52vw,220px)] rounded-2xl object-cover"
+            className="relative aspect-square w-[min(52vw,220px)] rounded-[28px] object-cover"
             style={{ boxShadow: "0 0 60px -12px rgba(34,211,238,0.45), 0 0 0 1px rgba(34,211,238,0.25)" }}
           />
 
