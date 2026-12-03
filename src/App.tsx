@@ -21,7 +21,9 @@ const CYAN = "#22d3ee";
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
   const [lang, setLang] = useState<Lang>("en"); // English is always the default; Arabic is a toggle
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    try { return localStorage.getItem("shadow-theme") === "light" ? "light" : "dark"; } catch { return "dark"; }
+  });
   const [view, setView] = useState<View>("home");
   const [current, setCurrent] = useState<AlgorithmId | null>(null); // deep-dive studio
   const [tab, setTab] = useState<Tab>("explain");
@@ -45,6 +47,7 @@ export default function App() {
   /* ---------- theme class ---------- */
   useEffect(() => {
     document.documentElement.classList.toggle("light", theme === "light");
+    try { localStorage.setItem("shadow-theme", theme); } catch { /* private mode */ }
   }, [theme]);
 
   /* ---------- per-algorithm lab state (deep-dive studio) ---------- */
@@ -109,7 +112,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden">
-      {!introDone && <IntroScreen onDone={() => setIntroDone(true)} t={t} />}
+      <IntroScreen onDone={() => setIntroDone(true)} t={t} />
 
       <motion.div className="scroll-progress" style={{ scaleX: progress }} />
 
