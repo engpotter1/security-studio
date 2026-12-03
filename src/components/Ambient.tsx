@@ -181,8 +181,10 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         isLight ? "bg-[#F5F3EC]" : "bg-[#0B0D14]"
       }`}
     >
+      <div className="bg-scene" />
+      <div className="bg-scene-overlay" />
       <div
-        className={`anim-grid-drift absolute -inset-[44px] grid-bg ${isLight ? "opacity-80" : "opacity-60"}`}
+        className={`anim-grid-drift absolute -inset-[44px] grid-bg ${isLight ? "opacity-50" : "opacity-40"}`}
       />
       <div
         className="anim-orb-a absolute -top-[22vh] start-[8vw] h-[60vh] w-[60vw] rounded-full opacity-[0.16] blur-[130px]"
@@ -202,8 +204,8 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         className="absolute inset-0"
         style={{
           background: isLight
-            ? "radial-gradient(120% 90% at 50% 0%, transparent 45%, rgba(235,231,220,0.75) 100%)"
-            : "radial-gradient(120% 90% at 50% 0%, transparent 40%, rgba(4,5,9,0.82) 100%)",
+            ? "radial-gradient(120% 90% at 50% 0%, transparent 50%, rgba(235,231,220,0.45) 100%)"
+            : "radial-gradient(120% 90% at 50% 0%, transparent 46%, rgba(4,5,9,0.6) 100%)",
         }}
       />
     </div>
