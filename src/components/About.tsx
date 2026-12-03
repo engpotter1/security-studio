@@ -42,7 +42,7 @@ export default function About({ t }: { t: Dict }) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.28 + i * 0.08 }}
-              className="rounded-lg border border-cyan-400/20 bg-[#0b0f16]/90 px-3 py-5 text-center"
+              className="rounded-2xl border border-cyan-400/20 bg-[#0b0f16]/90 px-3 py-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:shadow-[0_18px_44px_-22px_rgba(34,211,238,0.4)]"
             >
               <span className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-full border border-cyan-400/50 text-[15px] font-bold text-cyan-300" style={{ boxShadow: "0 0 18px -4px rgba(34,211,238,0.5)" }}>
                 {name.split(" ").map((w) => w[0]).join("")}
