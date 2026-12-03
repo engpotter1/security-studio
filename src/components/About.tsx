@@ -39,10 +39,7 @@ function HaloAvatar({
           animationDelay: `${delay}s`,
         }}
       />
-      <span
-        className="absolute inset-[2px] rounded-full light:bg-white"
-        style={{ background: "rgba(4,10,16,.92)" }}
-      />
+      <span className="about-avatar-disc absolute inset-[2px] rounded-full" />
       <span
         className="relative grid place-items-center overflow-hidden rounded-full border border-cyan-300/40 light:border-teal-600/40"
         style={{
@@ -92,6 +89,8 @@ export default function About({ t }: { t: Dict }) {
         .about-card:hover .sheen { animation: about-sheen 1.1s ease; }
         .about-card { transition: transform .35s cubic-bezier(.2,.8,.3,1), box-shadow .35s; }
         .about-card:hover { transform: translateY(-5px); box-shadow: 0 24px 60px -28px rgba(34,211,238,.45); }
+        .about-avatar-disc { background: rgba(4,10,16,.92); }
+        html.light .about-avatar-disc { background: linear-gradient(160deg, #f0fdfa 0%, #ccfbf1 55%, #a7f3d0 100%); }
       `}</style>
 
       {/* ambient ornaments */}
