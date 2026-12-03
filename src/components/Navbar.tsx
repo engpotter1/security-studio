@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Home, Languages, Moon, Sun, UserRound, Wrench } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
-import { LOGO_URL } from "../assets-logo";
+import { LOGO_S_URL } from "../assets-logo-s";
 
 export type View = "home" | "tools" | "about";
 
@@ -62,7 +62,7 @@ export default function Navbar({
           <button onClick={() => onView("home")} className="group flex min-w-0 shrink-0 cursor-pointer items-center gap-2.5 text-start">
             <span className="relative grid place-items-center">
               <span className="absolute h-9 w-9 rounded-full bg-cyan-400/25 blur-md transition-opacity sm:h-10 sm:w-10" aria-hidden />
-              <img src={LOGO_URL} alt="Shadow Protocol logo" className="relative h-9 w-9 rounded-xl object-cover sm:h-10 sm:w-10" style={{ boxShadow: "0 0 16px -3px rgba(34,211,238,0.6)" }} />
+              <img src={LOGO_S_URL} alt="Shadow Protocol logo" className="relative h-9 w-9 rounded-xl object-cover sm:h-10 sm:w-10" style={{ boxShadow: "0 0 16px -3px rgba(34,211,238,0.6)" }} />
             </span>
             <span className="mono hidden text-[14px] font-bold tracking-[0.16em] text-white light:text-slate-900 min-[560px]:block sm:text-[15px]" dir="ltr">
               SHADOW <span className="text-cyan-400 light:text-teal-600 italic">PROTOCOL</span>
