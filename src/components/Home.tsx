@@ -11,7 +11,7 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
   return (
     <div className="w-full">
       {/* ---------- hero ---------- */}
-      <section className="on-dark relative flex min-h-[88svh] w-full items-start overflow-hidden sm:items-center">
+      <section className="relative flex min-h-[88svh] w-full items-start overflow-hidden sm:items-center">
         {/* readability gradients over the single global scene background */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-transparent light:from-[#F5F3EC]/70 light:via-[#F5F3EC]/25 sm:bg-none sm:light:bg-none" />
         <div className="pointer-events-none absolute inset-0 hidden sm:block bg-[linear-gradient(to_right,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.5)_45%,rgba(0,0,0,0.12)_100%)] light:bg-[linear-gradient(to_right,rgba(245,243,236,0.92)_0%,rgba(245,243,236,0.6)_45%,rgba(245,243,236,0.12)_100%)]" />
@@ -40,26 +40,7 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
             >
               {t.home2.welcomeA}
               <br />
-              {(() => {
-                const [first, ...rest] = t.home2.welcomeB.split(" ");
-                const second = rest.join(" ");
-                return (
-                  <span className="text-shimmer" style={{ filter: "drop-shadow(0 0 22px rgba(34,211,238,0.45))" }}>
-                    {first}
-                    {second && (
-                      <>
-                        {" "}
-                        <span
-                          className="inline-block text-[1.16em] font-extrabold leading-[1.02] text-cyan-100 light:text-teal-600"
-                          style={{ letterSpacing: "0.16em", textShadow: "0 0 26px rgba(34,211,238,.55)" }}
-                        >
-                          {second}
-                        </span>
-                      </>
-                    )}
-                  </span>
-                );
-              })()}
+              <span className="text-shimmer" style={{ filter: "drop-shadow(0 0 22px rgba(34,211,238,0.45))" }}>{t.home2.welcomeB}</span>
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8 } } }}
@@ -72,7 +53,7 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
               onClick={onStart}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
-              className="mono mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full border border-cyan-400/80 px-8 py-3.5 text-[13px] font-bold uppercase tracking-[0.22em] text-cyan-300 transition-all duration-300 hover:bg-cyan-400/10 hover:tracking-[0.3em]"
+              className="mono mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full border border-cyan-400/80 px-8 py-3.5 text-[13px] font-bold uppercase tracking-[0.22em] text-cyan-300 transition-all duration-300 hover:bg-cyan-400/10 hover:tracking-[0.3em] light:border-teal-600/70 light:text-teal-700 light:hover:bg-teal-600/10"
               style={{ boxShadow: "0 0 26px -6px rgba(34,211,238,0.55), inset 0 0 20px -12px rgba(34,211,238,0.7)" }}
             >
               {t.home2.start}
