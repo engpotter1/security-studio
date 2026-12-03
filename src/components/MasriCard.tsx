@@ -33,12 +33,12 @@ export default function MasriCard({ id, accent }: { id: AlgorithmId; accent: str
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.08 * i, duration: 0.4 }}
-            className="rounded-xl border border-white/8 bg-black/25 p-3.5"
+            className="rounded-xl border border-white/8 bg-black/25 p-3.5 light:border-slate-200 light:bg-white/70"
           >
             <div className="mb-1.5 flex items-center gap-2 text-[12.5px] font-bold" style={{ color: accent }}>
               <r.icon size={15} /> {r.label}
             </div>
-            <p className="text-[14px] leading-[1.9] text-white/80">{r.text}</p>
+            <p className="text-[14px] leading-[1.9] text-white/80 light:text-slate-700">{r.text}</p>
           </motion.div>
         ))}
       </div>
