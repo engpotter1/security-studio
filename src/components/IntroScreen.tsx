@@ -6,6 +6,7 @@ import { LOGO_URL } from "../assets-logo";
 const DURATION = 4200;
 
 export default function IntroScreen({ onDone, t }: { onDone: () => void; t: Dict }) {
+  const [gone, setGone] = useState(false);
   const [visible, setVisible] = useState(true);
   const [pct, setPct] = useState(0);
   const [typed, setTyped] = useState(0);
@@ -13,7 +14,7 @@ export default function IntroScreen({ onDone, t }: { onDone: () => void; t: Dict
   const conn = t.boot.conn;
 
   useEffect(() => {
-    const timer = setTimeout(() => setVisible(false), DURATION);
+    const timer = setTimeout(() => { onDone(); setVisible(false); }, DURATION);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const started = performance.now();
@@ -36,8 +37,9 @@ export default function IntroScreen({ onDone, t }: { onDone: () => void; t: Dict
     };
   }, [conn]);
 
+  if (gone) return null;
   return (
-    <AnimatePresence onExitComplete={onDone}>
+    <AnimatePresence onExitComplete={() => setGone(true)}>
       {visible && (
         <motion.div
           key="shadow-boot"
