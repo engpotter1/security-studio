@@ -70,8 +70,8 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
   const runLabel = isHash ? t.pg.runHash : mode === "encrypt" ? t.pg.runEnc : t.pg.runDec;
 
   const inputCls =
-    "mono w-full rounded-xl border border-white/12 bg-black/60 px-3.5 py-2.5 text-[14px] text-cyan-100 outline-none transition-colors placeholder:text-white/25 focus:border-cyan-400/70 focus:shadow-[0_0_0_3px_rgba(34,211,238,0.12)]";
-  const labelCls = "mono mb-1.5 block text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300/80";
+    "mono w-full rounded-xl border border-white/12 bg-black/60 px-3.5 py-2.5 text-[14px] text-cyan-100 outline-none transition-colors placeholder:text-white/25 focus:border-cyan-400/70 focus:shadow-[0_0_0_3px_rgba(34,211,238,0.12)] light:border-slate-300 light:bg-white light:text-slate-900 light:placeholder:text-slate-400 light:focus:border-teal-600/60";
+  const labelCls = "mono mb-1.5 block text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300/80 light:text-teal-700";
 
   const keyControls = useMemo(() => {
     switch (meta.keyKind) {
@@ -108,7 +108,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
               <label className={labelCls}>{t.pg.keyB}</label>
               <input type="number" value={keyState.b} onChange={(e) => patchKey({ b: Number(e.target.value) })} className={inputCls} dir="ltr" />
             </div>
-            <p className="mono col-span-2 text-[10.5px] text-white/35" dir="ltr">{t.pg.validA}</p>
+            <p className="mono col-span-2 text-[10.5px] text-white/35 light:text-slate-500" dir="ltr">{t.pg.validA}</p>
           </div>
         );
       case "matrix": {
@@ -169,7 +169,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
           </div>
         );
       default:
-        return <p className="mono text-[11.5px] text-white/40">{t.pg.noKey}</p>;
+        return <p className="mono text-[11.5px] text-white/40 light:text-slate-500">{t.pg.noKey}</p>;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta.keyKind, keyState, lang, t]);
@@ -180,7 +180,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="text-center text-[22px] font-bold tracking-[0.18em] text-cyan-300 sm:text-[28px]"
+        className="text-center text-[22px] font-bold tracking-[0.18em] text-cyan-300 light:text-teal-700 sm:text-[28px]"
         style={{ fontFamily: "var(--font-display)", textShadow: "0 0 24px rgba(34,211,238,0.4)" }}
       >
         {t.pg.title}
@@ -190,7 +190,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, delay: 0.08 }}
-        className="mt-8 rounded-3xl border border-cyan-400/20 bg-[#0a0e15]/90 p-5 sm:p-8"
+        className="mt-8 rounded-3xl border border-cyan-400/20 bg-[#0a0e15]/90 p-5 sm:p-8 light:border-teal-600/20 light:bg-white light:shadow-[0_24px_60px_-40px_rgba(15,23,42,0.3)]"
         style={{ boxShadow: "0 24px 70px -40px rgba(0,0,0,1), inset 0 0 60px -50px rgba(34,211,238,0.4)" }}
       >
         {/* algorithm + operation */}
@@ -207,7 +207,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
           </div>
           <div>
             <label className={labelCls}>{t.pg.selectOp}</label>
-            <div className="flex overflow-hidden rounded-xl border border-white/12" role="group">
+            <div className="flex overflow-hidden rounded-xl border border-white/12 light:border-slate-300" role="group">
               {isHash ? (
                 <span className="mono flex-1 bg-cyan-400 px-3 py-2.5 text-center text-[12.5px] font-bold uppercase tracking-[0.14em] text-black">{t.pg.hashOp}</span>
               ) : (
@@ -216,7 +216,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
                     key={m}
                     onClick={() => setMode(m)}
                     className={`mono flex-1 cursor-pointer px-3 py-2.5 text-[12.5px] font-bold uppercase tracking-[0.14em] transition-colors ${
-                      mode === m ? "bg-cyan-400 text-black" : "bg-black/50 text-white/55 hover:text-white"
+                      mode === m ? "bg-cyan-400 text-black" : "bg-black/50 text-white/55 hover:text-white light:bg-slate-100 light:text-slate-500 light:hover:text-slate-900"
                     }`}
                   >
                     {m === "encrypt" ? t.pg.enc : t.pg.dec}
@@ -255,14 +255,14 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
           </motion.button>
           <button
             onClick={clear}
-            className="mono inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/40 px-6 py-3 text-[12.5px] font-bold uppercase tracking-[0.18em] text-white/60 transition hover:border-white/35 hover:text-white"
+            className="mono inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/40 px-6 py-3 light:border-slate-300 light:bg-white text-[12.5px] font-bold uppercase tracking-[0.18em] text-white/60 transition hover:border-white/35 hover:text-white light:text-slate-600 light:hover:border-slate-400 light:hover:text-slate-900"
           >
             <Eraser size={15} /> {t.pg.clear}
           </button>
         </div>
 
         {/* result */}
-        <div ref={resultRef} className="mt-7 rounded-2xl border border-dashed border-cyan-400/45 bg-cyan-400/[0.04] p-4 sm:p-5">
+        <div ref={resultRef} className="mt-7 rounded-2xl border border-dashed border-cyan-400/45 bg-cyan-400/[0.04] light:border-teal-600/45 light:bg-teal-50 p-4 sm:p-5">
           <div className={labelCls}>{t.pg.result}</div>
           <motion.div
             key={result.error ?? result.out ?? "empty"}
@@ -281,8 +281,8 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
             disabled={!result.out}
             className={`mono mt-3 inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.16em] transition ${
               result.out
-                ? "cursor-pointer border-cyan-400/60 text-cyan-300 hover:bg-cyan-400/10"
-                : "cursor-not-allowed border-white/10 text-white/25"
+                ? "cursor-pointer border-cyan-400/60 text-cyan-300 hover:bg-cyan-400/10 light:border-teal-600/50 light:text-teal-700 light:hover:bg-teal-600/10"
+                : "cursor-not-allowed border-white/10 text-white/25 light:border-slate-200 light:text-slate-400"
             }`}
           >
             <Copy size={13} /> {copied ? t.pg.copied : t.pg.copy}
@@ -290,27 +290,27 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
         </div>
 
         {/* algorithm info */}
-        <div className="mt-7 rounded-2xl border border-cyan-400/25 bg-[#0a1018]/80 p-5 sm:p-6">
-          <div className="flex items-center gap-2 text-[15px] font-bold tracking-[0.14em] text-cyan-300" style={{ fontFamily: "var(--font-display)" }}>
+        <div className="mt-7 rounded-2xl border border-cyan-400/25 bg-[#0a1018]/80 p-5 sm:p-6 light:border-teal-600/25 light:bg-slate-50">
+          <div className="flex items-center gap-2 text-[15px] font-bold tracking-[0.14em] text-cyan-300 light:text-teal-700" style={{ fontFamily: "var(--font-display)" }}>
             <Info size={17} /> {t.pg.infoTitle}
           </div>
           <div className="mt-4 space-y-4 text-[14px] leading-[1.85]">
             <div>
-              <div className="mono mb-1 text-[12px] font-bold uppercase tracking-[0.14em] text-cyan-300/90">{t.pg.history}</div>
-              <p className="text-white/70">{c.history}</p>
+              <div className="mono mb-1 text-[12px] font-bold uppercase tracking-[0.14em] text-cyan-300/90 light:text-teal-700">{t.pg.history}</div>
+              <p className="text-white/70 light:text-slate-700">{c.history}</p>
             </div>
             <div>
-              <div className="mono mb-1 text-[12px] font-bold uppercase tracking-[0.14em] text-emerald-300/90">{t.pg.pros}</div>
-              <p className="text-white/70">{c.strengths.join(" ")}</p>
+              <div className="mono mb-1 text-[12px] font-bold uppercase tracking-[0.14em] text-emerald-300/90 light:text-emerald-700">{t.pg.pros}</div>
+              <p className="text-white/70 light:text-slate-700">{c.strengths.join(" ")}</p>
             </div>
             <div>
-              <div className="mono mb-1 text-[12px] font-bold uppercase tracking-[0.14em] text-rose-300/90">{t.pg.cons}</div>
-              <p className="text-white/70">{c.weaknesses.join(" ")}</p>
+              <div className="mono mb-1 text-[12px] font-bold uppercase tracking-[0.14em] text-rose-300/90 light:text-rose-700">{t.pg.cons}</div>
+              <p className="text-white/70 light:text-slate-700">{c.weaknesses.join(" ")}</p>
             </div>
           </div>
           <button
             onClick={() => onDeep(id)}
-            className="mono mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-cyan-400/50 px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.16em] text-cyan-300 transition hover:bg-cyan-400/10"
+            className="mono mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-cyan-400/50 px-4 py-2.5 light:border-teal-600/50 text-[11.5px] font-bold uppercase tracking-[0.16em] text-cyan-300 transition hover:bg-cyan-400/10 light:text-teal-700 light:hover:bg-teal-600/10"
           >
             <BookOpenText size={14} /> {t.pg.deep}
           </button>
