@@ -2,8 +2,6 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ChevronRight, Shield, Wrench } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
-import { BG_HERO_URL } from "../assets-bg";
-import { BG_HERO_MOBILE_URL } from "../assets-bg-mobile";
 
 export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () => void }) {
   const { scrollY } = useScroll();
@@ -14,14 +12,9 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
     <div className="w-full">
       {/* ---------- hero ---------- */}
       <section className="on-dark relative flex min-h-[88svh] w-full items-start overflow-hidden sm:items-center">
-        <motion.div style={{ y: bgY, scale: 1.14 }} className="pointer-events-none absolute inset-0">
-          <img src={BG_HERO_MOBILE_URL} alt="" aria-hidden draggable={false} className="h-full w-full object-cover object-[50%_30%] sm:hidden" />
-          <img src={BG_HERO_URL} alt="" aria-hidden draggable={false} className="hidden h-full w-full object-cover sm:block" />
-        </motion.div>
-        {/* readability gradients */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-black/25 to-transparent sm:bg-none" />
-        <div className="pointer-events-none absolute inset-0 hidden sm:block" style={{ background: "linear-gradient(to right, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.15) 100%)" }} />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40" style={{ background: "linear-gradient(to top, #000, transparent)" }} />
+        {/* readability gradients over the single global scene background */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-transparent light:from-[#F5F3EC]/70 light:via-[#F5F3EC]/25 sm:bg-none sm:light:bg-none" />
+        <div className="pointer-events-none absolute inset-0 hidden sm:block bg-[linear-gradient(to_right,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.5)_45%,rgba(0,0,0,0.12)_100%)] light:bg-[linear-gradient(to_right,rgba(245,243,236,0.92)_0%,rgba(245,243,236,0.6)_45%,rgba(245,243,236,0.12)_100%)]" />
         {/* drifting glow */}
         <motion.div
           aria-hidden
@@ -42,7 +35,7 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
           >
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: [0.22, 0.8, 0.24, 1] } } }}
-              className="text-[36px] font-bold leading-[1.12] tracking-wide text-white min-[420px]:text-[42px] sm:text-[60px]"
+              className="text-[36px] font-bold leading-[1.12] tracking-wide text-white light:text-slate-900 min-[420px]:text-[42px] sm:text-[60px]"
               style={{ fontFamily: "var(--font-display)" }}
             >
               {t.home2.welcomeA}
@@ -70,7 +63,7 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8 } } }}
-              className="mt-4 max-w-[460px] text-[15px] leading-relaxed text-white/75 sm:text-[17px]"
+              className="mt-4 max-w-[460px] text-[15px] leading-relaxed text-white/80 light:text-slate-700 sm:text-[17px]"
             >
               {t.home2.lead}
             </motion.p>
