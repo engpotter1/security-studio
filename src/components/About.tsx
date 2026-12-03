@@ -189,13 +189,13 @@ export default function About({ t }: { t: Dict }) {
             <Crown size={12} /> {t.about2.leader}
           </motion.span>
           <div className="mt-5 flex justify-center">
-            <HaloAvatar size={96} name="Mohameed Selima" />
+            <HaloAvatar size={96} name="Mohammed Selima" />
           </div>
           <span
             className="mt-4 block text-[19px] font-extrabold tracking-wide text-white light:text-slate-900"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            Mohameed Selima
+            Mohammed Selima
           </span>
           <span className="mono mt-1.5 block text-[10px] uppercase tracking-[0.3em] text-cyan-300/70 light:text-teal-700/70">
             Shadow Protocol
