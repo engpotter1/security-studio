@@ -3,11 +3,12 @@ import { Landmark, ThumbsDown, ThumbsUp } from "lucide-react";
 import type { AlgorithmMeta, Lang } from "../data/types";
 import type { AlgorithmId } from "../lib/ciphers";
 import { MASRI_EXTRA } from "../data/masri";
+import { useAccent } from "../lib/accent";
 
 export default function HistoryProsCons({ meta, lang }: { meta: AlgorithmMeta; lang: Lang }) {
   const c = meta.content[lang];
   const x = MASRI_EXTRA[meta.id as AlgorithmId];
-  const accent = meta.accent;
+  const accent = useAccent(meta.accent);
   const L = lang === "ar"
     ? { title: "التاريخ والمميزات والعيوب", history: "التاريخ", pros: "المميزات", cons: "العيوب", masri: "بالمصري" }
     : { title: "History, Pros & Cons", history: "History", pros: "Pros", cons: "Cons", masri: "بالمصري" };
