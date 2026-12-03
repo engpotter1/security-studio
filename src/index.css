@@ -533,3 +533,10 @@ html.light body {
 }
 .caret-blink { animation: caretblink 0.9s steps(1) infinite; }
 @keyframes caretblink { 50% { opacity: 0; } }
+
+/* zones that stay dark in light mode (e.g. hero over dark imagery) */
+html.light .on-dark .text-white { color: #ffffff !important; }
+html.light .on-dark .text-white\/75 { color: rgba(255, 255, 255, 0.78) !important; }
+html.light .on-dark .text-white\/70 { color: rgba(255, 255, 255, 0.72) !important; }
+html.light .on-dark .text-white\/60 { color: rgba(255, 255, 255, 0.62) !important; }
+html.light .on-dark .text-white\/45 { color: rgba(255, 255, 255, 0.5) !important; }
