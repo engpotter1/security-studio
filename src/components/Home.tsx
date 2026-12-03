@@ -47,7 +47,26 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
             >
               {t.home2.welcomeA}
               <br />
-              <span className="text-shimmer" style={{ filter: "drop-shadow(0 0 22px rgba(34,211,238,0.45))" }}>{t.home2.welcomeB}</span>
+              {(() => {
+                const [first, ...rest] = t.home2.welcomeB.split(" ");
+                const second = rest.join(" ");
+                return (
+                  <span className="text-shimmer" style={{ filter: "drop-shadow(0 0 22px rgba(34,211,238,0.45))" }}>
+                    {first}
+                    {second && (
+                      <>
+                        {" "}
+                        <span
+                          className="inline-block text-[1.16em] font-extrabold leading-[1.02] text-cyan-100 light:text-teal-600"
+                          style={{ letterSpacing: "0.16em", textShadow: "0 0 26px rgba(34,211,238,.55)" }}
+                        >
+                          {second}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                );
+              })()}
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8 } } }}
