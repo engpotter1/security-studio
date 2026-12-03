@@ -13,7 +13,7 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
   return (
     <div className="w-full">
       {/* ---------- hero ---------- */}
-      <section className="relative flex min-h-[88svh] w-full items-start overflow-hidden sm:items-center">
+      <section className="on-dark relative flex min-h-[88svh] w-full items-start overflow-hidden sm:items-center">
         <motion.div style={{ y: bgY, scale: 1.14 }} className="pointer-events-none absolute inset-0">
           <img src={BG_HERO_MOBILE_URL} alt="" aria-hidden draggable={false} className="h-full w-full object-cover object-[50%_30%] sm:hidden" />
           <img src={BG_HERO_URL} alt="" aria-hidden draggable={false} className="hidden h-full w-full object-cover sm:block" />
