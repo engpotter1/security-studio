@@ -2,10 +2,11 @@ import { motion } from "framer-motion";
 import { Crown, Shield, Sparkles, Users } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import { HAMZA_AVATAR_URL } from "../assets-avatar-hamza";
+import { MAHMOUD_AVATAR_URL } from "../assets-avatar-mahmoud";
 
 const TEAM: { name: string; photo?: string }[] = [
   { name: "Mohamed Ibrahim" },
-  { name: "Mahmoud Emam" },
+  { name: "Mahmoud Emam", photo: MAHMOUD_AVATAR_URL },
   { name: "Hamza Nashy", photo: HAMZA_AVATAR_URL },
   { name: "Omar Mahmoud" },
 ];
@@ -188,7 +189,7 @@ export default function About({ t }: { t: Dict }) {
             <Crown size={12} /> {t.about2.leader}
           </motion.span>
           <div className="mt-5 flex justify-center">
-            <HaloAvatar size={84} name="Mohameed Selima" />
+            <HaloAvatar size={96} name="Mohameed Selima" />
           </div>
           <span
             className="mt-4 block text-[19px] font-extrabold tracking-wide text-white light:text-slate-900"
@@ -214,7 +215,7 @@ export default function About({ t }: { t: Dict }) {
             >
               <span className="sheen" />
               <div className="flex justify-center">
-                <HaloAvatar size={62} name={m.name} photo={m.photo} delay={i * 0.7} />
+                <HaloAvatar size={76} name={m.name} photo={m.photo} delay={i * 0.7} />
               </div>
               <span className="mt-3.5 block text-[14px] font-bold text-white/90 light:text-slate-800">
                 {m.name}
