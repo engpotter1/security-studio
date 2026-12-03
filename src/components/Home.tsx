@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { ChevronRight, Shield, Wrench } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
-import { BG_HERO_URL } from "../assets";
+import { BG_HERO_URL } from "../assets-bg";
 
 export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () => void }) {
   return (
