@@ -24,9 +24,11 @@ export default function HistoryProsCons({ meta, lang }: { meta: AlgorithmMeta; l
         <div className="glass rounded-2xl p-5" style={{ borderColor: `${accent}33` }}>
           <h3 className="mb-2 text-[14px] font-bold" style={{ color: accent }}>{L.history} · {meta.era}</h3>
           <p className="text-[13.5px] leading-[1.9] text-white/70">{c.history}</p>
-          <p dir="rtl" className="mt-3 border-t border-white/10 pt-3 text-[13.5px] leading-[1.9] text-white/80" style={{ fontFamily: "var(--font-arabic)" }}>
-            <b style={{ color: accent }}>{L.masri}: </b>{x.history}
-          </p>
+          {lang === "ar" && (
+            <p dir="rtl" className="mt-3 border-t border-white/10 pt-3 text-[13.5px] leading-[1.9] text-white/80" style={{ fontFamily: "var(--font-arabic)" }}>
+              <b style={{ color: accent }}>{L.masri}: </b>{x.history}
+            </p>
+          )}
         </div>
         {([
           { key: "pros", icon: ThumbsUp, color: "#38E0B0", label: L.pros, en: pros, ar: x.pros, mark: "✓" },
@@ -35,12 +37,16 @@ export default function HistoryProsCons({ meta, lang }: { meta: AlgorithmMeta; l
           <motion.div key={b.key} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.08 * (bi + 1) }}
             className="rounded-2xl border p-5" style={{ borderColor: `${b.color}40`, background: `${b.color}0d` }}>
             <h3 className="mb-2 flex items-center gap-2 text-[14px] font-bold" style={{ color: b.color }}><b.icon size={15} /> {b.label}</h3>
-            <ul className="space-y-1.5">
-              {b.en.map((s, i) => (<li key={i} className="flex gap-2 text-[13px] leading-[1.75] text-white/70"><span style={{ color: b.color }}>{b.mark}</span><span>{s}</span></li>))}
-            </ul>
-            <ul dir="rtl" className="mt-3 space-y-1 border-t border-white/10 pt-3" style={{ fontFamily: "var(--font-arabic)" }}>
-              {b.ar.map((s, i) => (<li key={i} className="flex gap-2 text-[13px] leading-[1.8] text-white/80"><span style={{ color: b.color }}>{b.mark}</span><span>{s}</span></li>))}
-            </ul>
+            {lang === "en" && (
+              <ul className="space-y-1.5">
+                {b.en.map((s, i) => (<li key={i} className="flex gap-2 text-[13px] leading-[1.75] text-white/70"><span style={{ color: b.color }}>{b.mark}</span><span>{s}</span></li>))}
+              </ul>
+            )}
+            {lang === "ar" && (
+              <ul dir="rtl" className="mt-3 space-y-1 border-t border-white/10 pt-3" style={{ fontFamily: "var(--font-arabic)" }}>
+                {b.ar.map((s, i) => (<li key={i} className="flex gap-2 text-[13px] leading-[1.8] text-white/80"><span style={{ color: b.color }}>{b.mark}</span><span>{s}</span></li>))}
+              </ul>
+            )}
           </motion.div>
         ))}
       </div>
