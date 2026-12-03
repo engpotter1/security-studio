@@ -4,7 +4,7 @@ import type { AlgorithmMeta, Lang } from "../data/types";
 import type { Dict } from "../i18n/ui";
 import { ALGORITHMS } from "../data/algorithms";
 import type { KeyState, Mode } from "../lib/ciphers";
-import { Chip, StrengthMeter, Tilt } from "./ui";
+import { Chip, StrengthMeter, Tilt } from "./ui";import { useAccent } from "../lib/accent";
 import Emblem from "./Emblem";
 import ExplanationTab from "./ExplanationTab";
 import LabTab from "./LabTab";
@@ -41,7 +41,7 @@ export default function Studio({
   setKeyState: (k: KeyState) => void;
 }) {
   const c = meta.content[lang];
-  const accent = meta.accent;
+  const accent = useAccent(meta.accent);
   const i = ALGORITHMS.findIndex((a) => a.id === meta.id);
   const prev = ALGORITHMS[(i - 1 + ALGORITHMS.length) % ALGORITHMS.length];
   const next = ALGORITHMS[(i + 1) % ALGORITHMS.length];
@@ -49,7 +49,7 @@ export default function Studio({
   return (
     <div className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-9 pb-24 overflow-x-hidden">
       <nav aria-label="breadcrumb" className="mt-4 sm:mt-6 flex flex-wrap items-center gap-1.5 text-[12px] sm:text-[12.5px] font-semibold text-white/45">
-        <button onClick={onBack} className="inline-flex items-center gap-1.5 hover:text-[#F5B82E]"><LayoutGrid size={14} />{lang === "ar" ? "الرئيسية" : "Home"}</button>
+        <button onClick={onBack} className="inline-flex items-center gap-1.5 hover:text-[#22D3EE]"><LayoutGrid size={14} />{lang === "ar" ? "الرئيسية" : "Home"}</button>
         <ChevronRight size={12} className="rtl:-scale-x-100 opacity-50" />
         <span className="text-white/70">{meta.n}. {c.name}</span>
         <ChevronRight size={12} className="rtl:-scale-x-100 opacity-50" />
