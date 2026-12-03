@@ -1,202 +1,262 @@
 import { useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import type { Dict } from "../i18n/ui";
-import { LOGO_S_URL } from "../assets-logo-s";
+import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 
-const DURATION = 4900;
+const DURATION = 4800;
+const EXIT_MS = 650;
 
-/* deterministic pseudo-random for particle layout */
-const prand = (seed: number) => {
-  let x = seed;
-  return () => {
-    x = (x * 16807) % 2147483647;
-    return (x - 1) / 2147483646;
-  };
+type Particle = {
+  x: number; y: number; dx: number; dy: number;
+  size: number; delay: number; dur: number; hue: number;
 };
 
-export default function IntroScreen({ onDone, t }: { onDone: () => void; t: Dict }) {
-  const [gone, setGone] = useState(false);
-  const [visible, setVisible] = useState(true);
-  const [typed, setTyped] = useState(0);
+export default function IntroScreen({ onDone }: { onDone: () => void }) {
+  const [exiting, setExiting] = useState(false);
 
-  const conn = t.boot.conn;
-
-  /* burst particles: converge from scattered positions to the logo center */
-  const burst = useMemo(() => {
-    const r = prand(7331);
-    return Array.from({ length: 42 }, (_, i) => {
-      const ang = r() * Math.PI * 2;
-      const dist = 180 + r() * 320;
+  const particles = useMemo<Particle[]>(() => {
+    let seed = 1337;
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    return Array.from({ length: 54 }, () => {
+      const angle = rnd() * Math.PI * 2;
+      const dist = 38 + rnd() * 46; // vw-ish distance from center
+      const x = Math.cos(angle) * dist;
+      const y = Math.sin(angle) * dist * 1.3;
       return {
-        id: i,
-        x: Math.cos(ang) * dist,
-        y: Math.sin(ang) * dist * 0.8,
-        s: 1.5 + r() * 2.5,
-        d: 0.85 + r() * 0.5,
-        delay: 0.9 + r() * 0.55,
+        x, y,
+        dx: -x, dy: -y,
+        size: 1.5 + rnd() * 2.8,
+        delay: rnd() * 0.5,
+        dur: 1.15 + rnd() * 0.45,
+        hue: 185 + rnd() * 20,
       };
     });
   }, []);
 
-  /* ambient drifters that stay the whole time */
-  const drift = useMemo(() => {
-    const r = prand(1337);
-    return Array.from({ length: 20 }, (_, i) => ({
-      id: i, x: r() * 100, y: r() * 100, s: 1 + r() * 2, d: 5 + r() * 7, delay: r() * 6, o: 0.2 + r() * 0.4,
-    }));
-  }, []);
-
   const finish = () => {
+    setExiting(true);
     onDone();
-    setVisible(false);
   };
 
   useEffect(() => {
-    const timer = setTimeout(finish, DURATION);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const started = performance.now();
-    const tick = () => {
-      const el = performance.now() - started;
-      const start = 2500;
-      const span = 1300;
-      const n = Math.max(0, Math.min(conn.length, Math.floor(((el - start) / span) * conn.length)));
-      setTyped(n);
-      if (el < DURATION) requestAnimationFrame(tick);
-    };
-    const raf = requestAnimationFrame(tick);
-    return () => {
-      clearTimeout(timer);
-      cancelAnimationFrame(raf);
-      document.body.style.overflow = prev;
-    };
+    const t = setTimeout(finish, DURATION);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conn]);
+  }, []);
 
-  if (gone) return null;
+  const letters = "SHADOW".split("");
+
   return (
-    <AnimatePresence onExitComplete={() => setGone(true)}>
-      {visible && (
-        <motion.div
-          key="shadow-boot"
-          dir="ltr"
-          role="presentation"
-          initial={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.18, filter: "blur(12px)" }}
-          transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1] }}
-          onClick={finish}
-          className="fixed inset-0 z-[9999] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-black px-6 select-none"
-        >
-          {/* ambient drifting particles */}
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            {drift.map((p) => (
-              <span
-                key={p.id}
-                className="boot-particle absolute rounded-full bg-cyan-300"
-                style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.s, height: p.s, opacity: p.o, animationDuration: `${p.d}s`, animationDelay: `${p.delay}s` }}
-              />
-            ))}
-          </div>
+    <div
+      onClick={finish}
+      className="fixed inset-0 z-[999] overflow-hidden cursor-pointer select-none"
+      style={{
+        background: "#000",
+        animation: exiting
+          ? `intro-exit ${EXIT_MS}ms cubic-bezier(.6,0,.8,.4) forwards`
+          : undefined,
+      }}
+    >
+      <style>{`
+        @keyframes intro-exit {
+          0% { opacity: 1; transform: scale(1); filter: blur(0); }
+          100% { opacity: 0; transform: scale(1.22); filter: blur(14px); }
+        }
+        @keyframes p-converge {
+          0% { transform: translate(0,0) scale(1); opacity: 0; }
+          12% { opacity: 1; }
+          82% { opacity: 1; }
+          100% { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; }
+        }
+        @keyframes streak-sweep {
+          0% { transform: translateX(-140vw) skewX(-18deg); opacity: 0; }
+          18% { opacity: .9; }
+          100% { transform: translateX(140vw) skewX(-18deg); opacity: 0; }
+        }
+        @keyframes logo-form {
+          0% { opacity: 0; transform: scale(1.55); filter: blur(22px) brightness(2.4); }
+          55% { opacity: 1; filter: blur(3px) brightness(1.6); }
+          100% { opacity: 1; transform: scale(1); filter: blur(0) brightness(1); }
+        }
+        @keyframes shockwave {
+          0% { transform: scale(.28); opacity: .95; border-width: 3px; }
+          100% { transform: scale(2.4); opacity: 0; border-width: 1px; }
+        }
+        @keyframes shockwave-2 {
+          0% { transform: scale(.28); opacity: .6; }
+          100% { transform: scale(1.75); opacity: 0; }
+        }
+        @keyframes orbit-sweep {
+          0% { transform: rotate(-120deg); opacity: 0; }
+          25% { opacity: 1; }
+          85% { opacity: 1; }
+          100% { transform: rotate(420deg); opacity: 0; }
+        }
+        @keyframes orbit-ring-in {
+          0% { transform: scale(.6) rotate(-30deg); opacity: 0; }
+          100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        @keyframes letter-in {
+          0% { opacity: 0; transform: translateY(14px); filter: blur(6px); letter-spacing: .9em; }
+          60% { opacity: 1; filter: blur(0); }
+          100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        @keyframes glint {
+          0% { background-position: 220% 0; }
+          100% { background-position: -220% 0; }
+        }
+        @keyframes logo-breathe {
+          0%, 100% { filter: drop-shadow(0 0 18px rgba(34,211,238,.45)); }
+          50% { filter: drop-shadow(0 0 34px rgba(34,211,238,.75)); }
+        }
+        @keyframes ambient-star {
+          0%, 100% { opacity: .12; }
+          50% { opacity: .55; }
+        }
+      `}</style>
 
-          {/* light streaks */}
-          {[0.3, 0.75, 1.15].map((d, i) => (
-            <motion.div
+      {/* ambient static stars */}
+      {Array.from({ length: 26 }).map((_, i) => {
+        const sx = (i * 149) % 100;
+        const sy = (i * 233) % 100;
+        return (
+          <span
+            key={`star-${i}`}
+            className="absolute rounded-full bg-cyan-200"
+            style={{
+              left: `${sx}%`, top: `${sy}%`,
+              width: 1.5, height: 1.5,
+              animation: `ambient-star ${2.2 + (i % 5) * 0.7}s ease-in-out ${(i % 7) * 0.3}s infinite`,
+            }}
+          />
+        );
+      })}
+
+      {/* light streaks */}
+      {[0.15, 0.75].map((d, i) => (
+        <div
+          key={`streak-${i}`}
+          className="absolute top-0 h-full w-[30vw] pointer-events-none"
+          style={{
+            left: 0,
+            background:
+              "linear-gradient(90deg, transparent, rgba(103,232,249,.14) 45%, rgba(255,255,255,.30) 50%, rgba(103,232,249,.14) 55%, transparent)",
+            animation: `streak-sweep 1.15s cubic-bezier(.7,0,.3,1) ${d}s both`,
+          }}
+        />
+      ))}
+
+      {/* converging particles */}
+      {particles.map((p, i) => (
+        <span
+          key={`p-${i}`}
+          className="absolute rounded-full"
+          style={{
+            left: `calc(50% + ${p.x}vw)`,
+            top: `calc(50% + ${p.y}vh)`,
+            width: p.size, height: p.size,
+            background: `hsl(${p.hue} 95% 70%)`,
+            boxShadow: `0 0 ${p.size * 3}px hsl(${p.hue} 95% 65%)`,
+            ["--dx" as string]: `${p.dx}vw`,
+            ["--dy" as string]: `${p.dy}vh`,
+            animation: `p-converge ${p.dur}s cubic-bezier(.55,.06,.35,.95) ${p.delay}s both`,
+          }}
+        />
+      ))}
+
+      {/* center stack */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <div className="relative flex items-center justify-center">
+          {/* shockwaves */}
+          <span
+            className="absolute rounded-full border-cyan-300"
+            style={{
+              width: 230, height: 230,
+              animation: "shockwave 1.15s cubic-bezier(.2,.6,.3,1) 1.7s both",
+            }}
+          />
+          <span
+            className="absolute rounded-full border border-cyan-400/70"
+            style={{
+              width: 230, height: 230,
+              animation: "shockwave-2 1.3s cubic-bezier(.2,.6,.3,1) 1.85s both",
+            }}
+          />
+          {/* orbit ring sweep */}
+          <span
+            className="absolute rounded-full"
+            style={{
+              width: 250, height: 250,
+              border: "1px solid rgba(34,211,238,.28)",
+              animation: "orbit-ring-in .9s cubic-bezier(.2,.8,.3,1) 1.55s both",
+            }}
+          />
+          <span
+            className="absolute rounded-full"
+            style={{
+              width: 250, height: 250,
+              background:
+                "conic-gradient(from 0deg, transparent 0deg, rgba(103,232,249,.9) 42deg, transparent 84deg)",
+              WebkitMask:
+                "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
+              mask:
+                "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))",
+              animation: "orbit-sweep 2.1s cubic-bezier(.4,.1,.3,1) 1.55s both",
+            }}
+          />
+          {/* the transparent S logo */}
+          <img
+            src={LOGO_S_TRANSPARENT_URL}
+            alt=""
+            draggable={false}
+            className="relative w-[190px] h-[190px] object-contain"
+            style={{
+              animation:
+                "logo-form 1.15s cubic-bezier(.2,.75,.25,1) 1.05s both, logo-breathe 2.6s ease-in-out 2.4s infinite",
+            }}
+          />
+        </div>
+
+        {/* wordmark */}
+        <div className="mt-9 flex" dir="ltr">
+          {letters.map((ch, i) => (
+            <span
               key={i}
-              aria-hidden
-              initial={{ x: i % 2 ? "135%" : "-135%" }}
-              animate={{ x: i % 2 ? "-135%" : "135%" }}
-              transition={{ duration: 1.35, delay: d, ease: [0.3, 0.6, 0.4, 1] }}
-              className="pointer-events-none absolute inset-y-0 w-[42%] skew-x-[-18deg]"
-              style={{ background: `linear-gradient(90deg, transparent, rgba(34,211,238,${0.07 + i * 0.03}), rgba(165,243,252,${0.12 + i * 0.04}), rgba(34,211,238,${0.07 + i * 0.03}), transparent)` }}
-            />
+              className="text-[34px] font-extrabold tracking-[.42em] -mr-[.42em]"
+              style={{
+                color: "transparent",
+                backgroundImage:
+                  "linear-gradient(100deg, #22d3ee 38%, #ffffff 50%, #22d3ee 62%)",
+                backgroundSize: "220% 100%",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                animation: `letter-in .55s cubic-bezier(.2,.8,.3,1) ${2.05 + i * 0.13}s both, glint 1.1s linear ${2.1 + i * 0.13}s 1 both`,
+                textShadow: "none",
+              }}
+            >
+              {ch}
+            </span>
           ))}
+        </div>
+        <div
+          className="mt-3 text-[10px] tracking-[.55em] text-cyan-500/0 uppercase"
+          style={{
+            animation: "letter-in .8s ease 3.35s both",
+            color: "rgba(34,211,238,.55)",
+          }}
+        >
+          Protocol
+        </div>
+      </div>
 
-          {/* vignette */}
-          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.82) 85%)" }} />
-
-          {/* logo stage */}
-          <div className="relative">
-            {/* burst particles converging into the logo */}
-            <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
-              {burst.map((p) => (
-                <motion.span
-                  key={p.id}
-                  className="absolute rounded-full bg-cyan-300"
-                  style={{ width: p.s, height: p.s, boxShadow: "0 0 8px rgba(34,211,238,0.9)" }}
-                  initial={{ x: p.x, y: p.y, opacity: 0 }}
-                  animate={{ x: 0, y: 0, opacity: [0, 1, 1, 0] }}
-                  transition={{ duration: p.d, delay: p.delay, ease: [0.5, 0, 0.75, 0.4], times: [0, 0.25, 0.8, 1] }}
-                />
-              ))}
-            </div>
-
-            {/* flash as particles land */}
-            <motion.div
-              aria-hidden
-              initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 0, 0.85, 0] }}
-              transition={{ duration: 1.1, delay: 1.75, times: [0, 0.35, 0.55, 1] }}
-              className="pointer-events-none absolute -inset-24 rounded-full"
-              style={{ background: "radial-gradient(circle, rgba(165,243,252,0.75), rgba(34,211,238,0.25) 45%, transparent 70%)", filter: "blur(18px)" }}
-            />
-
-            {/* the S emblem assembling */}
-            <motion.div
-              initial={{ opacity: 0, scale: 1.7, filter: "blur(22px)" }}
-              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-              transition={{ duration: 1.25, delay: 1.55, ease: [0.16, 1, 0.3, 1] }}
-              className="relative"
-            >
-              <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut", delay: 2.8 }}>
-                <img
-                  src={LOGO_S_URL}
-                  alt="Shadow Protocol"
-                  draggable={false}
-                  className="logo-pulse relative aspect-square w-[min(50vw,205px)] rounded-[30px] object-cover"
-                />
-              </motion.div>
-            </motion.div>
-
-            {/* orbit rings */}
-            <motion.div
-              aria-hidden
-              initial={{ opacity: 0, scale: 0.7, rotate: -40 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ duration: 0.9, delay: 2.35, ease: [0.16, 1, 0.3, 1] }}
-              className="pointer-events-none absolute inset-0 grid place-items-center"
-            >
-              <div className="ring-spin absolute h-[min(64vw,265px)] w-[min(64vw,265px)] rounded-full" />
-              <div className="absolute h-[min(64vw,265px)] w-[min(64vw,265px)] rounded-full border border-cyan-300/15" />
-            </motion.div>
-          </div>
-
-          {/* name reveal */}
-          <motion.div
-            initial={{ opacity: 0, y: 16, letterSpacing: "0.7em" }}
-            animate={{ opacity: 1, y: 0, letterSpacing: "0.32em" }}
-            transition={{ delay: 2.65, duration: 1.0, ease: [0.22, 0.8, 0.24, 1] }}
-            className="text-shimmer relative mt-11 text-center text-[16px] font-bold uppercase sm:text-[18px]"
-            style={{ fontFamily: "var(--font-display)", filter: "drop-shadow(0 0 22px rgba(34,211,238,0.5))" }}
-          >
-            {t.boot.line}
-          </motion.div>
-
-          {/* connection typewriter */}
-          <p className="mono relative mt-6 h-[18px] text-[11.5px] text-cyan-200/70">
-            {conn.slice(0, typed)}
-            <span className="caret-blink text-cyan-300">▌</span>
-          </p>
-
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.38 }}
-            transition={{ delay: 3.4, duration: 0.6 }}
-            className="mono relative mt-10 text-[9.5px] uppercase tracking-[0.3em] text-white"
-          >
-            {t.boot.skip}
-          </motion.span>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      {/* skip hint */}
+      <div
+        className="absolute bottom-10 inset-x-0 text-center text-[10px] tracking-[.35em] text-slate-500 uppercase"
+        style={{ animation: "letter-in .8s ease 2.8s both" }}
+      >
+        tap anywhere to skip
+      </div>
+    </div>
   );
 }
