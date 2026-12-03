@@ -1,21 +1,32 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ChevronRight, Shield, Wrench } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
 import { BG_HERO_URL } from "../assets-bg";
 
 export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () => void }) {
+  const { scrollY } = useScroll();
+  const bgY = useTransform(scrollY, [0, 600], [0, 90]);
+  const glowY = useTransform(scrollY, [0, 600], [0, -60]);
   return (
     <div className="w-full">
       {/* ---------- hero ---------- */}
       <section className="relative flex min-h-[86svh] w-full items-center overflow-hidden">
-        <img
+        <motion.img
           src={BG_HERO_URL}
           alt=""
           aria-hidden
           draggable={false}
+          style={{ y: bgY, scale: 1.12 }}
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
         />
+        <motion.div
+          aria-hidden
+          style={{ y: glowY }}
+          className="pointer-events-none absolute -start-24 top-1/3 h-[340px] w-[340px] rounded-full opacity-25 blur-[110px]"
+        >
+          <div className="h-full w-full rounded-full" style={{ background: "radial-gradient(circle, #22d3ee, transparent 70%)" }} />
+        </motion.div>
         <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to right, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.15) 100%)" }} />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40" style={{ background: "linear-gradient(to top, #000, transparent)" }} />
 
@@ -36,7 +47,7 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
               onClick={onStart}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className="mono mt-7 inline-flex cursor-pointer items-center gap-2 border border-cyan-400/80 px-6 py-3 text-[13px] font-bold uppercase tracking-[0.22em] text-cyan-300 transition-colors hover:bg-cyan-400/10"
+              className="mono mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full border border-cyan-400/80 px-8 py-3.5 text-[13px] font-bold uppercase tracking-[0.22em] text-cyan-300 transition-all duration-300 hover:bg-cyan-400/10 hover:tracking-[0.28em]"
               style={{ boxShadow: "0 0 22px -6px rgba(34,211,238,0.5), inset 0 0 18px -10px rgba(34,211,238,0.6)" }}
             >
               {t.home2.start}
@@ -60,10 +71,10 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.6, delay: i * 0.12 }}
-            className={`group flex items-center gap-5 border-s-2 border-cyan-400 bg-[#0b0f16]/90 p-6 text-start sm:p-7 ${c.act ? "cursor-pointer" : "cursor-default"}`}
+            className={`group flex items-center gap-5 rounded-2xl border border-cyan-400/15 border-s-2 border-s-cyan-400 bg-[#0b0f16]/90 p-6 text-start transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/35 hover:shadow-[0_20px_50px_-24px_rgba(34,211,238,0.35)] sm:p-7 ${c.act ? "cursor-pointer" : "cursor-default"}`}
             style={{ boxShadow: "0 18px 50px -34px rgba(0,0,0,1)" }}
           >
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-cyan-400/50 text-cyan-300" style={{ boxShadow: "0 0 20px -4px rgba(34,211,238,0.45)" }}>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-cyan-400/50 text-cyan-300 transition-transform duration-300 group-hover:scale-110" style={{ boxShadow: "0 0 20px -4px rgba(34,211,238,0.45)" }}>
               <c.icon size={24} />
             </span>
             <span>
