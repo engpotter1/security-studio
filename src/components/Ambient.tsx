@@ -1,4 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BG_DARK_DESK, BG_DARK_PHONE } from "../assets-bg-dark";
+import { BG_LIGHT_DESK, BG_LIGHT_PHONE } from "../assets-bg-light";
 
 type P = { x: number; y: number; vx: number; vy: number; r: number };
 
@@ -173,6 +175,13 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
   }, []);
 
   const isLight = theme === "light";
+  const [phone, setPhone] = useState(() => window.innerWidth <= 700);
+  useEffect(() => {
+    const onR = () => setPhone(window.innerWidth <= 700);
+    window.addEventListener("resize", onR);
+    return () => window.removeEventListener("resize", onR);
+  }, []);
+  const scene = isLight ? (phone ? BG_LIGHT_PHONE : BG_LIGHT_DESK) : (phone ? BG_DARK_PHONE : BG_DARK_DESK);
 
   return (
     <div
@@ -181,8 +190,18 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         isLight ? "bg-[#F5F3EC]" : "bg-[#0B0D14]"
       }`}
     >
-      <div className="bg-scene" />
-      <div className="bg-scene-overlay" />
+      <div
+        className="absolute inset-0 bg-cover bg-no-repeat"
+        style={{ backgroundImage: `url(${scene})`, backgroundPosition: "50% 38%" }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: isLight
+            ? "radial-gradient(120% 90% at 50% 0%, rgba(245,243,236,0.30) 0%, rgba(238,236,228,0.78) 100%)"
+            : "radial-gradient(120% 90% at 50% 0%, rgba(4,5,9,0.18) 0%, rgba(4,5,9,0.62) 100%)",
+        }}
+      />
       <div
         className={`anim-grid-drift absolute -inset-[44px] grid-bg ${isLight ? "opacity-50" : "opacity-40"}`}
       />
