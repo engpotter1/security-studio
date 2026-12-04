@@ -7,6 +7,9 @@ import IntroBootScreen from "./IntroBootScreen";
    Tap anywhere skips straight into the site. */
 
 const EXIT_MS = 650;
+/* INTRO SWITCH: "video" = cinematic clip (default). "boot" = coded boot/breach intro.
+   Flip this one value and commit; the mirror rebuilds in about a minute. */
+const INTRO_MODE: "video" | "boot" = "video";
 const VIDEO_SRC = "intro.mp4";
 const LOGO_AT = 9600; // show logo reveal if onEnded hasn't fired
 const DONE_AT = 11800; // hard auto-enter
@@ -50,7 +53,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
     }
   }, [videoDead]);
 
-  if (videoDead) return <IntroBootScreen onDone={onDone} />;
+  if (INTRO_MODE === "boot" || videoDead) return <IntroBootScreen onDone={onDone} />;
 
   return (
     <div
