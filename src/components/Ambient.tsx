@@ -396,7 +396,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
 
   const isLight = theme === "light";
   return (
-    <div aria-hidden className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden ${isLight ? "bg-[#DDE4EA]" : "bg-[#05070E]"}`}>
+    <div aria-hidden className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden ${isLight ? "bg-[#C9D0D8]" : "bg-[#05070E]"}`}>
       <style>{`
         @keyframes amb-bg-drift {
           0%   { transform: scale(1.06) translate3d(-1.2%, 0.6%, 0); }
@@ -414,7 +414,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           transform: translateZ(0);
         }
         .amb-art-dark { background-image: url("bg-dark-wide.jpg?v=4"); filter: saturate(1.06) contrast(1.04); }
-        .amb-art-light { background-image: url("bg-light-wide.jpg?v=4"); filter: saturate(0.82) contrast(0.94) brightness(0.9) sepia(0.06); }
+        .amb-art-light { background-image: url("bg-light-wide.jpg?v=4"); filter: saturate(0.55) contrast(0.88) brightness(0.74) sepia(0.05); }
         @media (max-aspect-ratio: 1/1) {
           .amb-art-dark { background-image: url("bg-dark-tall.jpg?v=4"); filter: saturate(1.06) contrast(1.04); }
           /* light portrait: show the whole artwork instead of cropping it, and fade its top edge into the page */
@@ -423,15 +423,15 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
             background-size: 100% auto;
             background-position: center bottom;
             background-repeat: no-repeat;
-            background-color: #dfe6ec;
-            filter: saturate(0.85) contrast(0.95) brightness(0.92) sepia(0.06);
+            background-color: #c9d0d8;
+            filter: saturate(0.55) contrast(0.88) brightness(0.76) sepia(0.05);
             animation: none;
             -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 120px, rgba(0,0,0,1) 300px);
             mask-image: linear-gradient(180deg, rgba(0,0,0,0) 120px, rgba(0,0,0,1) 300px);
           }
           /* lighter veil on phones so the artwork keeps its contrast behind the hero copy */
           .amb-veil-light {
-            background: linear-gradient(180deg, rgba(238,236,228,0.52) 0%, rgba(236,236,230,0.32) 16%, rgba(232,235,234,0.16) 34%, rgba(230,234,236,0.10) 52%, rgba(226,232,238,0.16) 74%, rgba(222,230,238,0.28) 100%) !important;
+            background: linear-gradient(180deg, rgba(206,211,217,0.58) 0%, rgba(204,210,216,0.38) 16%, rgba(200,207,214,0.22) 34%, rgba(198,205,213,0.16) 52%, rgba(194,202,211,0.24) 74%, rgba(190,199,209,0.36) 100%) !important;
           }
         }
               /* light-mode polish: readable panels, scrollbars and gradient headings */
@@ -441,15 +441,15 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         html.light * { scrollbar-color: rgba(11,37,64,0.35) rgba(11,37,64,0.05); }
         html.light .bg-black\\/55, html.light .bg-black\\/50, html.light .bg-black\\/45,
         html.light .bg-black\\/40, html.light .bg-black\\/35, html.light .bg-black\\/30 {
-          background-color: rgba(255,255,255,0.78) !important;
+          background-color: rgba(226,230,235,0.82) !important;
         }
         html.light .bg-clip-text.text-transparent {
           background-image: linear-gradient(100deg,#0e7490 10%,#0891b2 40%,#155e75 60%,#0e7490 90%) !important;
         }
-        html.light .mono.bg-black { background-color: rgba(255,255,255,0.92) !important; color: #0e7490 !important; }
+        html.light .mono.bg-black { background-color: rgba(222,227,232,0.94) !important; color: #0e7490 !important; }
 `}</style>
       <div className={`amb-art ${isLight ? "amb-art-light" : "amb-art-dark"}`} />
-      <canvas ref={ref} className={`absolute inset-0 ${isLight ? "opacity-[0.3]" : "opacity-[0.55]"}`} />
+      <canvas ref={ref} className={`absolute inset-0 ${isLight ? "opacity-[0.14]" : "opacity-[0.55]"}`} />
       {/* drifting scan line */}
       <div
         className="anim-scanline absolute inset-x-0 h-[3px] opacity-40"
@@ -460,7 +460,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         className={`absolute inset-0 ${isLight ? "amb-veil-light" : "amb-veil-dark"}`}
         style={{
           background: isLight
-            ? "linear-gradient(180deg, rgba(238,236,228,0.62) 0%, rgba(236,236,230,0.46) 18%, rgba(232,235,234,0.30) 40%, rgba(230,234,236,0.26) 60%, rgba(226,232,238,0.42) 82%, rgba(222,230,238,0.56) 100%)"
+            ? "linear-gradient(180deg, rgba(206,211,217,0.70) 0%, rgba(204,210,216,0.54) 18%, rgba(200,207,214,0.40) 40%, rgba(198,205,213,0.36) 60%, rgba(194,202,211,0.52) 82%, rgba(190,199,209,0.64) 100%)"
             : "linear-gradient(180deg, rgba(4,5,9,0.36) 0%, rgba(4,5,9,0.30) 24%, rgba(4,5,9,0.20) 46%, rgba(4,5,9,0.34) 66%, rgba(4,5,9,0.62) 100%)",
         }}
       />
