@@ -328,7 +328,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         </div>
       )}
 
-      <div className="absolute inset-0 flex flex-col items-center justify-center px-6" dir="ltr">
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-6" dir="ltr" style={{ color: "#eaf6ff" }}>
         {breach ? (
           <div className="flex flex-col items-center text-center" style={{ animation: "breach-in .35s cubic-bezier(.2,.9,.3,1.2) both" }}>
             <svg width="72" height="72" viewBox="0 0 24 24" fill="none" aria-hidden
@@ -395,8 +395,8 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                     SHADOW
                   </div>
                   <div
-                    className="mt-2 text-[12px] font-bold leading-none text-white/90"
-                    style={{ letterSpacing: "0.6em", animation: "fade-up .7s ease .75s both" }}
+                    className="mt-2 text-[12px] font-bold leading-none"
+                    style={{ letterSpacing: "0.6em", color: "rgba(255,255,255,0.92)", animation: "fade-up .7s ease .75s both" }}
                   >
                     PROTOCOL
                   </div>
@@ -418,7 +418,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
               >
                 <span style={{ color: "#34d399" }}>SECURITY PROTOCOL ENGAGED</span>
                 <br />
-                <span className="text-white text-[0.62em] tracking-[0.14em]">THREAT NEUTRALIZED</span>
+                <span className="text-[0.62em] tracking-[0.14em]" style={{ color: "#ffffff" }}>THREAT NEUTRALIZED</span>
               </h1>
             ) : (
               <h1
@@ -429,7 +429,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                   INITIALIZING
                 </span>
                 <br />
-                <span className="text-white">SECURITY SYSTEM</span>
+                <span style={{ color: "#ffffff" }}>SECURITY SYSTEM</span>
               </h1>
             )}
 
