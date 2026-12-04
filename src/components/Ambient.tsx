@@ -116,22 +116,22 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       // ---- base sky gradient (covers everything, so the scene is always complete) ----
       const bg = ctx.createLinearGradient(0, 0, 0, h);
       if (isLight) {
-        bg.addColorStop(0, "rgba(220,233,249,0.55)");
-        bg.addColorStop(0.55, "rgba(232,241,252,0.62)");
-        bg.addColorStop(1, "rgba(244,248,254,0.72)");
+        bg.addColorStop(0, "rgba(220,233,249,0.28)");
+        bg.addColorStop(0.55, "rgba(232,241,252,0.34)");
+        bg.addColorStop(1, "rgba(244,248,254,0.46)");
       } else {
-        bg.addColorStop(0, "rgba(5,7,14,0.55)");
-        bg.addColorStop(0.55, "rgba(8,12,24,0.60)");
-        bg.addColorStop(1, "rgba(10,15,30,0.70)");
+        bg.addColorStop(0, "rgba(5,7,14,0.30)");
+        bg.addColorStop(0.55, "rgba(8,12,24,0.36)");
+        bg.addColorStop(1, "rgba(10,15,30,0.52)");
       }
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
       // ---- drifting nebula glows ----
       const nebs: [number, number, number, number, number, number, number][] = [
-        [w * (0.22 + 0.06 * Math.sin(t * 0.11)), h * (0.24 + 0.05 * Math.cos(t * 0.09)), Math.min(w, h) * 0.55, pr, pg, pb, isLight ? 0.10 : 0.14],
-        [w * (0.8 + 0.05 * Math.cos(t * 0.07)), h * (0.6 + 0.06 * Math.sin(t * 0.13)), Math.min(w, h) * 0.6, sr, sg, sb, isLight ? 0.08 : 0.11],
-        [w * (0.5 + 0.07 * Math.sin(t * 0.05 + 2)), h * (0.85 + 0.04 * Math.cos(t * 0.08)), Math.min(w, h) * 0.5, 139, 92, 246, isLight ? 0.05 : 0.08],
+        [w * (0.22 + 0.06 * Math.sin(t * 0.11)), h * (0.24 + 0.05 * Math.cos(t * 0.09)), Math.min(w, h) * 0.55, pr, pg, pb, isLight ? 0.05 : 0.07],
+        [w * (0.8 + 0.05 * Math.cos(t * 0.07)), h * (0.6 + 0.06 * Math.sin(t * 0.13)), Math.min(w, h) * 0.6, sr, sg, sb, isLight ? 0.04 : 0.06],
+        [w * (0.5 + 0.07 * Math.sin(t * 0.05 + 2)), h * (0.85 + 0.04 * Math.cos(t * 0.08)), Math.min(w, h) * 0.5, 139, 92, 246, isLight ? 0.03 : 0.04],
       ];
       for (const [nx, ny, nr, cr, cg, cb, na] of nebs) {
         const g = ctx.createRadialGradient(nx, ny, 0, nx, ny, nr);
@@ -371,10 +371,10 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           100% { transform: scale(1.06) translate3d(-1.2%, 0.6%, 0); }
         }
         @keyframes amb-bg-pulse {
-          0%, 100% { filter: saturate(1.05) brightness(0.92); }
-          50%      { filter: saturate(1.18) brightness(1.02); }
+          0%, 100% { filter: saturate(1.08) brightness(1.0); }
+          50%      { filter: saturate(1.22) brightness(1.08); }
         }
-        .amb-photo-blur { background-size: cover; background-position: center; filter: blur(34px) saturate(1.25) brightness(0.72); transform: scale(1.3); }
+        .amb-photo-blur { background-size: cover; background-position: center; filter: blur(30px) saturate(1.3) brightness(0.8); transform: scale(1.3); }
         .amb-photo-sharp { background-size: cover; background-position: 50% 38%; animation: amb-bg-drift 54s ease-in-out infinite, amb-bg-pulse 18s ease-in-out infinite; }
         @media (orientation: portrait) {
           .amb-photo-sharp { background-size: contain; background-repeat: no-repeat; background-position: 50% 42%; }
@@ -402,11 +402,11 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         className="absolute inset-0"
         style={{
           background: isLight
-            ? "radial-gradient(120% 90% at 50% 0%, rgba(240,246,253,0.10) 0%, rgba(226,236,248,0.45) 100%)"
-            : "radial-gradient(120% 90% at 50% 0%, rgba(4,5,9,0.22) 0%, rgba(4,5,9,0.55) 100%)",
+            ? "linear-gradient(180deg, rgba(240,246,253,0.05) 0%, rgba(232,241,252,0.18) 55%, rgba(232,241,252,0.42) 100%)"
+            : "linear-gradient(180deg, rgba(4,5,9,0.10) 0%, rgba(4,5,9,0.28) 55%, rgba(4,5,9,0.55) 100%)",
         }}
       />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#22D3EE]/45 to-transparent" />
     </div>
   );
-}
+              }
