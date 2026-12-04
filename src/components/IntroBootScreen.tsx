@@ -701,7 +701,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
             <h1
               className="mt-4 text-[44px] font-extrabold leading-[1.05] tracking-[0.08em] text-red-500 sm:text-[64px]"
               style={{
-                fontFamily: "var(--font-display)",
+                fontFamily: '"Sora", sans-serif', fontStyle: "normal", fontWeight: 800, letterSpacing: "0.08em",
                 animation: "rgb-split .35s steps(2) infinite, glitch-jitter .32s linear infinite, warn-flicker 1.1s linear infinite",
               }}
             >
@@ -724,7 +724,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
             {recover ? (
               <h1
                 className="mt-5 text-center text-[26px] font-extrabold leading-[1.2] tracking-[0.06em] sm:text-[38px]"
-                style={{ fontFamily: "var(--font-display)", animation: "recover-in .5s cubic-bezier(.2,.8,.3,1) both, recover-glow 1.6s ease-in-out .5s infinite" }}
+                style={{ fontFamily: '"Sora", sans-serif', fontStyle: "normal", fontWeight: 800, letterSpacing: "0.06em", animation: "recover-in .5s cubic-bezier(.2,.8,.3,1) both, recover-glow 1.6s ease-in-out .5s infinite" }}
               >
                 <span style={{ color: "#34d399" }}>SECURITY PROTOCOL ENGAGED</span>
                 <br />
