@@ -704,7 +704,7 @@ export const contentB: Partial<Record<AlgorithmId, Localized<AlgoContent>>> = {
   /* ===================== 12 · JEFFERSON DISK ===================== */
   jefferson: {
     en: {
-      name: "Jefferson Disk",
+      name: "Jefferson Disk / Cylinder",
       tagline: "A cylinder of scrambled alphabets — Thomas Jefferson's wheel cipher, a century ahead of its time.",
       history:
         "Invented around 1795 by Thomas Jefferson and independently reinvented by Étienne Bazeries in 1891, the wheel cipher stacked dozens of disks, each carrying the alphabet in a different scrambled order. Jefferson apparently never used his own device, and the design sat forgotten until the US Army adopted a near-identical system as the M-94 in 1922 — which served into World War II.",
@@ -770,7 +770,7 @@ export const contentB: Partial<Record<AlgorithmId, Localized<AlgoContent>>> = {
       },
     },
     ar: {
-      name: "قرص جيفرسون",
+      name: "قرص / أسطوانة جيفرسون",
       tagline: "أسطوانة من الأبجديات المخلوطة — شيفرة العجلة التي اخترعها توماس جيفرسون قبل عصره بقرن.",
       history:
         "اخترعها توماس جيفرسون حوالي عام 1795، وأعاد اكتشافها إتيان بازري مستقلًا عام 1891: عشرات الأقراص مكدسة على محور، كل قرص يحمل الأبجدية بترتيب مخلوط مختلف. يبدو أن جيفرسون لم يستخدم جهازه قط، فبقيت الفكرة منسية حتى اعتمد الجيش الأمريكي نظامًا شبه مطابق لها عام 1922 باسم M-94، وظل في الخدمة حتى الحرب العالمية الثانية.",
