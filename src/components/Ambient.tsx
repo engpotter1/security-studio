@@ -145,7 +145,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
 
       // ---- perspective grid floor (bottom 45%, scrolling toward viewer) ----
       const horizon = h * 0.55;
-      const gridA = isLight ? 0.16 : 0.14;
+      const gridA = isLight ? 0.2 : 0.19;
       ctx.lineWidth = 1;
       // verticals converging to vanishing point
       const vpx = w * 0.5;
@@ -181,7 +181,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       const rcx = w * 0.5;
       const rcy = h * 0.36;
       const R = Math.min(w, h) * 0.27;
-      const ringA = isLight ? 0.34 : 0.3;
+      const ringA = isLight ? 0.42 : 0.4;
       const rings: [number, number, number, number[]][] = [
         [R, 0.10, 1, [4, 10]],
         [R * 0.78, -0.16, 1, [14, 8]],
@@ -236,7 +236,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       ctx.fillRect(rcx - sr2 * 0.045, rcy - sr2 * 0.05, sr2 * 0.09, sr2 * 0.3);
 
       // ---- circuit traces with traveling light pulses ----
-      const traceA = isLight ? 0.20 : 0.16;
+      const traceA = isLight ? 0.26 : 0.22;
       for (const tr of traces) {
         ctx.strokeStyle = `rgba(${pr},${pg},${pb},${traceA})`;
         ctx.lineWidth = 1;
@@ -269,7 +269,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       }
 
       // ---- binary rain ----
-      const rainAlpha = isLight ? 0.22 : 0.26;
+      const rainAlpha = isLight ? 0.26 : 0.3;
       ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "center";
       for (const c of cols) {
@@ -376,32 +376,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           0%, 100% { filter: saturate(1.08) brightness(1.0); }
           50%      { filter: saturate(1.22) brightness(1.08); }
         }
-        .amb-photo-blur { background-size: cover; background-position: 66% 50%; background-repeat: no-repeat; filter: blur(30px) saturate(1.3) brightness(0.8); transform: scale(1.3); }
-        .amb-photo-sharp { background-size: cover; background-position: 50% 42%; background-repeat: no-repeat; animation: amb-bg-drift 54s ease-in-out infinite, amb-bg-pulse 18s ease-in-out infinite; }
-        /* phones: same artwork, cover-fitted to the whole fixed viewport, held on the hooded figure.
-           no contain, no mask, no band - edge to edge top and bottom. */
-        @media (orientation: portrait) {
-          .amb-photo-sharp,
-          .amb-photo-blur {
-            background-size: cover;
-            background-repeat: no-repeat;
-            background-position: 66% 50%;
-            -webkit-mask-image: none;
-            mask-image: none;
-          }
-        }
       `}</style>
-      {/* his hacker artwork sits at the bottom of the stack, slowly drifting */}
-      <div
-        aria-hidden
-        className="absolute inset-0 amb-photo-blur"
-        style={{ backgroundImage: `url(${isLight ? "bg-light.jpg" : "bg-dark.jpg"})` }}
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 amb-photo-sharp"
-        style={{ backgroundImage: `url(${isLight ? "bg-light.jpg" : "bg-dark.jpg"})` }}
-      />
       <canvas ref={ref} className="absolute inset-0" />
       {/* drifting scan line */}
       <div
