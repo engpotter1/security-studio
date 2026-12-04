@@ -13,9 +13,14 @@ const FREEZE_PCT = 67;
 
 const LOGS = [
   "> Establishing secure connection...",
+  "> Negotiating TLS 1.3 handshake ... OK",
   "> Loading encryption modules...",
+  "> Mounting cipher database (12 algorithms)",
   "> Checking security protocols...",
+  "> Verifying certificate chain ... TRUSTED",
   "> Initializing cryptographic systems...",
+  "> Seeding entropy pool ... 4096 bits",
+  "> Spinning up sandboxed runtime",
   "> All systems operational.",
 ];
 const RAIN_CHARS = "01{}[]<>/#$%&*+=01";
@@ -99,13 +104,13 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const fs = 12;
-      const n = Math.min(120, Math.max(36, Math.floor(w / 7)));
+      const n = Math.min(150, Math.max(44, Math.floor(w / 5.5)));
       const gap = w / n;
-      const drops = Array.from({ length: n * 2 }, (_, i) => ({
-        x: gap * (i % n) + gap / 2 + (i >= n ? gap / 2 : 0),
+      const drops = Array.from({ length: n * 3 }, (_, i) => ({
+        x: gap * (i % n) + gap / 2 + (i >= n ? gap / 3 : 0),
         y: Math.random() * h,
-        v: 0.4 + Math.random() * 1.1,
-        a: 0.08 + Math.random() * 0.3,
+        v: 0.45 + Math.random() * 1.35,
+        a: 0.10 + Math.random() * 0.34,
       }));
       let raf = 0;
       const tick = () => {
