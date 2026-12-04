@@ -81,7 +81,7 @@ function LogoBeat() {
     "M0 0 C6 -4 14 -5 22 -4 L52 2 C60 -2 72 -2 80 2 L96 6 C106 10 112 20 112 32 L112 66 C112 78 104 86 92 86 L58 80 C40 76 26 62 18 46 C10 32 4 14 0 0 Z";
   const hand = (
     <g fill="rgba(34,211,238,0.06)" stroke="#7fe9ff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M98 -18 L320 -40 L326 60 L100 46 Z" fill="rgba(34,211,238,0.04)" strokeOpacity="0.75" />
+      <path d="M100 -16 C160 -26 240 -38 340 -50 L346 74 C246 62 166 50 104 46 Z" fill="rgba(34,211,238,0.04)" strokeOpacity="0.55" />
       <path d="M44 -16 C62 -22 82 -16 92 -2 C99 9 95 26 80 34 C62 43 42 38 32 24 C24 13 28 0 44 -16 Z" />
       <rect x="2" y="-9" width="58" height="12" rx="6" transform="rotate(-2 31 -3)" />
       <rect x="12" y="-25" width="56" height="12" rx="6" transform="rotate(-6 40 -19)" />
@@ -125,7 +125,7 @@ function LogoBeat() {
             </filter>
           </defs>
           <g filter="url(#hb-glow)">
-            <g transform="translate(120 120) rotate(-52) scale(0.62)">
+            <g transform="translate(120 120) rotate(-52) scale(0.7)">
               <g
                 style={{
                   transformOrigin: "0px 0px",
@@ -135,7 +135,7 @@ function LogoBeat() {
                 {hand}
               </g>
             </g>
-            <g transform="translate(120 120) rotate(128) scale(0.62)">
+            <g transform="translate(120 120) rotate(128) scale(0.7)">
               <g
                 style={{
                   transformOrigin: "0px 0px",
