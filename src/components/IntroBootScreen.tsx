@@ -77,110 +77,104 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
    itself around it, then SHADOW PROTOCOL resolves letter by letter under a light sweep. */
 function LogoBeat() {
   const LOGO = LOGO_S_TRANSPARENT_URL;
-  const streaks = Array.from({ length: 34 }, (_, i) => ({
-    sx: ((i * 47) % 160) - 80 + ((i % 3) - 1) * 6,
-    len: 10 + (i % 5) * 6,
-    d: 1.05 + (i % 6) * 0.14,
-    delay: 0.05 + (i % 11) * 0.05,
-    w: i % 6 === 0 ? 2 : 1,
-  }));
+  const HAND =
+    "M0 0 L60 7 C72 9 80 16 84 26 L118 28 C132 30 140 40 140 54 L140 82 C140 95 132 103 119 103 L58 95 C38 91 22 77 14 58 L3 22 Z";
+  const hand = (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={HAND} stroke="url(#hb-hg)" strokeWidth="4" fill="rgba(34,211,238,0.07)" />
+      <path d="M60 7 C74 4 84 10 86 22" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.7" />
+      <path d="M58 30 C72 27 82 33 84 45" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.6" />
+      <path d="M56 52 C70 49 80 55 82 67" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.5" />
+      <path d="M14 58 C22 70 32 80 46 86" stroke="#22d3ee" strokeWidth="1.8" strokeOpacity="0.45" />
+    </g>
+  );
   return (
     <div className="flex flex-col items-center">
-      <div className="relative flex items-center justify-center" style={{ width: 184, height: 184 }}>
-        {/* bloom behind the mark */}
+      <style>{`
+        @keyframes hb-hand-top{0%{transform:translate3d(40px,-340px,0) rotate(13deg);opacity:0}22%{opacity:.95}100%{transform:translate3d(0,0,0) rotate(0);opacity:1}}
+        @keyframes hb-hand-bot{0%{transform:translate3d(-40px,340px,0) rotate(13deg);opacity:0}22%{opacity:.95}100%{transform:translate3d(0,0,0) rotate(0);opacity:1}}
+        @keyframes hb-hand-out{to{opacity:0}}
+        @keyframes hb-ring{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+        @keyframes hb-flash{0%{opacity:0;transform:scale(.15)}14%{opacity:1}55%{opacity:.5}100%{opacity:0;transform:scale(3)}}
+        @keyframes hb-shock{0%{opacity:0;transform:scale(.4)}20%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
+        @keyframes hb-s{0%{opacity:0;transform:scale(.45);filter:blur(20px)}60%{opacity:1}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+        @keyframes hb-l{0%{opacity:0;transform:translateY(10px) scale(.85);filter:blur(8px)}100%{opacity:1;transform:none;filter:blur(0)}}
+      `}</style>
+
+      <div className="relative flex items-center justify-center" style={{ width: 240, height: 240 }}>
+        <svg aria-hidden className="absolute inset-0" width={240} height={240} viewBox="0 0 240 240">
+          <circle cx="120" cy="120" r="112" fill="none" stroke="rgba(34,211,238,0.45)" strokeWidth="1.2" strokeDasharray="1200" style={{ animation: "hb-ring 1.6s ease-out .1s both" }} />
+          <circle cx="120" cy="120" r="84" fill="none" stroke="rgba(34,211,238,0.22)" strokeWidth="1" strokeDasharray="3 10" style={{ animation: "hb-ring 1.9s ease-out .25s both" }} />
+        </svg>
+
+        <svg aria-hidden className="absolute inset-0" width={240} height={240} viewBox="0 0 240 240" style={{ overflow: "visible" }}>
+          <defs>
+            <linearGradient id="hb-hg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#eafcff" />
+              <stop offset="100%" stopColor="#22d3ee" />
+            </linearGradient>
+            <filter id="hb-glow" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="3" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <g filter="url(#hb-glow)">
+            <g
+              style={{
+                transformOrigin: "120px 120px",
+                animation: "hb-hand-top 1.55s cubic-bezier(.22,.86,.26,1) 0s both, hb-hand-out .55s ease 1.5s both",
+              }}
+              transform="translate(120 120) rotate(-40) scale(0.66)"
+            >
+              {hand}
+            </g>
+            <g
+              style={{
+                transformOrigin: "120px 120px",
+                animation: "hb-hand-bot 1.55s cubic-bezier(.22,.86,.26,1) 0s both, hb-hand-out .55s ease 1.5s both",
+              }}
+              transform="translate(120 120) rotate(140) scale(0.66)"
+            >
+              {hand}
+            </g>
+          </g>
+        </svg>
+
         <div
           aria-hidden
           className="absolute rounded-full"
           style={{
             width: 240,
             height: 240,
-            background: "radial-gradient(circle, rgba(220,250,255,0.55) 0%, rgba(34,211,238,0.22) 32%, rgba(34,211,238,0.08) 55%, transparent 72%)",
-            animation: "light-far 2.2s cubic-bezier(.2,.7,.2,1) 0s both",
+            background: "radial-gradient(circle, #ffffff 0%, rgba(190,246,255,0.9) 20%, rgba(34,211,238,0.35) 45%, transparent 70%)",
+            animation: "hb-flash 1.1s ease-out 1.5s both",
           }}
         />
-        {/* holographic ring drawing itself */}
-        <svg aria-hidden className="absolute inset-0" width={184} height={184} viewBox="0 0 184 184">
-          <circle
-            cx="92" cy="92" r="90" fill="none" stroke="rgba(34,211,238,0.55)" strokeWidth="1"
-            strokeDasharray="566" style={{ animation: "ring-draw 1.9s cubic-bezier(.35,.8,.2,1) .35s both" }}
-          />
-          <circle
-            cx="92" cy="92" r="90" fill="none" stroke="rgba(34,211,238,0.14)" strokeWidth="7"
-            style={{ animation: "ring-soft 2.2s ease .5s both" }}
-          />
-        </svg>
-        {/* streaks pouring down from above, converging into the mark */}
-        {streaks.map((p, i) => (
-          <span
-            key={i}
-            aria-hidden
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              width: p.w,
-              height: p.len,
-              marginLeft: -1,
-              borderRadius: 2,
-              background: "linear-gradient(180deg, rgba(190,248,255,0), rgba(190,248,255,0.95))",
-              boxShadow: "0 0 10px rgba(34,211,238,0.85)",
-              animation: `streak-in ${p.d}s cubic-bezier(.3,.7,.2,1) ${p.delay}s both`,
-              ["--sx" as string]: `${p.sx}px`,
-            } as unknown as Record<string, string | number>}
-          />
-        ))}
-        {/* the mark materialising, with chromatic ghosts resolving into place */}
-        <div className="relative" style={{ width: 124, height: 124, animation: "logo-glow-pulse 3s ease-in-out 1.8s infinite" }}>
-          <img
-            src={LOGO} alt="" draggable={false}
-            className="h-full w-full object-contain"
-            style={{ animation: "logo-mat 1.6s cubic-bezier(.2,.8,.25,1) .18s both" }}
-          />
-          <img
-            src={LOGO} alt="" draggable={false} aria-hidden
-            className="absolute inset-0 h-full w-full object-contain"
-            style={{ mixBlendMode: "screen", filter: "hue-rotate(-45deg) saturate(2.2)", animation: "ghost-l .95s ease .12s both" }}
-          />
-          <img
-            src={LOGO} alt="" draggable={false} aria-hidden
-            className="absolute inset-0 h-full w-full object-contain"
-            style={{ mixBlendMode: "screen", filter: "hue-rotate(130deg) saturate(2.2)", animation: "ghost-r .95s ease .12s both" }}
-          />
-          <div
-            aria-hidden
-            className="absolute inset-x-0 h-[2px]"
-            style={{
-              background: "linear-gradient(90deg, transparent, rgba(190,248,255,0.95), transparent)",
-              boxShadow: "0 0 14px rgba(34,211,238,0.9)",
-              animation: "scan-pass 1.25s cubic-bezier(.4,0,.2,1) .4s both",
-            }}
-          />
+        <div
+          aria-hidden
+          className="absolute rounded-full"
+          style={{ width: 200, height: 200, border: "2px solid rgba(230,252,255,0.85)", animation: "hb-shock 1.2s ease-out 1.5s both" }}
+        />
+
+        <div className="relative" style={{ width: 136, height: 136, animation: "hb-s 1.3s cubic-bezier(.2,.8,.25,1) 1.75s both" }}>
+          <img src={LOGO} alt="" draggable={false} className="h-full w-full object-contain" />
         </div>
       </div>
-      {/* wordmark, letter by letter, then one light sweep across it */}
+
       <div className="relative mt-9 text-center" style={{ fontFamily: "var(--font-display)" }}>
         <div className="text-[22px] font-extrabold leading-none" style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)" }}>
           {"SHADOW".split("").map((c, i) => (
-            <span
-              key={i}
-              style={{
-                display: "inline-block",
-                animation: `${["wm-in", "wm-pop", "wm-drop"][i % 3]} .62s cubic-bezier(.2,.85,.25,1) ${(1.2 + i * 0.075).toFixed(2)}s both`,
-              }}
-            >
+            <span key={i} style={{ display: "inline-block", animation: `hb-l .6s cubic-bezier(.2,.85,.25,1) ${(2.0 + i * 0.06).toFixed(2)}s both` }}>
               {c}
             </span>
           ))}
         </div>
         <div className="mt-2 text-[12px] font-bold leading-none text-white/90" style={{ letterSpacing: "0.6em" }}>
           {"PROTOCOL".split("").map((c, i) => (
-            <span
-              key={i}
-              style={{
-                display: "inline-block",
-                animation: `${["wm-drop", "wm-in", "wm-pop"][i % 3]} .62s cubic-bezier(.2,.85,.25,1) ${(1.8 + i * 0.06).toFixed(2)}s both`,
-              }}
-            >
+            <span key={i} style={{ display: "inline-block", animation: `hb-l .6s cubic-bezier(.2,.85,.25,1) ${(2.35 + i * 0.05).toFixed(2)}s both` }}>
               {c}
             </span>
           ))}
@@ -192,7 +186,7 @@ function LogoBeat() {
             background: "linear-gradient(105deg, transparent 42%, rgba(255,255,255,0.7) 50%, transparent 58%)",
             backgroundSize: "250% 100%",
             mixBlendMode: "screen",
-            animation: "light-sweep 1.2s ease 2.55s both",
+            animation: "light-sweep 1.1s ease 3.0s both",
           }}
         />
       </div>
