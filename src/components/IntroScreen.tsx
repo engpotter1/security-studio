@@ -10,7 +10,7 @@ const EXIT_MS = 650;
 /* INTRO SWITCH: "video" = cinematic clip (default). "boot" = coded boot/breach intro.
    Flip this one value and commit; the mirror rebuilds in about a minute. */
 const INTRO_MODE: "video" | "boot" = "video";
-const VIDEO_SRC = "intro.mp4";
+const VIDEO_SRC_DESKTOP = "intro-desktop.mp4";
 const LOGO_AT = 9600; // show logo reveal if onEnded hasn't fired
 const DONE_AT = 11800; // hard auto-enter
 const FAILSAFE_S = 15;
@@ -86,11 +86,10 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         }
       `}</style>
 
-      {/* the cinematic clip: wide band, letterboxed by the black background */}
-      <div className="absolute inset-0 flex items-center justify-center">
+      {/* the cinematic clip, fullscreen cover, portrait/landscape renditions */}
+      <div className="absolute inset-0">
         <video
           ref={videoRef}
-          src={VIDEO_SRC}
           muted
           playsInline
           autoPlay
@@ -98,9 +97,12 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           disablePictureInPicture
           onEnded={() => setLogoPhase(true)}
           onError={() => setVideoDead(true)}
-          className="w-full h-auto max-h-full object-contain"
-          style={{ opacity: logoPhase ? 0.25 : 1, transition: "opacity .6s ease" }}
-        />
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ opacity: logoPhase ? 0.25 : 1, transition: "opacity .6s ease", objectPosition: "50% 50%" }}
+        >
+          <source src="intro-phone.mp4" type="video/mp4" media="(orientation: portrait)" />
+          <source src={VIDEO_SRC_DESKTOP} type="video/mp4" />
+        </video>
       </div>
 
       {logoPhase && (
