@@ -77,11 +77,13 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
    itself around it, then SHADOW PROTOCOL resolves letter by letter under a light sweep. */
 function LogoBeat() {
   const LOGO = LOGO_S_TRANSPARENT_URL;
-  const dust = Array.from({ length: 30 }, (_, i) => {
-    const a = (i / 30) * Math.PI * 2 + (i % 3) * 0.4;
-    const r = 96 + (i % 6) * 30;
-    return { dx: Math.cos(a) * r, dy: Math.sin(a) * r, d: 0.95 + (i % 5) * 0.16, delay: 0.05 + (i % 9) * 0.045, big: i % 5 === 0 };
-  });
+  const streaks = Array.from({ length: 34 }, (_, i) => ({
+    sx: ((i * 47) % 160) - 80 + ((i % 3) - 1) * 6,
+    len: 10 + (i % 5) * 6,
+    d: 1.05 + (i % 6) * 0.14,
+    delay: 0.05 + (i % 11) * 0.05,
+    w: i % 6 === 0 ? 2 : 1,
+  }));
   return (
     <div className="flex flex-col items-center">
       <div className="relative flex items-center justify-center" style={{ width: 184, height: 184 }}>
@@ -90,10 +92,10 @@ function LogoBeat() {
           aria-hidden
           className="absolute rounded-full"
           style={{
-            width: 210,
-            height: 210,
-            background: "radial-gradient(circle, rgba(34,211,238,0.28) 0%, rgba(34,211,238,0.10) 45%, transparent 70%)",
-            animation: "bloom-in 1.8s ease .1s both",
+            width: 240,
+            height: 240,
+            background: "radial-gradient(circle, rgba(220,250,255,0.55) 0%, rgba(34,211,238,0.22) 32%, rgba(34,211,238,0.08) 55%, transparent 72%)",
+            animation: "light-far 2.2s cubic-bezier(.2,.7,.2,1) 0s both",
           }}
         />
         {/* holographic ring drawing itself */}
@@ -107,8 +109,8 @@ function LogoBeat() {
             style={{ animation: "ring-soft 2.2s ease .5s both" }}
           />
         </svg>
-        {/* digital dust converging into the S */}
-        {dust.map((p, i) => (
+        {/* streaks pouring down from above, converging into the mark */}
+        {streaks.map((p, i) => (
           <span
             key={i}
             aria-hidden
@@ -116,16 +118,14 @@ function LogoBeat() {
               position: "absolute",
               left: "50%",
               top: "50%",
-              width: p.big ? 3 : 2,
-              height: p.big ? 3 : 2,
+              width: p.w,
+              height: p.len,
               marginLeft: -1,
-              marginTop: -1,
-              borderRadius: "50%",
-              background: "rgba(150,240,255,0.95)",
-              boxShadow: "0 0 8px rgba(34,211,238,0.9)",
-              animation: `dust-in ${p.d}s cubic-bezier(.25,.8,.25,1) ${p.delay}s both`,
-              ["--dx" as string]: `${p.dx.toFixed(1)}px`,
-              ["--dy" as string]: `${p.dy.toFixed(1)}px`,
+              borderRadius: 2,
+              background: "linear-gradient(180deg, rgba(190,248,255,0), rgba(190,248,255,0.95))",
+              boxShadow: "0 0 10px rgba(34,211,238,0.85)",
+              animation: `streak-in ${p.d}s cubic-bezier(.3,.7,.2,1) ${p.delay}s both`,
+              ["--sx" as string]: `${p.sx}px`,
             } as unknown as Record<string, string | number>}
           />
         ))}
@@ -161,12 +161,28 @@ function LogoBeat() {
       <div className="relative mt-9 text-center" style={{ fontFamily: "var(--font-display)" }}>
         <div className="text-[22px] font-extrabold leading-none" style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)" }}>
           {"SHADOW".split("").map((c, i) => (
-            <span key={i} style={{ display: "inline-block", animation: `wm-in .55s cubic-bezier(.2,.8,.25,1) ${(1.25 + i * 0.07).toFixed(2)}s both` }}>{c}</span>
+            <span
+              key={i}
+              style={{
+                display: "inline-block",
+                animation: `${["wm-in", "wm-pop", "wm-drop"][i % 3]} .62s cubic-bezier(.2,.85,.25,1) ${(1.2 + i * 0.075).toFixed(2)}s both`,
+              }}
+            >
+              {c}
+            </span>
           ))}
         </div>
         <div className="mt-2 text-[12px] font-bold leading-none text-white/90" style={{ letterSpacing: "0.6em" }}>
           {"PROTOCOL".split("").map((c, i) => (
-            <span key={i} style={{ display: "inline-block", animation: `wm-in .55s cubic-bezier(.2,.8,.25,1) ${(1.75 + i * 0.055).toFixed(2)}s both` }}>{c}</span>
+            <span
+              key={i}
+              style={{
+                display: "inline-block",
+                animation: `${["wm-drop", "wm-in", "wm-pop"][i % 3]} .62s cubic-bezier(.2,.85,.25,1) ${(1.8 + i * 0.06).toFixed(2)}s both`,
+              }}
+            >
+              {c}
+            </span>
           ))}
         </div>
         <div
@@ -501,6 +517,28 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           0%   { opacity: 0; transform: rotateX(-90deg) translateY(-3px); }
           60%  { opacity: 1; }
           100% { opacity: 1; transform: rotateX(0deg) translateY(0); }
+        }
+        @keyframes light-far {
+          0%   { opacity: 0; transform: scale(0.04); filter: blur(2px); }
+          35%  { opacity: 0.95; transform: scale(0.34); filter: blur(1px); }
+          70%  { opacity: 0.7; transform: scale(0.78); filter: blur(0); }
+          100% { opacity: 0.5; transform: scale(1); filter: blur(0); }
+        }
+        @keyframes streak-in {
+          0%   { opacity: 0; transform: translate(var(--sx), -190px) scaleY(1.9); }
+          18%  { opacity: 1; }
+          72%  { opacity: 0.9; }
+          100% { opacity: 0; transform: translate(0, 0) scaleY(0.35); }
+        }
+        @keyframes wm-pop {
+          0%   { opacity: 0; transform: scale(1.9) rotate(-6deg); filter: blur(10px); }
+          60%  { opacity: 1; transform: scale(0.96) rotate(1deg); filter: blur(0); }
+          100% { opacity: 1; transform: scale(1) rotate(0); filter: blur(0); }
+        }
+        @keyframes wm-drop {
+          0%   { opacity: 0; transform: translateY(-16px) scale(0.7); filter: blur(7px); }
+          70%  { opacity: 1; transform: translateY(2px) scale(1.02); filter: blur(0); }
+          100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
         }
         @keyframes dust-in {
           0%   { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.7); }
