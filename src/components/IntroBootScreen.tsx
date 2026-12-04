@@ -78,14 +78,15 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
 function LogoBeat() {
   const LOGO = LOGO_S_TRANSPARENT_URL;
   const HAND =
-    "M0 0 L60 7 C72 9 80 16 84 26 L118 28 C132 30 140 40 140 54 L140 82 C140 95 132 103 119 103 L58 95 C38 91 22 77 14 58 L3 22 Z";
+    "M0 0 C6 -4 14 -5 22 -4 L52 2 C60 -2 72 -2 80 2 L96 6 C106 10 112 20 112 32 L112 66 C112 78 104 86 92 86 L58 80 C40 76 26 62 18 46 C10 32 4 14 0 0 Z";
   const hand = (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={HAND} stroke="url(#hb-hg)" strokeWidth="4" fill="rgba(34,211,238,0.07)" />
-      <path d="M60 7 C74 4 84 10 86 22" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.7" />
-      <path d="M58 30 C72 27 82 33 84 45" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.6" />
-      <path d="M56 52 C70 49 80 55 82 67" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.5" />
-      <path d="M14 58 C22 70 32 80 46 86" stroke="#22d3ee" strokeWidth="1.8" strokeOpacity="0.45" />
+      <path d={HAND} stroke="url(#hb-hg)" strokeWidth="4.5" fill="rgba(34,211,238,0.07)" />
+      <path d="M52 2 C62 4 66 14 62 24" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.65" />
+      <path d="M44 16 C54 18 58 28 54 38" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.55" />
+      <path d="M36 30 C46 32 50 42 46 52" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.45" />
+      <path d="M96 6 C108 12 116 22 116 34" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.5" />
+      <path d="M22 -4 L22 8" stroke="#22d3ee" strokeWidth="1.6" strokeOpacity="0.4" />
     </g>
   );
   return (
@@ -122,23 +123,25 @@ function LogoBeat() {
             </filter>
           </defs>
           <g filter="url(#hb-glow)">
-            <g
-              style={{
-                transformOrigin: "120px 120px",
-                animation: "hb-hand-top 1.55s cubic-bezier(.22,.86,.26,1) 0s both, hb-hand-out .55s ease 1.5s both",
-              }}
-              transform="translate(120 120) rotate(-40) scale(0.66)"
-            >
-              {hand}
+            <g transform="translate(120 120) rotate(-40) scale(0.86)">
+              <g
+                style={{
+                  transformOrigin: "0px 0px",
+                  animation: "hb-hand-top 1.55s cubic-bezier(.22,.86,.26,1) 0s both, hb-hand-out .55s ease 1.5s both",
+                }}
+              >
+                {hand}
+              </g>
             </g>
-            <g
-              style={{
-                transformOrigin: "120px 120px",
-                animation: "hb-hand-bot 1.55s cubic-bezier(.22,.86,.26,1) 0s both, hb-hand-out .55s ease 1.5s both",
-              }}
-              transform="translate(120 120) rotate(140) scale(0.66)"
-            >
-              {hand}
+            <g transform="translate(120 120) rotate(140) scale(0.86)">
+              <g
+                style={{
+                  transformOrigin: "0px 0px",
+                  animation: "hb-hand-bot 1.55s cubic-bezier(.22,.86,.26,1) 0s both, hb-hand-out .55s ease 1.5s both",
+                }}
+              >
+                {hand}
+              </g>
             </g>
           </g>
         </svg>
