@@ -80,13 +80,15 @@ function LogoBeat() {
   const HAND =
     "M0 0 C6 -4 14 -5 22 -4 L52 2 C60 -2 72 -2 80 2 L96 6 C106 10 112 20 112 32 L112 66 C112 78 104 86 92 86 L58 80 C40 76 26 62 18 46 C10 32 4 14 0 0 Z";
   const hand = (
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={HAND} stroke="url(#hb-hg)" strokeWidth="4.5" fill="rgba(34,211,238,0.07)" />
-      <path d="M52 2 C62 4 66 14 62 24" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.65" />
-      <path d="M44 16 C54 18 58 28 54 38" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.55" />
-      <path d="M36 30 C46 32 50 42 46 52" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.45" />
-      <path d="M96 6 C108 12 116 22 116 34" stroke="#22d3ee" strokeWidth="2" strokeOpacity="0.5" />
-      <path d="M22 -4 L22 8" stroke="#22d3ee" strokeWidth="1.6" strokeOpacity="0.4" />
+    <g fill="rgba(34,211,238,0.06)" stroke="#7fe9ff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M96 -20 L190 -30 L198 40 L100 46 Z" fill="rgba(34,211,238,0.05)" />
+      <path d="M44 -16 C62 -22 82 -16 92 -2 C99 9 95 26 80 34 C62 43 42 38 32 24 C24 13 28 0 44 -16 Z" />
+      <rect x="2" y="-9" width="58" height="12" rx="6" transform="rotate(-2 31 -3)" />
+      <rect x="12" y="-25" width="56" height="12" rx="6" transform="rotate(-6 40 -19)" />
+      <rect x="22" y="-39" width="52" height="11" rx="5.5" transform="rotate(-10 48 -33)" />
+      <rect x="36" y="-51" width="42" height="10" rx="5" transform="rotate(-14 57 -46)" />
+      <path d="M62 6 C76 10 88 20 92 32" stroke="#7fe9ff" strokeWidth="7" fill="none" />
+      <path d="M34 6 C48 10 58 18 62 30" stroke="#22d3ee" strokeWidth="1.6" strokeOpacity="0.55" fill="none" />
     </g>
   );
   return (
@@ -123,7 +125,7 @@ function LogoBeat() {
             </filter>
           </defs>
           <g filter="url(#hb-glow)">
-            <g transform="translate(120 120) rotate(-40) scale(0.86)">
+            <g transform="translate(120 120) rotate(-52) scale(0.62)">
               <g
                 style={{
                   transformOrigin: "0px 0px",
@@ -133,7 +135,7 @@ function LogoBeat() {
                 {hand}
               </g>
             </g>
-            <g transform="translate(120 120) rotate(140) scale(0.86)">
+            <g transform="translate(120 120) rotate(128) scale(0.62)">
               <g
                 style={{
                   transformOrigin: "0px 0px",
