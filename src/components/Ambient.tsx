@@ -388,11 +388,11 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           will-change: transform;
           transform: translateZ(0);
         }
-        .amb-art-dark { background-image: url("bg-dark-wide.jpg"); filter: saturate(1.06) contrast(1.04); }
-        .amb-art-light { background-image: url("bg-light-wide.jpg"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
+        .amb-art-dark { background-image: url("bg-dark-wide.jpg?v=3"); filter: saturate(1.06) contrast(1.04); }
+        .amb-art-light { background-image: url("bg-light-wide.jpg?v=3"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
         @media (max-aspect-ratio: 1/1) {
-          .amb-art-dark { background-image: url("bg-dark-tall.jpg"); }
-          .amb-art-light { background-image: url("bg-light-tall.jpg"); }
+          .amb-art-dark { background-image: url("bg-dark-tall.jpg?v=3"); filter: saturate(1.06) contrast(1.04); }
+          .amb-art-light { background-image: url("bg-light-tall.jpg?v=3"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
         }
       `}</style>
       <div className={`amb-art ${isLight ? "amb-art-light" : "amb-art-dark"}`} />
