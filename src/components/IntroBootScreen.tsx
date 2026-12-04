@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 
 const EXIT_MS = 650;
-const DONE_AT = 8600;
+const DONE_AT = 8400;
 /* timeline (ms from mount) */
-const T_TEXT = 2500; // logo plays alone first
-const T_BAR_START = 2600;
-const T_FREEZE = 4200; // bar holds at 67%
-const T_RECOVER = 5600; // breach ends, recovery message
-const T_RESUME = 6700; // bar resumes
-const T_FULL = 7700; // bar hits 100%
+const T_TEXT = 2400; // logo plays alone first
+const T_BAR_START = 3800;
+const T_FREEZE = 5400; // bar holds at 67%
+const T_RECOVER = 6300; // breach ends, recovery message
+const T_RESUME = 7100; // bar resumes
+const T_FULL = 7800; // bar hits 100%
 const FREEZE_PCT = 67;
 
 const LOGS = [
@@ -25,6 +25,50 @@ const LOGS = [
   "> All systems operational.",
 ];
 const RAIN_CHARS = "01{}[]<>/#$%&*+=01";
+
+/* Binary -> letter decode: the phrase first shows as 0/1 noise, then each
+   character flips up into its real letter, left to right. */
+function DecodeText({ text, startMs = 0, scrambleMs = 520, stepMs = 26 }: { text: string; startMs?: number; scrambleMs?: number; stepMs?: number }) {
+  const [resolved, setResolved] = useState(0);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const iv = window.setInterval(() => setTick((t) => t + 1), 90);
+    const timers: number[] = [];
+    for (let i = 1; i <= text.length; i++) {
+      timers.push(window.setTimeout(() => setResolved(i), startMs + scrambleMs + i * stepMs));
+    }
+    return () => {
+      window.clearInterval(iv);
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, [text, startMs, scrambleMs, stepMs]);
+  return (
+    <span aria-label={text} style={{ display: "inline-block" }}>
+      {text.split("").map((ch, i) => {
+        const done = i < resolved;
+        const isSpace = ch === " ";
+        const glyph = done || isSpace ? ch : (i + tick) % 3 === 0 ? "1" : "0";
+        return (
+          <span
+            key={`${i}-${done ? "d" : "b"}`}
+            aria-hidden={!done}
+            style={{
+              display: "inline-block",
+              minWidth: isSpace ? "0.34em" : undefined,
+              animation: done
+                ? `flip-decode .34s cubic-bezier(.2,.8,.3,1) ${i * 0.012}s both`
+                : undefined,
+              color: done ? undefined : "rgba(103,232,249,0.5)",
+              textShadow: done ? undefined : "0 0 10px rgba(34,211,238,0.45)",
+            }}
+          >
+            {glyph}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
 
 type Stage = "boot" | "breach" | "recover" | "welcome";
 
@@ -262,6 +306,11 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           0%   { opacity: 0; transform: translateY(9px); }
           100% { opacity: 1; transform: translateY(0); }
         }
+        @keyframes flip-decode {
+          0%   { opacity: 0; transform: rotateX(-90deg) translateY(-3px); }
+          60%  { opacity: 1; }
+          100% { opacity: 1; transform: rotateX(0deg) translateY(0); }
+        }
         @keyframes ring-in {
           0%   { transform: scale(.45); opacity: 0; }
           55%  { opacity: .9; }
@@ -393,32 +442,11 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                     />
                   </div>
                 </div>
-                <div className="mt-9 text-center" style={{ fontFamily: "var(--font-display)" }}>
-                  <div
-                    className="text-[22px] font-extrabold leading-none"
-                    style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)", animation: "fade-up .7s ease .55s both" }}
-                  >
-                    SHADOW
-                  </div>
-                  <div
-                    className="mt-2 text-[12px] font-bold leading-none text-white/90"
-                    style={{ letterSpacing: "0.6em", animation: "fade-up .7s ease .75s both" }}
-                  >
-                    PROTOCOL
-                  </div>
-                </div>
               </div>
             )}
 
             {textIn && (
               <>
-            <div
-              className="mono mt-6 text-[10px] tracking-[0.34em] uppercase"
-              style={{ color: recover ? "rgba(110,231,183,0.85)" : "rgba(103,232,249,0.75)", animation: "boot-in .55s ease both" }}
-            >
-              {recover ? "Shadow Protocol // System Boot" : "System Boot // Secure Channel"}
-            </div>
-
             {recover ? (
               <h1
                 className="mt-5 text-center text-[26px] font-extrabold leading-[1.2] tracking-[0.06em] sm:text-[38px]"
@@ -430,14 +458,16 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
               </h1>
             ) : (
               <h1
-                className="mt-5 text-center text-[30px] font-extrabold leading-[1.15] tracking-[0.06em] sm:text-[44px]"
-                style={{ fontFamily: "var(--font-display)", animation: "boot-in .7s cubic-bezier(.2,.8,.3,1) .14s both" }}
+                className="mt-8 text-center text-[30px] font-extrabold leading-[1.15] tracking-[0.06em] sm:text-[44px]"
+                style={{ fontFamily: "var(--font-display)" }}
               >
                 <span style={{ color: "#22d3ee", textShadow: "0 0 24px rgba(34,211,238,.55)" }}>
-                  INITIALIZING
+                  <DecodeText text="INITIALIZING" startMs={0} />
                 </span>
                 <br />
-                <span style={{ color: "#ffffff" }}>SECURITY SYSTEM</span>
+                <span style={{ color: "#ffffff", textShadow: "0 0 22px rgba(255,255,255,.28)" }}>
+                  <DecodeText text="SECURITY SYSTEM" startMs={200} />
+                </span>
               </h1>
             )}
 
@@ -448,7 +478,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                     key={i}
                     style={{
                       color: i === LOGS.length - 1 ? "rgba(110,231,183,0.95)" : "rgba(103,232,249,0.8)",
-                      animation: `boot-in .45s ease ${0.32 + i * 0.13}s both`,
+                      animation: `boot-in .45s ease ${1.15 + i * 0.11}s both`,
                     }}
                   >
                     {line}
@@ -457,7 +487,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
               </div>
             )}
 
-            <div className="mt-7 w-full max-w-[340px]" style={{ animation: "boot-in .55s ease .6s both" }}>
+            <div className="mt-7 w-full max-w-[340px]" style={{ animation: "boot-in .55s ease 1.25s both" }}>
               <div className="mono mb-2 flex items-center justify-between text-[10px] tracking-[0.24em] uppercase"
                 style={{ color: recover ? "rgba(110,231,183,0.9)" : "rgba(103,232,249,0.85)" }}>
                 <span>{pct >= 100 ? "System Ready" : recover ? "Restoring System" : "System Loading"}</span>
