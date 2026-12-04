@@ -395,9 +395,10 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           .amb-art-light { background-image: url("bg-light-tall.jpg?v=3"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
         }
               /* light-mode polish: readable panels, scrollbars and gradient headings */
-        html.light ::-webkit-scrollbar-thumb { background: rgba(11,37,64,0.22); }
-        html.light ::-webkit-scrollbar-thumb:hover { background: rgba(11,37,64,0.34); }
-        html.light ::-webkit-scrollbar-track { background: rgba(11,37,64,0.06); }
+        html.light ::-webkit-scrollbar-thumb { background: rgba(11,37,64,0.25) !important; }
+        html.light ::-webkit-scrollbar-thumb:hover { background: rgba(11,37,64,0.38) !important; }
+        html.light ::-webkit-scrollbar-track { background: rgba(11,37,64,0.06) !important; }
+        html.light * { scrollbar-color: rgba(11,37,64,0.35) rgba(11,37,64,0.05); }
         html.light .bg-black\\/55, html.light .bg-black\\/50, html.light .bg-black\\/45,
         html.light .bg-black\\/40, html.light .bg-black\\/35, html.light .bg-black\\/30 {
           background-color: rgba(255,255,255,0.78) !important;
