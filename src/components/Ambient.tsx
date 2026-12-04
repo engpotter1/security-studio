@@ -32,8 +32,8 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: (Math.random() - 0.5) * 0.22,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
         r: Math.random() * 1.5 + 0.5,
       }));
     };
@@ -48,7 +48,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       seed();
-      const colCount = Math.max(10, Math.min(30, Math.round(w / 26)));
+      const colCount = Math.max(14, Math.min(40, Math.round(w / 20)));
       const gap = w / colCount;
       cols = Array.from({ length: colCount }, (_, i) => {
         const size = 12;
@@ -56,7 +56,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         return {
           x: gap * i + gap / 2,
           y: Math.random() * h,
-          speed: 0.18 + Math.random() * 0.35,
+          speed: 0.55 + Math.random() * 0.8,
           size,
           chars: Array.from({ length: len }, () => (Math.random() > 0.5 ? "1" : "0")),
         };
@@ -74,7 +74,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       const [cr, cg, cb] = isLight ? [13, 148, 136] : hexToRgb(accentRef.current);
 
       // binary rain: soft drifting 0/1 columns
-      const rainAlpha = isLight ? 0.16 : 0.2;
+      const rainAlpha = isLight ? 0.28 : 0.34;
       ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "center";
       for (const c of cols) {
@@ -89,7 +89,8 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           const cy = c.y - k * c.size;
           if (cy < -20 || cy > h + 20) continue;
           const fade = 1 - k / c.chars.length;
-          ctx.fillStyle = `rgba(${cr},${cg},${cb},${(rainAlpha * fade).toFixed(3)})`;
+          const head = k === 0;
+          ctx.fillStyle = `rgba(${cr},${cg},${cb},${(head ? Math.min(0.85, rainAlpha * 2.2) : rainAlpha * fade).toFixed(3)})`;
           ctx.fillText(c.chars[k], c.x, cy);
         }
       }
@@ -190,14 +191,16 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         isLight ? "bg-[#F5F3EC]" : "bg-[#0B0D14]"
       }`}
     >
-      <img
-        src={scene}
-        alt=""
-        aria-hidden
-        draggable={false}
-        className="anim-kenburns absolute inset-0 h-full w-full object-cover"
-        style={{ objectPosition: "50% 38%" }}
-      />
+      <div className="anim-camfloat absolute inset-0">
+        <img
+          src={scene}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="anim-kenburns absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: "50% 38%" }}
+        />
+      </div>
       {/* glow pulse over the laptop lock */}
       <div
         aria-hidden
@@ -208,10 +211,24 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           filter: "blur(18px)",
         }}
       />
+      {/* diagonal light sweep across the scene */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div
+          aria-hidden
+          className="anim-lightsweep absolute inset-y-[-10%] w-[34%]"
+          style={{
+            background: isLight
+              ? "linear-gradient(90deg, transparent, rgba(13,148,136,0.14) 45%, rgba(255,255,255,0.3) 50%, rgba(13,148,136,0.14) 55%, transparent)"
+              : "linear-gradient(90deg, transparent, rgba(56,224,255,0.10) 45%, rgba(160,240,255,0.22) 50%, rgba(56,224,255,0.10) 55%, transparent)",
+            filter: "blur(6px)",
+            mixBlendMode: "screen",
+          }}
+        />
+      </div>
       {/* drifting scan line */}
       <div
         aria-hidden
-        className="anim-scanline absolute inset-x-0 h-[2px] opacity-25"
+        className="anim-scanline absolute inset-x-0 h-[3px] opacity-40"
         style={{ background: "linear-gradient(90deg, transparent, rgba(103,232,249,0.8) 50%, transparent)" }}
       />
       <div
