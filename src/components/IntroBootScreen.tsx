@@ -2,27 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 
 const EXIT_MS = 650;
-const DONE_AT = 10800;
+const DONE_AT = 12400;
 /* timeline (ms from mount) */
 const T_RAIN = 3400; // slow rain reaches the bottom: logo + wordmark leave
 const T_TEXT = 3600; // title page: binary phrase, then decode
-const T_BAR_START = 5400;
-const T_FREEZE = 6900; // bar holds at 67%
-const T_RECOVER = 8900; // breach ends, recovery message
-const T_RESUME = 9700; // bar resumes
-const T_FULL = 10400; // bar hits 100%
+const T_BAR_START = 5600;
+const T_FREEZE = 7900; // bar holds at 67%
+const T_RECOVER = 10200; // breach ends, recovery message
+const T_RESUME = 11000; // bar resumes
+const T_FULL = 11700; // bar hits 100%
 const FREEZE_PCT = 67;
 
 const LOGS = [
   "> Establishing secure connection...",
-  "> Negotiating TLS 1.3 handshake ... OK",
+  "> TLS 1.3 handshake ... OK",
   "> Loading encryption modules...",
   "> Mounting cipher database (12 algorithms)",
-  "> Checking security protocols...",
   "> Verifying certificate chain ... TRUSTED",
-  "> Initializing cryptographic systems...",
-  "> Seeding entropy pool ... 4096 bits",
-  "> Spinning up sandboxed runtime",
   "> All systems operational.",
 ];
 const RAIN_CHARS = "01{}[]<>/#$%&*+=01";
@@ -74,6 +70,57 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
         </div>
       ))}
     </>
+  );
+}
+
+/* Terminal typing: each log line is written character by character, line after line. */
+function TypedLog({ lines, startDelay = 1900, charMs = 8, lineGapMs = 160 }: { lines: string[]; startDelay?: number; charMs?: number; lineGapMs?: number }) {
+  const [shown, setShown] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    let li = 0;
+    let ci = 0;
+    const out: string[] = [];
+    let timer = 0;
+    const step = () => {
+      if (cancelled || li >= lines.length) return;
+      const line = lines[li];
+      ci++;
+      out[li] = line.slice(0, ci);
+      setShown([...out]);
+      if (ci >= line.length) {
+        li++;
+        ci = 0;
+        timer = window.setTimeout(step, lineGapMs);
+      } else {
+        timer = window.setTimeout(step, charMs);
+      }
+    };
+    timer = window.setTimeout(step, startDelay);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [lines, startDelay, charMs, lineGapMs]);
+  return (
+    <div className="mono mt-7 w-full max-w-[340px] text-start text-[11.5px] leading-[1.9]">
+      {lines.map((line, i) => {
+        const typed = shown[i];
+        const active = typed !== undefined && typed.length < line.length;
+        return (
+          <div
+            key={i}
+            style={{
+              color: i === lines.length - 1 ? "rgba(110,231,183,0.95)" : "rgba(103,232,249,0.8)",
+              minHeight: "1.9em",
+            }}
+          >
+            {typed ?? ""}
+            {active && <span style={{ opacity: 0.85 }}>▌</span>}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -518,19 +565,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
             )}
 
             {!recover && (
-              <div className="mono mt-7 w-full max-w-[340px] text-start text-[11.5px] leading-[1.9]">
-                {LOGS.map((line, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      color: i === LOGS.length - 1 ? "rgba(110,231,183,0.95)" : "rgba(103,232,249,0.8)",
-                      animation: `boot-in .45s ease ${1.85 + i * 0.09}s both`,
-                    }}
-                  >
-                    {line}
-                  </div>
-                ))}
-              </div>
+              <TypedLog lines={LOGS} />
             )}
 
             <div className="mt-7 w-full max-w-[340px]" style={{ animation: "boot-in .55s ease 1.95s both" }}>
