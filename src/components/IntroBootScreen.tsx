@@ -86,6 +86,10 @@ function LogoBeat() {
         @keyframes hb-shock{0%{opacity:0;transform:scale(.4)}20%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
         @keyframes hb-s{0%{opacity:0;transform:scale(.45);filter:blur(20px)}60%{opacity:1}100%{opacity:1;transform:scale(1);filter:blur(0)}}
         @keyframes hb-l{0%{opacity:0;transform:scale(1.5);filter:blur(16px)}55%{opacity:.9}100%{opacity:1;transform:none;filter:blur(0)}}
+        @media (max-width:640px){
+          @keyframes hb-s{0%{opacity:0;transform:scale(.45);filter:blur(9px)}60%{opacity:1}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+          @keyframes hb-l{0%{opacity:0;transform:scale(1.5);filter:blur(6px)}55%{opacity:.9}100%{opacity:1;transform:none;filter:blur(0)}}
+        }
       `}</style>
 
       <div className="relative flex items-center justify-center" style={{ width: 240, height: 240 }}>
