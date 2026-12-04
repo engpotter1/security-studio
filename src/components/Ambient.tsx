@@ -72,7 +72,8 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
     const resize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // laptops/desktops: 1x is enough for thin 0.3-0.55 opacity lines and far cheaper on weak iGPUs
+      const dpr = Math.min(window.devicePixelRatio || 1, w >= 900 ? 1 : 1.5);
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       canvas.style.width = `${w}px`;
@@ -106,12 +107,23 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
     };
 
     let lastDraw = 0;
+    let gap = 31; // min ms between redraws; the loop backs off when drawing is expensive
+    let costEma = 3;
+    let lite = false; // drops the costliest decoration when the machine is struggling
     const draw = (now: number) => {
-      if (now - lastDraw < 31) {
+      if (document.hidden) {
         raf = requestAnimationFrame(draw);
         return;
       }
+      if (now - lastDraw < gap) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      const dtMs = Math.min(150, now - lastDraw || 33);
+      // delta-time: motion stays at the same speed whatever the redraw rate
+      const f = Math.max(0.5, Math.min(4, dtMs / 33.3));
       lastDraw = now;
+      const costStart = performance.now();
       // clear each frame: the semi-transparent sky must not stack into an opaque layer
       ctx.clearRect(0, 0, w, h);
       const t = (now - t0) / 1000;
@@ -146,7 +158,8 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         g.addColorStop(0, `rgba(${cr},${cg},${cb},${na})`);
         g.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
+        // only the gradient's own disc has colour: no need to fill the whole viewport
+        ctx.fillRect(nx - nr, ny - nr, nr * 2, nr * 2);
       }
 
       // ---- perspective grid floor (bottom 45%, scrolling toward viewer) ----
@@ -280,7 +293,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       ctx.textAlign = "center";
       for (const c of cols) {
         if (!reduced) {
-          c.y += c.speed;
+          c.y += c.speed * f;
           if (c.y - c.chars.length * c.size > h + 40) {
             c.y = -20;
             if (Math.random() > 0.6) c.chars = c.chars.map(() => (Math.random() > 0.5 ? "1" : "0"));
@@ -299,21 +312,22 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       // ---- particle network ----
       for (const p of particles) {
         if (!reduced) {
-          p.x += p.vx;
-          p.y += p.vy;
+          p.x += p.vx * f;
+          p.y += p.vy * f;
           if (p.x < 0 || p.x > w) p.vx *= -1;
           if (p.y < 0 || p.y > h) p.vy *= -1;
           const dx = p.x - mouse.x;
           const dy = p.y - mouse.y;
           const d2 = dx * dx + dy * dy;
           if (d2 < 16000 && d2 > 0.01) {
-            const f = 1 - d2 / 16000;
-            p.x += (dx / Math.sqrt(d2)) * f * 0.9;
-            p.y += (dy / Math.sqrt(d2)) * f * 0.9;
+            const mf = 1 - d2 / 16000;
+            p.x += (dx / Math.sqrt(d2)) * mf * 0.9;
+            p.y += (dy / Math.sqrt(d2)) * mf * 0.9;
           }
         }
       }
-      for (let i = 0; i < particles.length; i++) {
+      const nLink = lite ? Math.floor(particles.length * 0.5) : particles.length;
+      for (let i = 0; i < nLink; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const a = particles[i];
           const b = particles[j];
@@ -338,6 +352,17 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         ctx.fill();
       }
 
+      // adapt: back off the redraw rate and shed decoration when frames are expensive
+      costEma = costEma * 0.85 + (performance.now() - costStart) * 0.15;
+      if (costEma > 14) {
+        gap = Math.min(66, gap + 6);
+        lite = true;
+      } else if (costEma > 8) {
+        gap = Math.min(50, gap + 3);
+      } else if (costEma < 4) {
+        gap = Math.max(31, gap - 2);
+        if (costEma < 2.5) lite = false;
+      }
       raf = requestAnimationFrame(draw);
     };
 
@@ -388,13 +413,13 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           will-change: transform;
           transform: translateZ(0);
         }
-        .amb-art-dark { background-image: url("bg-dark-wide.jpg?v=3"); filter: saturate(1.06) contrast(1.04); }
-        .amb-art-light { background-image: url("bg-light-wide.jpg?v=3"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
+        .amb-art-dark { background-image: url("bg-dark-wide.jpg?v=4"); filter: saturate(1.06) contrast(1.04); }
+        .amb-art-light { background-image: url("bg-light-wide.jpg?v=4"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
         @media (max-aspect-ratio: 1/1) {
-          .amb-art-dark { background-image: url("bg-dark-tall.jpg?v=3"); filter: saturate(1.06) contrast(1.04); }
+          .amb-art-dark { background-image: url("bg-dark-tall.jpg?v=4"); filter: saturate(1.06) contrast(1.04); }
           /* light portrait: show the whole artwork instead of cropping it, and fade its top edge into the page */
           .amb-art-light {
-            background-image: url("bg-light-tall.jpg?v=3");
+            background-image: url("bg-light-tall.jpg?v=4");
             background-size: 100% auto;
             background-position: center bottom;
             background-repeat: no-repeat;
