@@ -20,10 +20,12 @@ import {
 import type { AlgorithmMeta, Lang } from "../data/types";
 import type { Dict } from "../i18n/ui";
 import {
+  JEFFERSON_DISKS,
   buildColumnarLayout,
   buildPlayfairGrid,
   cleanKeyword,
   gcd,
+  jeffersonOrder,
   matDet,
   matInverseMod26,
   mod,
@@ -767,6 +769,8 @@ function Visualization({
       );
     case "vigenere":
       return <VigenereStream text={text} keyword={keyState.keyword} accent={accent} mode={mode} />;
+    case "jefferson":
+      return <JeffersonViz text={text} keyword={keyState.keyword} mode={mode} accent={accent} />;
     case "playfair":
       return <PlayfairGridViz grid={buildPlayfairGrid(keyState.keyword)} text={text} mode={mode} accent={accent} />;
     case "railfence":
@@ -845,6 +849,7 @@ function vizTitle(id: AlgorithmMeta["id"], t: Dict) {
     affine: t.lab.affineLine,
     hill: t.lab.blocksTitle,
     xor: t.lab.xorBits,
+    jefferson: t.lab.columns,
     sha256: t.lab.digest,
   };
   return map[id] ?? t.lab.viz;
@@ -917,6 +922,76 @@ function Slider({
         <span>{min}</span>
         <span>{max}</span>
       </div>
+    </div>
+  );
+}
+/* ========================= Jefferson disks ========================= */
+function JeffersonViz({ text, keyword, mode, accent }: { text: string; keyword: string; mode: "encrypt" | "decrypt"; accent: string }) {
+  const order = jeffersonOrder(keyword || "CIPHER");
+  if (order.length === 0) return <p className="mono py-8 text-center text-[12px] text-white/30">type a keyword to stack the disks</p>;
+  // first letter on each distinct disk (in order of first use), for highlighting
+  const letters = text.replace(/[^A-Za-z]/g, "").toUpperCase();
+  const highlight = new Map<number, { pin: number; pout: number }>();
+  let ki = 0;
+  for (const ch of letters) {
+    const diskNo = order[ki % order.length];
+    if (!highlight.has(diskNo)) {
+      const disk = JEFFERSON_DISKS[diskNo];
+      const pos = mode === "decrypt" ? disk.indexOf(ch) : disk.indexOf(ch);
+      const out = (mode === "decrypt" ? pos - 7 + 26 : pos + 7) % 26;
+      highlight.set(diskNo, { pin: pos, pout: out });
+    }
+    ki++;
+    if (highlight.size >= 6) break;
+  }
+  const shown = order.slice(0, 6);
+  return (
+    <div className="space-y-4">
+      <div dir="ltr" className="ltr flex flex-wrap items-center gap-1.5">
+        {order.map((d, i) => (
+          <span key={i} className={`mono rounded-md border px-2 py-1 text-[11px] font-bold ${i < 6 ? "border-white/15 text-white/70" : "border-white/6 text-white/30"}`} style={i < 6 ? { borderColor: `${accent}44` } : undefined}>
+            D{d + 1}
+          </span>
+        ))}
+        {order.length > 6 && <span className="mono text-[10px] text-white/35">+{order.length - 6} more · period {order.length}</span>}
+      </div>
+      <div dir="ltr" className="ltr flex gap-2 overflow-x-auto pb-2">
+        {shown.map((diskNo) => {
+          const disk = JEFFERSON_DISKS[diskNo];
+          const h = highlight.get(diskNo);
+          return (
+            <div key={diskNo} className="shrink-0 rounded-xl border border-white/10 bg-black/30 p-1.5">
+              <div className="mono mb-1 text-center text-[10px] font-bold" style={{ color: accent }}>
+                D{diskNo + 1}
+              </div>
+              <div className="grid grid-rows-[repeat(26,1fr)] gap-px">
+                {disk.split("").map((ch, r) => {
+                  const isIn = h?.pin === r;
+                  const isOut = h?.pout === r;
+                  return (
+                    <div
+                      key={r}
+                      className="mono flex h-[15px] w-[22px] items-center justify-center rounded-[3px] text-[10px]"
+                      style={
+                        isOut
+                          ? { background: accent, color: "#03141a", fontWeight: 800 }
+                          : isIn
+                            ? { background: `${accent}33`, color: accent, fontWeight: 700, outline: `1px solid ${accent}` }
+                            : { color: "rgba(255,255,255,0.35)" }
+                      }
+                    >
+                      {ch}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="text-[11.5px] leading-relaxed text-white/45">
+        {mode === "decrypt" ? "Find the cipher letter on its disk, then step 7 rows up to read the plaintext." : "Find the plaintext letter on its disk, then step 7 rows down to read the cipher letter."}
+      </p>
     </div>
   );
 }
