@@ -77,36 +77,73 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
   );
 }
 
-/* A wall of 0s and 1s pouring in from the top until the screen is full. */
+/* A wall of 0s and 1s pouring down from the top until the screen is full:
+   canvas columns, random digits, speed variation, glowing heads, trails. */
 function BinaryFlood() {
-  const rows = 40;
-  const cols = 30;
-  const seed = useRef(Math.floor(Math.random() * 97)).current;
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const fs = 13;
+    const gapX = 14;
+    const n = Math.ceil(w / gapX) + 1;
+    const cols = Array.from({ length: n }, (_, i) => ({
+      x: i * gapX + gapX / 2,
+      y: -8 - Math.random() * h * 0.45,
+      v: 16 + Math.random() * 24,
+      tail: 14 + Math.floor(Math.random() * 16),
+      chars: Array.from({ length: 30 }, () => (Math.random() > 0.5 ? "1" : "0")),
+    }));
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, w, h);
+    let raf = 0;
+    const tick = () => {
+      ctx.fillStyle = "rgba(0,0,0,0.24)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.font = `${fs}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.textAlign = "center";
+      for (const c of cols) {
+        c.y += c.v;
+        if (c.y - c.tail * fs > h) c.y = -fs * 3;
+        for (let k = 0; k < c.tail; k++) {
+          const cy = c.y - k * fs;
+          if (cy < -fs || cy > h + fs) continue;
+          if (Math.random() > 0.9) c.chars[k % c.chars.length] = Math.random() > 0.5 ? "1" : "0";
+          const a = Math.max(0, 1 - k / c.tail);
+          if (k === 0) {
+            ctx.shadowColor = "rgba(34,211,238,0.9)";
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = "rgba(225,250,255,0.98)";
+          } else {
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = `rgba(34,211,238,${(0.12 + 0.5 * a).toFixed(3)})`;
+          }
+          ctx.fillText(c.chars[k % c.chars.length], c.x, cy);
+        }
+        ctx.shadowBlur = 0;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
   return (
-    <div
+    <canvas
+      ref={ref}
       aria-hidden
-      className="absolute inset-0 z-20 overflow-hidden"
-      style={{ background: "#000", animation: "flood-out .28s ease 1.06s both" }}
-    >
-      <div className="absolute inset-0 flex flex-col justify-between px-1 py-0.5">
-        {Array.from({ length: rows }).map((_, r) => (
-          <div
-            key={r}
-            className="mono whitespace-nowrap"
-            style={{
-              fontSize: 11,
-              letterSpacing: "0.14em",
-              color: r % 6 === 0 ? "rgba(103,232,249,0.9)" : "rgba(34,211,238,0.45)",
-              animation: `flood-row .4s cubic-bezier(.2,.8,.3,1) ${(r * 0.018).toFixed(3)}s both`,
-            }}
-          >
-            {Array.from({ length: cols })
-              .map((_, c) => ((r * 31 + c * 17 + seed) % 3 === 0 ? "1" : "0"))
-              .join("")}
-          </div>
-        ))}
-      </div>
-    </div>
+      className="absolute inset-0 z-20"
+      style={{ background: "#000", animation: "flood-out .3s ease 1.12s both" }}
+    />
   );
 }
 
