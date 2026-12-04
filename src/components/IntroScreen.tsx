@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 
 const EXIT_MS = 650;
-const DONE_AT = 8000;
+const DONE_AT = 11800;
+/* timeline (ms from mount) */
+const T_BAR_START = 1400;
+const T_FREEZE = 4000; // bar holds at 67%
+const T_RECOVER = 6400; // breach ends, recovery message
+const T_RESUME = 7600; // bar resumes
+const T_FULL = 9800; // bar hits 100%, welcome
+const FREEZE_PCT = 67;
+
 const LOGS = [
   "> Establishing secure connection...",
   "> Loading encryption modules...",
@@ -12,12 +20,15 @@ const LOGS = [
 ];
 const RAIN_CHARS = "01{}[]<>/#$%&*+=01";
 
+type Stage = "boot" | "breach" | "recover" | "welcome";
+
 export default function IntroScreen({ onDone }: { onDone: () => void }) {
   const [exiting, setExiting] = useState(false);
   const [gone, setGone] = useState(false);
   const [pct, setPct] = useState(0);
-  const [welcome, setWelcome] = useState(false);
+  const [stage, setStage] = useState<Stage>("boot");
   const doneRef = useRef(false);
+  const stageRef = useRef<Stage>("boot");
   const rainRef = useRef<HTMLCanvasElement>(null);
 
   const finish = () => {
@@ -37,25 +48,41 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // progress counter 1.4s -> 6.0s, then welcome phase
+  // master timeline: progress 0->67, freeze, breach, recover, resume to 100, welcome
   useEffect(() => {
-    const start = performance.now() + 1400;
-    const dur = 4600;
+    const t0 = performance.now();
     let raf = 0;
-    const tick = (now: number) => {
-      const p = Math.max(0, Math.min(1, (now - start) / dur));
-      setPct(Math.round(p * 100));
-      if (p < 1) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        setWelcome(true);
+    const setStageBoth = (s: Stage) => {
+      if (stageRef.current !== s) {
+        stageRef.current = s;
+        setStage(s);
       }
+    };
+    const tick = (now: number) => {
+      const t = now - t0;
+      let p = 0;
+      if (t < T_BAR_START) {
+        p = 0;
+      } else if (t < T_FREEZE) {
+        p = ((t - T_BAR_START) / (T_FREEZE - T_BAR_START)) * FREEZE_PCT;
+      } else if (t < T_RESUME) {
+        p = FREEZE_PCT;
+        setStageBoth(t < T_RECOVER ? "breach" : "recover");
+      } else if (t < T_FULL) {
+        p = FREEZE_PCT + ((t - T_RESUME) / (T_FULL - T_RESUME)) * (100 - FREEZE_PCT);
+        setStageBoth("recover");
+      } else {
+        p = 100;
+        setStageBoth("welcome");
+      }
+      setPct(Math.round(Math.min(100, p)));
+      if (t < T_FULL) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  // dense matrix rain: letters, digits and symbols
+  // dense matrix rain: letters, digits and symbols (turns hostile red during breach)
   useEffect(() => {
     try {
       const canvas = rainRef.current;
@@ -82,16 +109,17 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       }));
       let raf = 0;
       const tick = () => {
-        ctx.fillStyle = "rgba(0,0,0,0.16)";
+        const hostile = stageRef.current === "breach";
+        ctx.fillStyle = hostile ? "rgba(10,0,0,0.14)" : "rgba(0,0,0,0.16)";
         ctx.fillRect(0, 0, w, h);
         ctx.font = `${fs}px ui-monospace, monospace`;
         ctx.textAlign = "center";
         for (const d of drops) {
           const ch = RAIN_CHARS[Math.floor(Math.random() * RAIN_CHARS.length)];
-          ctx.fillStyle = `rgba(103,232,249,${d.a})`;
+          ctx.fillStyle = hostile ? `rgba(248,113,113,${Math.min(0.5, d.a + 0.1)})` : `rgba(103,232,249,${d.a})`;
           ctx.fillText(ch, d.x, d.y);
           if (!reduced) {
-            d.y += d.v * fs;
+            d.y += d.v * fs * (hostile ? 1.7 : 1);
             if (d.y > h + fs) {
               d.y = -fs;
               d.v = 0.35 + Math.random() * 0.85;
@@ -110,10 +138,14 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
     }
   }, []);
 
+  const breach = stage === "breach";
+  const recover = stage === "recover";
+  const welcome = stage === "welcome";
+
   return (
     <div
       onClick={finish}
-      className="intro-failsafe fixed inset-0 z-[999] overflow-hidden cursor-pointer select-none"
+      className={`intro-failsafe fixed inset-0 z-[999] overflow-hidden cursor-pointer select-none ${breach ? "intro-shake" : ""}`}
       style={{
         background: "#000",
         display: gone ? "none" : undefined,
@@ -129,7 +161,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           100% { opacity: 0; transform: scale(1.22); filter: blur(14px); }
         }
         @keyframes intro-gone { to { visibility: hidden; } }
-        .intro-failsafe { animation: intro-gone 0.01s linear 11s forwards; }
+        .intro-failsafe { animation: intro-gone 0.01s linear 14s forwards; }
         @keyframes boot-in {
           0% { opacity: 0; transform: translateY(10px); }
           100% { opacity: 1; transform: translateY(0); }
@@ -150,6 +182,67 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           0%, 100% { box-shadow: 0 0 12px rgba(34,211,238,.5); }
           50% { box-shadow: 0 0 22px rgba(34,211,238,.85); }
         }
+        /* ---- breach ---- */
+        @keyframes intro-shake-kf {
+          0%, 100% { transform: translate(0, 0); }
+          12% { transform: translate(-5px, 2px); }
+          25% { transform: translate(4px, -3px); }
+          37% { transform: translate(-3px, -2px); }
+          50% { transform: translate(5px, 3px); }
+          62% { transform: translate(-4px, 1px); }
+          75% { transform: translate(3px, -2px); }
+          87% { transform: translate(-2px, 2px); }
+        }
+        .intro-shake { animation: intro-shake-kf .28s linear infinite; }
+        @keyframes alarm-flash {
+          0%, 100% { opacity: 0; }
+          50% { opacity: 0.28; }
+        }
+        @keyframes breach-in {
+          0% { opacity: 0; transform: scale(1.35) skewX(-6deg); filter: blur(6px); }
+          35% { opacity: 1; transform: scale(0.97) skewX(3deg); filter: blur(0); }
+          55% { transform: scale(1.02) skewX(-2deg); }
+          100% { opacity: 1; transform: scale(1) skewX(0); }
+        }
+        @keyframes rgb-split {
+          0%, 100% { text-shadow: -3px 0 rgba(255,0,60,.85), 3px 0 rgba(0,229,255,.85), 0 0 26px rgba(248,113,113,.6); }
+          20% { text-shadow: 3px 0 rgba(255,0,60,.85), -3px 0 rgba(0,229,255,.85), 0 0 26px rgba(248,113,113,.6); }
+          40% { text-shadow: -1px 0 rgba(255,0,60,.9), 1px 0 rgba(0,229,255,.9), 0 0 30px rgba(248,113,113,.75); }
+          60% { text-shadow: 4px 1px rgba(255,0,60,.7), -4px -1px rgba(0,229,255,.7), 0 0 22px rgba(248,113,113,.5); }
+          80% { text-shadow: -2px -1px rgba(255,0,60,.85), 2px 1px rgba(0,229,255,.85), 0 0 28px rgba(248,113,113,.65); }
+        }
+        @keyframes glitch-jitter {
+          0%, 100% { transform: translate(0, 0) skewX(0); }
+          15% { transform: translate(-3px, 1px) skewX(-4deg); }
+          30% { transform: translate(3px, -1px) skewX(3deg); }
+          45% { transform: translate(-2px, 0) skewX(0); }
+          60% { transform: translate(2px, 1px) skewX(-2deg); }
+          75% { transform: translate(-3px, -1px) skewX(2deg); }
+        }
+        @keyframes warn-flicker {
+          0%, 88%, 92%, 100% { opacity: 1; }
+          90%, 96% { opacity: 0.35; }
+        }
+        @keyframes scanlines-drift {
+          from { background-position: 0 0; }
+          to { background-position: 0 8px; }
+        }
+        @keyframes recover-in {
+          0% { opacity: 0; transform: scale(0.92); filter: blur(8px); }
+          100% { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+        @keyframes recover-glow {
+          0%, 100% { text-shadow: 0 0 16px rgba(52,211,153,.55), 0 0 50px rgba(52,211,153,.25); }
+          50% { text-shadow: 0 0 26px rgba(52,211,153,.85), 0 0 80px rgba(52,211,153,.45); }
+        }
+        @keyframes sweep-flash {
+          0% { transform: translateX(-120%); opacity: 0; }
+          25% { opacity: .9; }
+          100% { transform: translateX(120%); opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .intro-shake { animation: none !important; }
+        }
       `}</style>
 
       <canvas ref={rainRef} aria-hidden className="absolute inset-0" />
@@ -164,60 +257,39 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         }}
       />
 
+      {/* breach: red alarm flash + scanlines */}
+      {breach && (
+        <>
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: "rgba(190,18,40,0.5)", animation: "alarm-flash .5s ease-in-out infinite" }}
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: "repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 4px)",
+              animation: "scanlines-drift .35s linear infinite",
+            }}
+          />
+        </>
+      )}
+      {/* recover: one green sweep across the screen */}
+      {recover && (
+        <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div
+            className="absolute inset-y-0 w-1/2"
+            style={{
+              background: "linear-gradient(90deg, transparent, rgba(52,211,153,0.22), transparent)",
+              animation: "sweep-flash .9s ease-out 1 both",
+            }}
+          />
+        </div>
+      )}
+
       <div className="absolute inset-0 flex flex-col items-center justify-center px-6" dir="ltr">
-        {!welcome ? (
-          <>
-            <div
-              className="mono text-[10px] tracking-[0.34em] uppercase"
-              style={{ color: "rgba(103,232,249,0.75)", animation: "boot-in .5s ease .2s both" }}
-            >
-              Shadow Protocol // System Boot
-            </div>
-
-            <h1
-              className="mt-5 text-center text-[30px] font-extrabold leading-[1.15] tracking-[0.06em] sm:text-[44px]"
-              style={{ fontFamily: "var(--font-display)", animation: "boot-in .6s cubic-bezier(.2,.8,.3,1) .5s both" }}
-            >
-              <span style={{ color: "#22d3ee", textShadow: "0 0 24px rgba(34,211,238,.55)" }}>
-                INITIALIZING
-              </span>
-              <br />
-              <span className="text-white">SECURITY SYSTEM</span>
-            </h1>
-
-            <div className="mono mt-7 w-full max-w-[340px] text-start text-[11.5px] leading-[1.9]">
-              {LOGS.map((line, i) => (
-                <div
-                  key={i}
-                  style={{
-                    color: i === LOGS.length - 1 ? "rgba(110,231,183,0.95)" : "rgba(103,232,249,0.8)",
-                    animation: `boot-in .45s ease ${1.0 + i * 0.55}s both`,
-                  }}
-                >
-                  {line}
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-7 w-full max-w-[340px]" style={{ animation: "boot-in .5s ease 1.1s both" }}>
-              <div className="mono mb-2 flex items-center justify-between text-[10px] tracking-[0.24em] uppercase"
-                style={{ color: "rgba(103,232,249,0.85)" }}>
-                <span>System Loading</span>
-                <span>{pct}%</span>
-              </div>
-              <div className="h-[6px] w-full overflow-hidden rounded-full border border-cyan-400/30 bg-cyan-950/60">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-cyan-300 to-cyan-400"
-                  style={{
-                    width: `${pct}%`,
-                    transition: "width .12s linear",
-                    animation: "bar-glow 1.6s ease-in-out infinite",
-                  }}
-                />
-              </div>
-            </div>
-          </>
-        ) : (
+        {welcome ? (
           <div className="flex flex-col items-center" style={{ animation: "welcome-in .7s cubic-bezier(.2,.8,.3,1) both" }}>
             <img
               src={LOGO_S_TRANSPARENT_URL}
@@ -235,6 +307,96 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
               <span style={{ color: "#22d3ee" }}>SHADOW PROTOCOL</span>
             </div>
           </div>
+        ) : breach ? (
+          <div className="flex flex-col items-center text-center" style={{ animation: "breach-in .35s cubic-bezier(.2,.9,.3,1.2) both" }}>
+            <div
+              className="mono text-[10px] tracking-[0.4em] uppercase"
+              style={{ color: "rgba(248,113,113,0.9)", animation: "warn-flicker .9s linear infinite" }}
+            >
+              ⚠ Intrusion Alert ⚠
+            </div>
+            <h1
+              className="mt-4 text-[34px] font-extrabold leading-[1.1] tracking-[0.08em] text-red-500 sm:text-[48px]"
+              style={{
+                fontFamily: "var(--font-display)",
+                animation: "rgb-split .35s steps(2) infinite, glitch-jitter .32s linear infinite, warn-flicker 1.1s linear infinite",
+              }}
+            >
+              ACCESS BREACH
+              <br />
+              DETECTED
+            </h1>
+            <div className="mono mt-5 text-[11px] leading-[1.9] tracking-[0.14em]" style={{ color: "rgba(252,165,165,0.85)" }}>
+              <div>&gt; UNAUTHORIZED INTRUSION ATTEMPT</div>
+              <div>&gt; TRACE ROUTE: BLOCKED</div>
+              <div>&gt; COUNTERMEASURES: ARMED</div>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div
+              className="mono text-[10px] tracking-[0.34em] uppercase"
+              style={{ color: recover ? "rgba(110,231,183,0.85)" : "rgba(103,232,249,0.75)", animation: "boot-in .5s ease .2s both" }}
+            >
+              Shadow Protocol // System Boot
+            </div>
+
+            {recover ? (
+              <h1
+                className="mt-5 text-center text-[26px] font-extrabold leading-[1.2] tracking-[0.06em] sm:text-[38px]"
+                style={{ fontFamily: "var(--font-display)", animation: "recover-in .5s cubic-bezier(.2,.8,.3,1) both, recover-glow 1.6s ease-in-out .5s infinite" }}
+              >
+                <span style={{ color: "#34d399" }}>SECURITY PROTOCOL ENGAGED</span>
+                <br />
+                <span className="text-white text-[0.62em] tracking-[0.14em]">THREAT NEUTRALIZED</span>
+              </h1>
+            ) : (
+              <h1
+                className="mt-5 text-center text-[30px] font-extrabold leading-[1.15] tracking-[0.06em] sm:text-[44px]"
+                style={{ fontFamily: "var(--font-display)", animation: "boot-in .6s cubic-bezier(.2,.8,.3,1) .5s both" }}
+              >
+                <span style={{ color: "#22d3ee", textShadow: "0 0 24px rgba(34,211,238,.55)" }}>
+                  INITIALIZING
+                </span>
+                <br />
+                <span className="text-white">SECURITY SYSTEM</span>
+              </h1>
+            )}
+
+            {!recover && (
+              <div className="mono mt-7 w-full max-w-[340px] text-start text-[11.5px] leading-[1.9]">
+                {LOGS.map((line, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      color: i === LOGS.length - 1 ? "rgba(110,231,183,0.95)" : "rgba(103,232,249,0.8)",
+                      animation: `boot-in .45s ease ${1.0 + i * 0.55}s both`,
+                    }}
+                  >
+                    {line}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-7 w-full max-w-[340px]" style={{ animation: "boot-in .5s ease 1.1s both" }}>
+              <div className="mono mb-2 flex items-center justify-between text-[10px] tracking-[0.24em] uppercase"
+                style={{ color: recover ? "rgba(110,231,183,0.9)" : "rgba(103,232,249,0.85)" }}>
+                <span>{recover ? "Restoring System" : "System Loading"}</span>
+                <span>{pct}%</span>
+              </div>
+              <div className="h-[6px] w-full overflow-hidden rounded-full border border-cyan-400/30 bg-cyan-950/60">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-cyan-300 to-cyan-400"
+                  style={{
+                    width: `${pct}%`,
+                    transition: "width .12s linear",
+                    animation: "bar-glow 1.6s ease-in-out infinite",
+                  }}
+                />
+              </div>
+            </div>
+          </>
         )}
       </div>
 
