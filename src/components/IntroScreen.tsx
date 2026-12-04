@@ -9,7 +9,7 @@ import IntroBootScreen from "./IntroBootScreen";
 const EXIT_MS = 650;
 /* INTRO SWITCH: "video" = cinematic clip (default). "boot" = coded boot/breach intro.
    Flip this one value and commit; the mirror rebuilds in about a minute. */
-const INTRO_MODE: "video" | "boot" = "video";
+const INTRO_MODE: "video" | "boot" = "boot";
 const VIDEO_SRC_PHONE = "intro-phone.mp4";
 const VIDEO_SRC_DESKTOP = "intro-desktop.mp4";
 const LOGO_AT = 9600; // show logo reveal if onEnded hasn't fired
