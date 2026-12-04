@@ -54,7 +54,9 @@ function DecodeText({ text, startMs = 0, scrambleMs = 520, stepMs = 26 }: { text
             aria-hidden={!done}
             style={{
               display: "inline-block",
-              minWidth: isSpace ? "0.34em" : undefined,
+              width: isSpace ? "0.34em" : "0.62em",
+              textAlign: "center",
+              overflow: "hidden",
               animation: done
                 ? `flip-decode .34s cubic-bezier(.2,.8,.3,1) ${i * 0.012}s both`
                 : undefined,
