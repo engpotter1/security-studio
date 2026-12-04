@@ -73,6 +73,117 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
   );
 }
 
+/* Opening beat: the S materialises out of digital dust, a holographic ring draws
+   itself around it, then SHADOW PROTOCOL resolves letter by letter under a light sweep. */
+function LogoBeat() {
+  const LOGO = LOGO_S_TRANSPARENT_URL;
+  const dust = Array.from({ length: 30 }, (_, i) => {
+    const a = (i / 30) * Math.PI * 2 + (i % 3) * 0.4;
+    const r = 96 + (i % 6) * 30;
+    return { dx: Math.cos(a) * r, dy: Math.sin(a) * r, d: 0.95 + (i % 5) * 0.16, delay: 0.05 + (i % 9) * 0.045, big: i % 5 === 0 };
+  });
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative flex items-center justify-center" style={{ width: 184, height: 184 }}>
+        {/* bloom behind the mark */}
+        <div
+          aria-hidden
+          className="absolute rounded-full"
+          style={{
+            width: 210,
+            height: 210,
+            background: "radial-gradient(circle, rgba(34,211,238,0.28) 0%, rgba(34,211,238,0.10) 45%, transparent 70%)",
+            animation: "bloom-in 1.8s ease .1s both",
+          }}
+        />
+        {/* holographic ring drawing itself */}
+        <svg aria-hidden className="absolute inset-0" width={184} height={184} viewBox="0 0 184 184">
+          <circle
+            cx="92" cy="92" r="90" fill="none" stroke="rgba(34,211,238,0.55)" strokeWidth="1"
+            strokeDasharray="566" style={{ animation: "ring-draw 1.9s cubic-bezier(.35,.8,.2,1) .35s both" }}
+          />
+          <circle
+            cx="92" cy="92" r="90" fill="none" stroke="rgba(34,211,238,0.14)" strokeWidth="7"
+            style={{ animation: "ring-soft 2.2s ease .5s both" }}
+          />
+        </svg>
+        {/* digital dust converging into the S */}
+        {dust.map((p, i) => (
+          <span
+            key={i}
+            aria-hidden
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              width: p.big ? 3 : 2,
+              height: p.big ? 3 : 2,
+              marginLeft: -1,
+              marginTop: -1,
+              borderRadius: "50%",
+              background: "rgba(150,240,255,0.95)",
+              boxShadow: "0 0 8px rgba(34,211,238,0.9)",
+              animation: `dust-in ${p.d}s cubic-bezier(.25,.8,.25,1) ${p.delay}s both`,
+              ["--dx" as string]: `${p.dx.toFixed(1)}px`,
+              ["--dy" as string]: `${p.dy.toFixed(1)}px`,
+            } as unknown as Record<string, string | number>}
+          />
+        ))}
+        {/* the mark materialising, with chromatic ghosts resolving into place */}
+        <div className="relative" style={{ width: 124, height: 124, animation: "logo-glow-pulse 3s ease-in-out 1.8s infinite" }}>
+          <img
+            src={LOGO} alt="" draggable={false}
+            className="h-full w-full object-contain"
+            style={{ animation: "logo-mat 1.6s cubic-bezier(.2,.8,.25,1) .18s both" }}
+          />
+          <img
+            src={LOGO} alt="" draggable={false} aria-hidden
+            className="absolute inset-0 h-full w-full object-contain"
+            style={{ mixBlendMode: "screen", filter: "hue-rotate(-45deg) saturate(2.2)", animation: "ghost-l .95s ease .12s both" }}
+          />
+          <img
+            src={LOGO} alt="" draggable={false} aria-hidden
+            className="absolute inset-0 h-full w-full object-contain"
+            style={{ mixBlendMode: "screen", filter: "hue-rotate(130deg) saturate(2.2)", animation: "ghost-r .95s ease .12s both" }}
+          />
+          <div
+            aria-hidden
+            className="absolute inset-x-0 h-[2px]"
+            style={{
+              background: "linear-gradient(90deg, transparent, rgba(190,248,255,0.95), transparent)",
+              boxShadow: "0 0 14px rgba(34,211,238,0.9)",
+              animation: "scan-pass 1.25s cubic-bezier(.4,0,.2,1) .4s both",
+            }}
+          />
+        </div>
+      </div>
+      {/* wordmark, letter by letter, then one light sweep across it */}
+      <div className="relative mt-9 text-center" style={{ fontFamily: "var(--font-display)" }}>
+        <div className="text-[22px] font-extrabold leading-none" style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)" }}>
+          {"SHADOW".split("").map((c, i) => (
+            <span key={i} style={{ display: "inline-block", animation: `wm-in .55s cubic-bezier(.2,.8,.25,1) ${(1.25 + i * 0.07).toFixed(2)}s both` }}>{c}</span>
+          ))}
+        </div>
+        <div className="mt-2 text-[12px] font-bold leading-none text-white/90" style={{ letterSpacing: "0.6em" }}>
+          {"PROTOCOL".split("").map((c, i) => (
+            <span key={i} style={{ display: "inline-block", animation: `wm-in .55s cubic-bezier(.2,.8,.25,1) ${(1.75 + i * 0.055).toFixed(2)}s both` }}>{c}</span>
+          ))}
+        </div>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: "linear-gradient(105deg, transparent 42%, rgba(255,255,255,0.7) 50%, transparent 58%)",
+            backgroundSize: "250% 100%",
+            mixBlendMode: "screen",
+            animation: "light-sweep 1.2s ease 2.55s both",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 /* Terminal typing: each log line is written character by character, line after line. */
 function TypedLog({ lines, startDelay = 1900, charMs = 8, lineGapMs = 160 }: { lines: string[]; startDelay?: number; charMs?: number; lineGapMs?: number }) {
   const [shown, setShown] = useState<string[]>([]);
@@ -391,6 +502,56 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           60%  { opacity: 1; }
           100% { opacity: 1; transform: rotateX(0deg) translateY(0); }
         }
+        @keyframes dust-in {
+          0%   { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.7); }
+          25%  { opacity: 1; }
+          70%  { opacity: 0.9; }
+          100% { opacity: 0; transform: translate(0, 0) scale(0.3); }
+        }
+        @keyframes logo-mat {
+          0%   { opacity: 0; transform: scale(1.3); filter: blur(20px) brightness(2.4); }
+          45%  { opacity: 0.55; filter: blur(9px) brightness(1.9); }
+          75%  { opacity: 0.92; filter: blur(2px) brightness(1.25); }
+          100% { opacity: 1; transform: scale(1); filter: blur(0) brightness(1); }
+        }
+        @keyframes ghost-l {
+          0%   { opacity: 0.95; transform: translate(-8px, 0) scale(1.02); }
+          60%  { opacity: 0.35; transform: translate(-2px, 0) scale(1.005); }
+          100% { opacity: 0; transform: translate(0, 0) scale(1); }
+        }
+        @keyframes ghost-r {
+          0%   { opacity: 0.95; transform: translate(8px, 0) scale(1.02); }
+          60%  { opacity: 0.35; transform: translate(2px, 0) scale(1.005); }
+          100% { opacity: 0; transform: translate(0, 0) scale(1); }
+        }
+        @keyframes scan-pass {
+          0%   { top: 2%; opacity: 0; }
+          12%  { opacity: 1; }
+          88%  { opacity: 1; }
+          100% { top: 98%; opacity: 0; }
+        }
+        @keyframes ring-draw {
+          0%   { stroke-dashoffset: 566; opacity: 0; }
+          15%  { opacity: 1; }
+          100% { stroke-dashoffset: 0; opacity: 1; }
+        }
+        @keyframes ring-soft {
+          0%   { opacity: 0; transform: scale(0.82); }
+          100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes bloom-in {
+          0%   { opacity: 0; transform: scale(0.6); }
+          60%  { opacity: 0.85; }
+          100% { opacity: 0.5; transform: scale(1); }
+        }
+        @keyframes wm-in {
+          0%   { opacity: 0; transform: translateY(6px); filter: blur(8px); }
+          100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        @keyframes light-sweep {
+          0%   { background-position: 190% 0; }
+          100% { background-position: -70% 0; }
+        }
         @keyframes ring-in {
           0%   { transform: scale(.45); opacity: 0; }
           55%  { opacity: .9; }
@@ -501,43 +662,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           </div>
         ) : (
           <>
-            {bootPhase === "logo" && (
-              <div className="flex flex-col items-center" style={{ animation: "boot-in .65s cubic-bezier(.2,.8,.3,1) both" }}>
-                <div className="relative flex items-center justify-center" style={{ width: 184, height: 184 }}>
-                  <div
-                    aria-hidden
-                    className="absolute inset-0 rounded-full"
-                    style={{
-                      border: "1px solid rgba(34,211,238,0.34)",
-                      animation: "ring-in 1.15s cubic-bezier(.2,.8,.3,1) both, ring-pulse 3s ease-in-out 1.2s infinite",
-                    }}
-                  />
-                  <div style={{ animation: "logo-pop 1.05s cubic-bezier(.2,.8,.3,1) both" }}>
-                    <img
-                      src={LOGO_S_TRANSPARENT_URL}
-                      alt=""
-                      draggable={false}
-                      className="h-[124px] w-[124px] object-contain"
-                      style={{ animation: "logo-glow-pulse 2.8s ease-in-out 1.1s infinite" }}
-                    />
-                  </div>
-                </div>
-                <div className="mt-9 text-center" style={{ fontFamily: "var(--font-display)" }}>
-                  <div
-                    className="text-[22px] font-extrabold leading-none"
-                    style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)", animation: "fade-up .7s ease .55s both" }}
-                  >
-                    SHADOW
-                  </div>
-                  <div
-                    className="mt-2 text-[12px] font-bold leading-none text-white/90"
-                    style={{ letterSpacing: "0.6em", animation: "fade-up .7s ease .75s both" }}
-                  >
-                    PROTOCOL
-                  </div>
-                </div>
-              </div>
-            )}
+            {bootPhase === "logo" && <LogoBeat />}
 
             {textIn && (
               <>
