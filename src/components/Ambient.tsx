@@ -376,15 +376,18 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           0%, 100% { filter: saturate(1.08) brightness(1.0); }
           50%      { filter: saturate(1.22) brightness(1.08); }
         }
-        .amb-photo-blur { background-size: cover; background-position: center; filter: blur(30px) saturate(1.3) brightness(0.8); transform: scale(1.3); }
-        .amb-photo-sharp { background-size: cover; background-position: 50% 38%; animation: amb-bg-drift 54s ease-in-out infinite, amb-bg-pulse 18s ease-in-out infinite; }
+        .amb-photo-blur { background-size: cover; background-position: 66% 50%; background-repeat: no-repeat; filter: blur(30px) saturate(1.3) brightness(0.8); transform: scale(1.3); }
+        .amb-photo-sharp { background-size: cover; background-position: 50% 42%; background-repeat: no-repeat; animation: amb-bg-drift 54s ease-in-out infinite, amb-bg-pulse 18s ease-in-out infinite; }
+        /* phones: same artwork, cover-fitted to the whole fixed viewport, held on the hooded figure.
+           no contain, no mask, no band - edge to edge top and bottom. */
         @media (orientation: portrait) {
-          .amb-photo-sharp {
-            background-size: contain;
+          .amb-photo-sharp,
+          .amb-photo-blur {
+            background-size: cover;
             background-repeat: no-repeat;
-            background-position: 50% 42%;
-            -webkit-mask-image: linear-gradient(180deg, transparent 18%, #000 33%, #000 52%, transparent 68%);
-            mask-image: linear-gradient(180deg, transparent 18%, #000 33%, #000 52%, transparent 68%);
+            background-position: 66% 50%;
+            -webkit-mask-image: none;
+            mask-image: none;
           }
         }
       `}</style>
@@ -417,4 +420,4 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#22D3EE]/45 to-transparent" />
     </div>
   );
-              }
+}
