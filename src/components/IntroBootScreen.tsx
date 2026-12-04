@@ -99,13 +99,13 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const fs = 12;
-      const n = Math.min(64, Math.max(20, Math.floor(w / 14)));
+      const n = Math.min(120, Math.max(36, Math.floor(w / 7)));
       const gap = w / n;
-      const drops = Array.from({ length: n }, (_, i) => ({
-        x: gap * i + gap / 2,
+      const drops = Array.from({ length: n * 2 }, (_, i) => ({
+        x: gap * (i % n) + gap / 2 + (i >= n ? gap / 2 : 0),
         y: Math.random() * h,
-        v: 0.35 + Math.random() * 0.85,
-        a: 0.10 + Math.random() * 0.24,
+        v: 0.4 + Math.random() * 1.1,
+        a: 0.08 + Math.random() * 0.3,
       }));
       let raf = 0;
       const tick = () => {
@@ -219,6 +219,10 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           60% { transform: translate(2px, 1px) skewX(-2deg); }
           75% { transform: translate(-3px, -1px) skewX(2deg); }
         }
+        @keyframes frame-flash {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.25; }
+        }
         @keyframes warn-flicker {
           0%, 88%, 92%, 100% { opacity: 1; }
           90%, 96% { opacity: 0.35; }
@@ -257,13 +261,26 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         }}
       />
 
-      {/* breach: red alarm flash + scanlines */}
+      {/* breach: red alarm flash + scanlines + vignette pulse + flashing frame */}
       {breach && (
         <>
           <div
             aria-hidden
             className="absolute inset-0 pointer-events-none"
             style={{ background: "rgba(190,18,40,0.5)", animation: "alarm-flash .5s ease-in-out infinite" }}
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: "radial-gradient(75% 65% at 50% 50%, transparent 40%, rgba(220,20,45,0.5) 100%)",
+              animation: "alarm-flash .7s ease-in-out infinite",
+            }}
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{ border: "3px solid rgba(248,60,80,0.9)", animation: "frame-flash .4s steps(2) infinite" }}
           />
           <div
             aria-hidden
@@ -309,14 +326,22 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           </div>
         ) : breach ? (
           <div className="flex flex-col items-center text-center" style={{ animation: "breach-in .35s cubic-bezier(.2,.9,.3,1.2) both" }}>
+            <svg width="72" height="72" viewBox="0 0 24 24" fill="none" aria-hidden
+              style={{ animation: "glitch-jitter .32s linear infinite", filter: "drop-shadow(0 0 14px rgba(248,60,80,.8))" }}>
+              <path d="M8 11V7a4 4 0 0 1 7.9-.8" stroke="#f87171" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M4 11h13v9H4z" stroke="#f87171" strokeWidth="2" fill="rgba(248,60,80,0.15)" />
+              <path d="M20 4l-5 5M15 4l5 5" stroke="#22d3ee" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="10.5" cy="15" r="1.4" fill="#f87171" />
+              <path d="M10.5 15.8v2" stroke="#f87171" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
             <div
-              className="mono text-[10px] tracking-[0.4em] uppercase"
-              style={{ color: "rgba(248,113,113,0.9)", animation: "warn-flicker .9s linear infinite" }}
+              className="mono mt-3 text-[11px] tracking-[0.4em] uppercase"
+              style={{ color: "rgba(248,113,113,0.95)", animation: "warn-flicker .9s linear infinite" }}
             >
               ⚠ Intrusion Alert ⚠
             </div>
             <h1
-              className="mt-4 text-[34px] font-extrabold leading-[1.1] tracking-[0.08em] text-red-500 sm:text-[48px]"
+              className="mt-4 text-[44px] font-extrabold leading-[1.05] tracking-[0.08em] text-red-500 sm:text-[64px]"
               style={{
                 fontFamily: "var(--font-display)",
                 animation: "rgb-split .35s steps(2) infinite, glitch-jitter .32s linear infinite, warn-flicker 1.1s linear infinite",
