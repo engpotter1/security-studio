@@ -1,11 +1,8 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   BookOpen,
   ChevronRight,
   Landmark,
-  Play,
-  RotateCcw,
   Scale,
   ShieldAlert,
   ShieldCheck,
@@ -20,30 +17,14 @@ import HistoryProsCons from "./HistoryProsCons";
 import { Chip, FormulaBox, Reveal, SectionHead, StrengthMeter } from "./ui";
 import { useAccent } from "../lib/accent";
 
+function Bidi({ text }: { text: string }) {
+  const parts = text.split(/([A-Za-z0-9][A-Za-z0-9 \u00d7\u00f7+\-\u2212=\u2261\u00b7^\u207b\u00b9\u00b2()\[\],.*<>\u2192/]*[A-Za-z0-9)\]])/);
+  return (<>{parts.map((x, i) => (i % 2 ? <bdi key={i} dir="ltr">{x}</bdi> : x))}</>);
+}
+
 export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta; lang: Lang; t: Dict }) {
   const c = meta.content[lang];
   const accent = useAccent(meta.accent);
-  const [rawStep, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  // clamp defensively: the reset effect runs after the first render of a new algorithm
-  const step = Math.max(0, Math.min(rawStep, c.example.steps.length - 1));
-  const cur = c.example.steps[step];
-
-  useEffect(() => {
-    setStep(0);
-    setPlaying(false);
-  }, [meta.id, lang]);
-
-  useEffect(() => {
-    if (!playing) return;
-    if (step >= c.example.steps.length - 1) {
-      setPlaying(false);
-      return;
-    }
-    const id = setTimeout(() => setStep((s) => s + 1), 1800);
-    return () => clearTimeout(id);
-  }, [playing, step, c.example.steps.length]);
-
   return (
     <div className="space-y-9">
       {/* ---------- historical strip ---------- */}
@@ -80,7 +61,7 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
                 <span className="mono absolute end-4 top-3 text-[42px] font-bold leading-none opacity-[0.07]" style={{ color: accent }}>
                   {i + 1}
                 </span>
-                <p className={`text-[15px] leading-[2] text-white/78 ${i === 0 ? "font-semibold text-white/90" : ""}`}>{p}</p>
+                <p className={`text-[15px] leading-[2] text-white/78 ${i === 0 ? "font-semibold text-white/90" : ""}`}><Bidi text={p} /></p>
               </div>
             ))}
           </div>
@@ -91,35 +72,25 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
       <Reveal delay={0.05}>
         <section>
           <SectionHead kicker="02" title={t.sections.how} accent={accent} icon={<ChevronRight size={17} />} />
-          <div className="relative grid gap-3 md:grid-cols-2">
+          <ol className="dense-card relative rounded-2xl border border-white/10 p-5 sm:p-7">
             {c.how.map((s, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.07, duration: 0.45 }}
-                className="group glass relative overflow-hidden rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5"
-                style={{ borderColor: "rgba(255,255,255,0.07)" }}
-              >
-                <div className="absolute inset-y-0 start-0 w-[2px] opacity-40 transition-opacity duration-300 group-hover:opacity-100" style={{ background: accent }} />
-                <div className="flex items-start gap-3">
-                  <span className="mono grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[12px] font-bold" style={{ background: `${accent}1a`, color: accent, border: `1px solid ${accent}3d` }}>
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <h4 className="text-[15px] font-bold text-white/92">{s.title}</h4>
-                    <p className="mt-1.5 text-[13.5px] leading-[1.9] text-white/58">{s.body}</p>
-                    {s.math && (
-                      <pre dir="ltr" className="ltr mono mt-2.5 overflow-x-auto rounded-lg border border-white/8 bg-black/45 px-3 py-2 text-[12px] leading-6 whitespace-pre" style={{ color: `${accent}dd` }}>
-                        {s.math}
-                      </pre>
-                    )}
-                  </div>
+              <li key={i} className="relative flex gap-4 pb-7 last:pb-0">
+                {i < c.how.length - 1 && <span className="absolute start-[17px] top-10 bottom-0 w-px" style={{ background: `linear-gradient(${accent}88, ${accent}11)` }} />}
+                <span className="mono relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-[14px] font-bold" style={{ background: accent, color: "#04121a", boxShadow: `0 0 18px -4px ${accent}` }}>
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1 pt-0.5">
+                  <h4 className="text-[16.5px] font-bold text-white">{s.title}</h4>
+                  <p className="mt-1.5 text-[14.5px] leading-[1.95] text-white/85"><Bidi text={s.body} /></p>
+                  {s.math && (
+                    <pre dir="ltr" className="ltr mono mt-3 overflow-x-auto rounded-xl border px-4 py-3 text-[13px] leading-7 whitespace-pre" style={{ borderColor: `${accent}40`, background: "#070910", color: "#e6f6fb" }}>
+                      {s.math}
+                    </pre>
+                  )}
                 </div>
-              </motion.div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
       </Reveal>
 
@@ -148,72 +119,40 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
         </section>
       </Reveal>
 
-      {/* ---------- worked example ---------- */}
+      {/* ---------- worked example (textbook layout) ---------- */}
       <Reveal delay={0.05}>
         <section id="example" className="scroll-mt-28">
           <SectionHead kicker="04" title={t.sections.example} accent={accent} icon={<Scale size={17} />} />
-          <div className="glass overflow-hidden rounded-2xl">
-            <div className="flex flex-wrap items-center gap-3 border-b border-white/6 px-4 py-3">
-              <button className="btn btn-gold" onClick={() => (step === c.example.steps.length - 1 ? (setStep(0), setPlaying(true)) : setPlaying((p) => !p))}>
-                {playing ? <RotateCcw size={14} /> : <Play size={14} />}
-                {playing ? t.sections.restart : t.sections.walkthrough}
-              </button>
-              <button
-                className="btn btn-ghost"
-                disabled={step >= c.example.steps.length - 1}
-                onClick={() => setStep((s) => Math.min(s + 1, c.example.steps.length - 1))}
-              >
-                {t.sections.next} <ChevronRight size={14} className="rtl:rotate-180" />
-              </button>
-              <span className="mono ms-auto text-[11px] text-white/35">
-                {t.sections.step} {step + 1} {t.sections.of} {c.example.steps.length}
-              </span>
+          <div className="dense-card overflow-hidden rounded-2xl border border-white/10">
+            <div className="border-b border-white/10 p-5 sm:p-6">
+              <div className="section-label mb-3">{lang === "ar" ? "المعطيات" : "Given"}</div>
+              <div className="space-y-2">
+                <Row label={t.sections.examplePlain} value={c.example.plaintext} accent="#38BDF8" />
+                <Row label={c.example.keyLabel} value={c.example.keyValue} accent={accent} />
+              </div>
             </div>
-
-            <div className="grid gap-0 lg:grid-cols-12">
-              <div className="border-b border-white/6 p-5 lg:col-span-7 lg:border-b-0 lg:border-e">
-                <div className="space-y-2">
-                  <Row label={t.sections.examplePlain} value={c.example.plaintext} accent="#38BDF8" />
-                  <Row label={c.example.keyLabel} value={c.example.keyValue} accent={accent} />
-                  <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-                  <Row label={t.sections.exampleCipher} value={step >= c.example.steps.length - 1 ? c.example.ciphertext : "• • •"} accent="#38E0B0" strong />
-                </div>
-
-                <div className="mt-5 flex gap-1.5">
-                  {c.example.steps.map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setStep(i)}
-                      aria-label={`step ${i + 1}`}
-                      className="h-1.5 flex-1 rounded-full transition-all duration-300"
-                      style={{ background: i <= step ? accent : "rgba(255,255,255,0.1)" }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className="relative min-h-[230px] p-5 lg:col-span-5">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={step}
-                    initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
-                    transition={{ duration: 0.35, ease: [0.22, 0.8, 0.24, 1] }}
-                  >
-                    <div className="mono mb-2 text-[10px] tracking-[0.2em]" style={{ color: accent }}>
-                      STEP {step + 1}
+            <div className="p-5 sm:p-6">
+              <div className="section-label mb-4">{lang === "ar" ? "الحل" : "Solution"}</div>
+              <ol className="space-y-6">
+                {c.example.steps.map((st, i) => (
+                  <li key={i} className="flex gap-3.5">
+                    <span className="mono mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[12px] font-bold" style={{ background: `${accent}22`, color: accent, border: `1px solid ${accent}55` }}>{i + 1}</span>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-[15.5px] font-bold text-white">{st.title}</h4>
+                      <p className="mt-1 text-[14px] leading-[1.95] text-white/85"><Bidi text={st.body} /></p>
+                      {st.math && (
+                        <pre dir="ltr" className="ltr mono mt-2.5 overflow-x-auto rounded-xl border px-4 py-3 text-[13px] leading-7 whitespace-pre" style={{ borderColor: `${accent}40`, background: "#070910", color: "#e6f6fb" }}>
+                          {st.math}
+                        </pre>
+                      )}
                     </div>
-                    <h4 className="text-[17px] font-bold leading-snug text-white/95">{cur.title}</h4>
-                    <p className="mt-2 text-[13.5px] leading-[1.95] text-white/60">{cur.body}</p>
-                    {cur.math && (
-                      <pre dir="ltr" className="ltr mono mt-3.5 overflow-x-auto rounded-xl border px-3.5 py-3 text-[12.5px] leading-7 whitespace-pre" style={{ borderColor: `${accent}33`, background: "#070910", color: "#f2e7cd" }}>
-                        {cur.math}
-                      </pre>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="border-t border-white/10 p-5 sm:p-6" style={{ background: "rgba(56,224,176,0.07)" }}>
+              <div className="section-label mb-3">{lang === "ar" ? "الناتج" : "Answer"}</div>
+              <Row label={t.sections.exampleCipher} value={c.example.ciphertext} accent="#38E0B0" strong />
             </div>
           </div>
         </section>
@@ -224,7 +163,7 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
         <section>
           <SectionHead kicker="05" title={t.sections.security} accent={accent} icon={<ShieldCheck size={17} />} />
           <div className="grid gap-4 lg:grid-cols-2">
-            <div className="relative overflow-hidden rounded-2xl border border-[#38E0B0]/25 bg-[#38E0B0]/[0.045] p-5">
+            <div className="dense-card relative overflow-hidden rounded-2xl border border-[#38E0B0]/40 p-5" style={{ ["--tint" as string]: "#38E0B01a" }}>
               <div className="mb-3.5 flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#38E0B0]/15 text-[#38E0B0]">
                   <ShieldCheck size={16} />
@@ -248,7 +187,7 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
               </ul>
             </div>
 
-            <div className="relative overflow-hidden rounded-2xl border border-[#FF5D73]/25 bg-[#FF5D73]/[0.045] p-5">
+            <div className="dense-card relative overflow-hidden rounded-2xl border border-[#FF5D73]/40 p-5" style={{ ["--tint" as string]: "#FF5D731a" }}>
               <div className="mb-3.5 flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#FF5D73]/15 text-[#FF5D73]">
                   <ShieldAlert size={16} />
@@ -306,16 +245,6 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
         </section>
       </Reveal>
 
-      {/* ---------- verdict ---------- */}
-      <Reveal delay={0.05}>
-        <section className="relative overflow-hidden rounded-2xl border p-6 sm:p-7" style={{ borderColor: `${accent}33`, background: `linear-gradient(140deg, ${accent}12, rgba(11,13,20,0.6))` }}>
-          <span className="mono absolute -end-2 -top-8 text-[130px] font-bold leading-none opacity-[0.07]" style={{ color: accent }}>
-            ”
-          </span>
-          <div className="section-label mb-2.5">{t.sections.verdict}</div>
-          <p className="relative max-w-3xl text-[16px] font-medium leading-[2] text-white/85">{c.verdict}</p>
-        </section>
-      </Reveal>
     </div>
   );
 }
@@ -323,10 +252,10 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
 function Row({ label, value, accent, strong }: { label: string; value: string; accent: string; strong?: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="w-[110px] shrink-0 text-[11px] uppercase tracking-[0.12em] text-white/35">{label}</span>
+      <span className="w-[110px] shrink-0 text-[11.5px] uppercase tracking-[0.1em] text-white/70">{label}</span>
       <span
         dir="ltr"
-        className={`ltr mono flex-1 truncate rounded-lg border px-3 py-2 text-[14px] ${strong ? "font-bold" : ""}`}
+        className={`ltr mono flex-1 overflow-x-auto whitespace-nowrap rounded-lg border px-3 py-2 text-[14px] ${strong ? "font-bold" : ""}`}
         style={{ borderColor: `${accent}33`, background: `${accent}0d`, color: accent }}
         title={value}
       >
