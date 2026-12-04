@@ -110,5 +110,17 @@ export default function Emblem({ id, size = 26, className }: { id: AlgorithmId; 
           <path d="M9 8.4 8 15.6M15.6 8.4l-1 7.2M7 10.6h8.4M6.4 13.6h8.4" />
         </svg>
       );
+    case "jefferson":
+      return (
+        <svg {...p}>
+          <path d="M5 6.2v11.6M19 6.2v11.6" strokeOpacity=".45" />
+          <ellipse cx="12" cy="6.2" rx="7" ry="2.6" />
+          <path d="M5 10.1c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6" strokeOpacity=".8" />
+          <path d="M5 14c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6" strokeOpacity=".8" />
+          <path d="M5 17.8c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6" />
+          <path d="M12 3.6V20" strokeOpacity=".35" />
+          <circle cx="12" cy="6.2" r="1.1" fill="currentColor" stroke="none" />
+        </svg>
+      );
   }
 }
