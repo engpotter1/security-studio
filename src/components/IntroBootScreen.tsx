@@ -4,8 +4,8 @@ import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 const EXIT_MS = 650;
 const DONE_AT = 10800;
 /* timeline (ms from mount) */
-const T_FLOOD = 2400; // logo + wordmark beat ends, binary pours down
-const T_TEXT = 3700; // title page: binary phrase, then decode
+const T_RAIN = 3400; // slow rain reaches the bottom: logo + wordmark leave
+const T_TEXT = 3600; // title page: binary phrase, then decode
 const T_BAR_START = 5400;
 const T_FREEZE = 6900; // bar holds at 67%
 const T_RECOVER = 8900; // breach ends, recovery message
@@ -77,76 +77,6 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
   );
 }
 
-/* A wall of 0s and 1s pouring down from the top until the screen is full:
-   canvas columns, random digits, speed variation, glowing heads, trails. */
-function BinaryFlood() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${h}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const fs = 13;
-    const gapX = 14;
-    const n = Math.ceil(w / gapX) + 1;
-    const cols = Array.from({ length: n }, (_, i) => ({
-      x: i * gapX + gapX / 2,
-      y: -8 - Math.random() * h * 0.45,
-      v: 16 + Math.random() * 24,
-      tail: 14 + Math.floor(Math.random() * 16),
-      chars: Array.from({ length: 30 }, () => (Math.random() > 0.5 ? "1" : "0")),
-    }));
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, w, h);
-    let raf = 0;
-    const tick = () => {
-      ctx.fillStyle = "rgba(0,0,0,0.24)";
-      ctx.fillRect(0, 0, w, h);
-      ctx.font = `${fs}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.textAlign = "center";
-      for (const c of cols) {
-        c.y += c.v;
-        if (c.y - c.tail * fs > h) c.y = -fs * 3;
-        for (let k = 0; k < c.tail; k++) {
-          const cy = c.y - k * fs;
-          if (cy < -fs || cy > h + fs) continue;
-          if (Math.random() > 0.9) c.chars[k % c.chars.length] = Math.random() > 0.5 ? "1" : "0";
-          const a = Math.max(0, 1 - k / c.tail);
-          if (k === 0) {
-            ctx.shadowColor = "rgba(34,211,238,0.9)";
-            ctx.shadowBlur = 10;
-            ctx.fillStyle = "rgba(225,250,255,0.98)";
-          } else {
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = `rgba(34,211,238,${(0.12 + 0.5 * a).toFixed(3)})`;
-          }
-          ctx.fillText(c.chars[k % c.chars.length], c.x, cy);
-        }
-        ctx.shadowBlur = 0;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-  return (
-    <canvas
-      ref={ref}
-      aria-hidden
-      className="absolute inset-0 z-20"
-      style={{ background: "#000", animation: "flood-out .3s ease 1.12s both" }}
-    />
-  );
-}
-
 type Stage = "boot" | "breach" | "recover" | "welcome";
 
 export default function IntroScreen({ onDone }: { onDone: () => void }) {
@@ -154,8 +84,8 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
   const [gone, setGone] = useState(false);
   const [pct, setPct] = useState(0);
   const [textIn, setTextIn] = useState(false);
-  const [bootPhase, setBootPhase] = useState<"logo" | "flood" | "title">("logo");
-  const bootPhaseRef = useRef<"logo" | "flood" | "title">("logo");
+  const [bootPhase, setBootPhase] = useState<"logo" | "title">("logo");
+  const bootPhaseRef = useRef<"logo" | "title">("logo");
   const [stage, setStage] = useState<Stage>("boot");
   const doneRef = useRef(false);
   const textInRef = useRef(false);
@@ -206,7 +136,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         p = 100;
         setStageBoth("welcome");
       }
-      const ph: "logo" | "flood" | "title" = t < T_FLOOD ? "logo" : t < T_TEXT ? "flood" : "title";
+      const ph: "logo" | "title" = t < T_RAIN ? "logo" : "title";
       if (bootPhaseRef.current !== ph) {
         bootPhaseRef.current = ph;
         setBootPhase(ph);
@@ -248,8 +178,11 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         a: 0.10 + Math.random() * 0.34,
       }));
       let raf = 0;
+      const rainT0 = performance.now();
       const tick = () => {
         const hostile = stageRef.current === "breach";
+        // opening beat: the same rain, creeping down the page from the top
+        const slow = bootPhaseRef.current === "logo";
         ctx.fillStyle = hostile ? "rgba(10,0,0,0.14)" : "rgba(0,0,0,0.16)";
         ctx.fillRect(0, 0, w, h);
         ctx.font = `${fs}px ui-monospace, monospace`;
@@ -259,13 +192,21 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           ctx.fillStyle = hostile ? `rgba(248,113,113,${Math.min(0.5, d.a + 0.1)})` : `rgba(103,232,249,${d.a})`;
           ctx.fillText(ch, d.x, d.y);
           if (!reduced) {
-            d.y += d.v * fs * (hostile ? 1.7 : 1);
+            d.y += d.v * fs * (hostile ? 1.7 : 1) * (slow ? 0.3 : 1);
             if (d.y > h + fs) {
               d.y = -fs;
               d.v = 0.35 + Math.random() * 0.85;
               d.a = 0.10 + Math.random() * 0.24;
             }
           }
+        }
+        // opening beat: everything below the creeping frontier stays black, so the
+        // rain visibly fills the page top to bottom before the logo leaves
+        if (slow) {
+          const prog = Math.min(1, (performance.now() - rainT0) / T_RAIN);
+          const frontier = prog * h;
+          ctx.fillStyle = "#000";
+          ctx.fillRect(0, frontier, w, h - frontier);
         }
         raf = requestAnimationFrame(tick);
       };
@@ -476,8 +417,6 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           />
         </div>
       )}
-
-      {bootPhase === "flood" && <BinaryFlood />}
 
       <div className="absolute inset-0 flex flex-col items-center justify-center px-6" dir="ltr" style={{ color: "#eaf6ff" }}>
         {breach ? (
