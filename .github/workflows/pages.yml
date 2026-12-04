@@ -36,7 +36,9 @@ jobs:
       - name: Materialize intro video from base64
         run: |
           cat video-b64/part-*.txt | base64 -d > dist/intro.mp4
-          ls -la dist/intro.mp4
+          cat video-b64/phone-*.txt | base64 -d > dist/intro-phone.mp4
+          cat video-b64/desk-*.txt | base64 -d > dist/intro-desktop.mp4
+          ls -la dist/*.mp4
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:
