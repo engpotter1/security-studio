@@ -374,14 +374,12 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           <>
             {!recover && (
               <div className="flex flex-col items-center" style={{ animation: "boot-in .65s cubic-bezier(.2,.8,.3,1) both" }}>
-                <div className="relative flex items-center justify-center">
+                <div className="relative flex items-center justify-center" style={{ width: 184, height: 184 }}>
                   <div
                     aria-hidden
-                    className="absolute rounded-full"
+                    className="absolute inset-0 rounded-full"
                     style={{
-                      width: 148,
-                      height: 148,
-                      border: "1px solid rgba(34,211,238,0.42)",
+                      border: "1px solid rgba(34,211,238,0.34)",
                       animation: "ring-in 1.15s cubic-bezier(.2,.8,.3,1) both, ring-pulse 3s ease-in-out 1.2s infinite",
                     }}
                   />
@@ -390,12 +388,12 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                       src={LOGO_S_TRANSPARENT_URL}
                       alt=""
                       draggable={false}
-                      className="h-[104px] w-[104px] object-contain"
+                      className="h-[124px] w-[124px] object-contain"
                       style={{ animation: "logo-glow-pulse 2.8s ease-in-out 1.1s infinite" }}
                     />
                   </div>
                 </div>
-                <div className="mt-4 text-center" style={{ fontFamily: "var(--font-display)" }}>
+                <div className="mt-9 text-center" style={{ fontFamily: "var(--font-display)" }}>
                   <div
                     className="text-[22px] font-extrabold leading-none"
                     style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)", animation: "fade-up .7s ease .55s both" }}
@@ -403,8 +401,8 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                     SHADOW
                   </div>
                   <div
-                    className="mt-2 text-[12px] font-bold leading-none"
-                    style={{ letterSpacing: "0.6em", color: "rgba(255,255,255,0.92)", animation: "fade-up .7s ease .75s both" }}
+                    className="mt-2 text-[12px] font-bold leading-none text-white/90"
+                    style={{ letterSpacing: "0.6em", animation: "fade-up .7s ease .75s both" }}
                   >
                     PROTOCOL
                   </div>
