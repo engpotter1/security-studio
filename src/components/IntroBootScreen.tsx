@@ -668,7 +668,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
               <TypedLog lines={LOGS} />
             )}
 
-            <div className="mt-7 w-full max-w-[340px]" style={{ animation: "boot-in .55s ease 1.95s both" }}>
+<div className="mt-7 w-full max-w-[340px]" style={{ animation: recover ? "none" : "boot-in .55s ease 1.95s both" }}>
               <div className="mono mb-2 flex items-center justify-between text-[10px] tracking-[0.24em] uppercase"
                 style={{ color: recover ? "rgba(110,231,183,0.9)" : "rgba(103,232,249,0.85)" }}>
                 <span>{pct >= 100 ? "System Ready" : recover ? "Restoring System" : "System Loading"}</span>
