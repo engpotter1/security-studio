@@ -602,3 +602,5 @@ html.light .on-dark .text-white\/45 { color: rgba(255, 255, 255, 0.5) !important
 html.light .about-card > .absolute.inset-x-0.bottom-0 .text-white {
   color: #ffffff !important;
 }
+
+/* deploy retrigger */
