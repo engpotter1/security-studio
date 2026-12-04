@@ -632,3 +632,14 @@ html.light div.ltr span.mono.text-\[12px\].font-bold[style*="255, 255, 255"] {
 html.light button[class*="rounded-[9px]"][style*="255, 255, 255"] {
   color: #3a4356 !important;
 }
+/* light mode: opacity steps missing from the repaint list */
+html.light .text-white\/75,
+html.light .text-white\/78 {
+  color: #141923 !important;
+}
+html.light .text-white\/62 {
+  color: #3a4356 !important;
+}
+html.light .text-white\/20 {
+  color: #647087 !important;
+}
