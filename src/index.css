@@ -335,7 +335,7 @@
 .anim-dash { stroke-dasharray: 6 10; animation: dash-move 6s linear infinite; }
 .anim-flicker { animation: flicker 5s ease-in-out infinite; }
 @keyframes gridDrift { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(44px,44px,0); } }
-.anim-grid-drift { animation: gridDrift 26s linear infinite; will-change: transform; }
+.anim-grid-drift { animation: gridDrift 16s linear infinite; will-change: transform; }
 @keyframes orbDriftA { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6vw,4vh,0) scale(1.12); } }
 .anim-orb-a { animation: orbDriftA 34s ease-in-out infinite; will-change: transform; }
 @keyframes orbDriftB { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-5vw,-5vh,0) scale(1.15); } }
@@ -566,9 +566,18 @@ html.light .on-dark .text-white\/45 { color: rgba(255, 255, 255, 0.5) !important
 
 
 /* cinematic scene motion (transform/opacity only) */
-@keyframes kenburns { 0%,100% { transform: scale(1.02) translate(0,0); } 50% { transform: scale(1.085) translate(-1.1%,0.9%); } }
-.anim-kenburns { animation: kenburns 38s ease-in-out infinite; will-change: transform; }
-@keyframes lockpulse { 0%,100% { opacity: .25; transform: scale(.92); } 50% { opacity: .8; transform: scale(1.06); } }
+@keyframes kenburns {
+  0%,100% { transform: scale(1.06) translate(0,0); }
+  25% { transform: scale(1.13) translate(-1.8%,1.2%); }
+  50% { transform: scale(1.17) translate(-0.6%,-1.4%); }
+  75% { transform: scale(1.11) translate(1.6%,0.8%); }
+}
+.anim-kenburns { animation: kenburns 26s ease-in-out infinite; will-change: transform; }
+@keyframes camfloat { 0%,100% { transform: translate3d(0,0,0); } 33% { transform: translate3d(0.7vw,-0.5vh,0); } 66% { transform: translate3d(-0.6vw,0.6vh,0); } }
+.anim-camfloat { animation: camfloat 17s ease-in-out infinite; will-change: transform; }
+@keyframes lockpulse { 0%,100% { opacity: .35; transform: scale(.9); } 50% { opacity: .95; transform: scale(1.18); } }
 .anim-lockpulse { animation: lockpulse 4.2s ease-in-out infinite; will-change: opacity, transform; }
-@keyframes scanlineY { 0% { transform: translateY(-6vh); opacity: 0; } 12% { opacity: .22; } 88% { opacity: .22; } 100% { transform: translateY(106vh); opacity: 0; } }
-.anim-scanline { animation: scanlineY 11s linear infinite; will-change: transform, opacity; }
+@keyframes scanlineY { 0% { transform: translateY(-6vh); opacity: 0; } 12% { opacity: .45; } 88% { opacity: .45; } 100% { transform: translateY(106vh); opacity: 0; } }
+.anim-scanline { animation: scanlineY 8s linear infinite; will-change: transform, opacity; }
+@keyframes sweepX { 0% { transform: translateX(-130%) skewX(-14deg); opacity: 0; } 18% { opacity: .9; } 62% { opacity: .9; } 100% { transform: translateX(230%) skewX(-14deg); opacity: 0; } }
+.anim-lightsweep { animation: sweepX 9s ease-in-out infinite; will-change: transform, opacity; }
