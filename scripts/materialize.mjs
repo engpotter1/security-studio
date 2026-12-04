@@ -47,4 +47,4 @@ if (vids.length) {
   if (desk.length) write("intro-desktop.mp4", concat(desk));
 }
 
-console.log("materialize: assets written into " + dist);
+console.log("materialize: assets written into " + dist + " (bg, icons, video)");
