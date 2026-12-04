@@ -736,10 +736,10 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 <span style={{ color: "#22d3ee", textShadow: "0 0 24px rgba(34,211,238,.55)" }}>
-                  <DecodeBlock lines={["INITIALIZING"]} />
+                  <DecodeBlock lines={["INSTALL"]} />
                 </span>
                 <span style={{ color: "#ffffff", textShadow: "0 0 22px rgba(255,255,255,.28)" }}>
-                  <DecodeBlock lines={["SECURITY SYSTEM"]} scrambleMs={700 + 12 * 40} />
+                  <DecodeBlock lines={["SECURITY SYSTEM"]} scrambleMs={700 + 7 * 40} />
                 </span>
               </h1>
             )}
