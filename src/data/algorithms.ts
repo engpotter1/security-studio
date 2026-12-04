@@ -24,7 +24,7 @@ const meta: Meta[] = [
   { id: "hill", n: 9, category: "math", accent: "#7DD3FC", glyph: "Mₙ", keyKind: "matrix", strength: 2, era: "1929", keyspace: "|GL(n, ℤ₂₆)|" },
   { id: "xor", n: 10, category: "modern", accent: "#0891B2", glyph: "⊕", keyKind: "xor", strength: 3, era: "1919", keyspace: "2^(8·|K|)" },
   { id: "sha256", n: 11, category: "modern", accent: "#34D399", glyph: "256", keyKind: "hash", strength: 5, era: "2001", keyspace: "no key" },
-  { id: "jefferson", n: 12, category: "poly", accent: "#A5F3FC", glyph: "⚙", keyKind: "keyword", strength: 3, era: "1795", keyspace: "36! orders" },
+  { id: "jefferson", n: 12, category: "poly", accent: "#0A93B0", glyph: "36!", keyKind: "keyword", strength: 3, era: "1795", keyspace: "36! orders" },
 ];
 
 export const ALGORITHMS: AlgorithmMeta[] = meta.map((m) => ({ ...m, content: content[m.id] }));
