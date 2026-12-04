@@ -112,10 +112,10 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         v: 0.45 + Math.random() * 1.35,
         a: 0.10 + Math.random() * 0.34,
       }));
-      const sparks = Array.from({ length: 44 }, () => ({
+      const sparks = Array.from({ length: 30 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 0.7 + Math.random() * 1.5,
+        r: 0.5 + Math.random() * 0.9,
         p: Math.random() * Math.PI * 2,
         s: 0.005 + Math.random() * 0.014,
       }));
@@ -150,12 +150,12 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
             sp.y -= 0.25;
             if (sp.y < -10) { sp.y = h + 10; sp.x = Math.random() * w; }
             const tw = 0.3 + 0.7 * Math.abs(Math.sin(sp.p));
-            const dg = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.r * 7);
-            dg.addColorStop(0, `rgba(186,245,255,${(0.6 * tw).toFixed(3)})`);
+            const dg = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.r * 4);
+            dg.addColorStop(0, `rgba(200,248,255,${(0.42 * tw).toFixed(3)})`);
             dg.addColorStop(1, "rgba(34,211,238,0)");
             ctx.fillStyle = dg;
             ctx.beginPath();
-            ctx.arc(sp.x, sp.y, sp.r * 7, 0, Math.PI * 2);
+            ctx.arc(sp.x, sp.y, sp.r * 4, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -284,12 +284,12 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         .welcome-ring {
           position: absolute; left: 0; top: 0; width: 180px; height: 180px; margin: -90px 0 0 -90px;
           border-radius: 9999px; border: 2px solid rgba(34,211,238,.8);
-          animation: ring-out 1.6s cubic-bezier(.15,.7,.3,1) infinite;
+          animation: ring-out 2s cubic-bezier(.15,.7,.3,1) infinite;
         }
         @keyframes ring-out {
           0%   { transform: scale(.32); opacity: 0; border-width: 3px; }
           16%  { opacity: .95; }
-          100% { transform: scale(3.1); opacity: 0; border-width: 1px; }
+          100% { transform: scale(2.35); opacity: 0; border-width: 1px; }
         }
         .welcome-shine {
           position: absolute; top: -45%; left: -70%; width: 48%; height: 190%;
@@ -305,7 +305,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         }
         .welcome-letter {
           display: inline-block;
-          font-size: clamp(21px, 6.4vw, 42px);
+          font-size: clamp(24px, 7.3vw, 42px);
           font-weight: 800;
           letter-spacing: .1em;
           color: #eafdff;
@@ -427,7 +427,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
             <div className="mt-7 text-center">
               <div
                 className="mono text-[11px] uppercase"
-                style={{ letterSpacing: "0.52em", color: "rgba(103,232,249,.9)", animation: "fade-up .6s ease .22s both" }}
+                style={{ letterSpacing: "0.5em", color: "rgba(125,240,255,.98)", animation: "fade-up .6s ease .22s both" }}
               >
                 Welcome to
               </div>
@@ -439,7 +439,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                 ))}
               </div>
               <div
-                className="mx-auto mt-5 h-px w-[70%] max-w-[270px]"
+                className="mx-auto mt-5 h-[2px] w-[70%] max-w-[270px]"
                 style={{
                   background: "linear-gradient(90deg, transparent, rgba(34,211,238,.9), transparent)",
                   animation: "line-grow .9s ease .95s both",
@@ -447,7 +447,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
               />
               <div
                 className="mono mt-4 text-[10px] uppercase"
-                style={{ letterSpacing: "0.34em", color: "rgba(148,163,184,.92)", animation: "fade-up .7s ease 1.15s both" }}
+                style={{ letterSpacing: "0.34em", color: "rgba(203,225,245,.96)", animation: "fade-up .7s ease 1.15s both" }}
               >
                 Cryptographic Training Ground
               </div>
