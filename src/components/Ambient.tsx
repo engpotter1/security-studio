@@ -1,8 +1,45 @@
-import { useEffect, useRef, useState } from "react";
-import { BG_DARK_DESK, BG_DARK_PHONE } from "../assets-bg-dark";
-import { BG_LIGHT_DESK, BG_LIGHT_PHONE } from "../assets-bg-light";
+import { useEffect, useRef } from "react";
+
+/* Fully procedural animated cyber scene — no images, fills any viewport edge to edge.
+   Layers: base gradient, nebula glows, perspective grid floor, rotating holographic
+   shield rings, circuit traces with light pulses, binary rain, particle network. */
 
 type P = { x: number; y: number; vx: number; vy: number; r: number };
+type Col = { x: number; y: number; speed: number; size: number; chars: string[] };
+type Trace = { pts: number[]; len: number; speed: number; off: number };
+
+function buildTrace(w: number, h: number): Trace {
+  // Manhattan-style circuit path in the upper/side regions
+  let x = Math.random() * w;
+  let y = Math.random() * h * 0.45;
+  const pts = [x, y];
+  const segs = 3 + Math.floor(Math.random() * 4);
+  for (let i = 0; i < segs; i++) {
+    if (Math.random() > 0.5) x += (Math.random() - 0.5) * w * 0.3;
+    else y += (Math.random() - 0.3) * h * 0.22;
+    x = Math.max(8, Math.min(w - 8, x));
+    y = Math.max(8, Math.min(h * 0.62, y));
+    pts.push(x, y);
+  }
+  let len = 0;
+  for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+  return { pts, len: Math.max(1, len), speed: 40 + Math.random() * 70, off: Math.random() };
+}
+
+function tracePoint(tr: Trace, d: number): [number, number] {
+  let acc = 0;
+  for (let i = 2; i < tr.pts.length; i += 2) {
+    const dx = tr.pts[i] - tr.pts[i - 2];
+    const dy = tr.pts[i + 1] - tr.pts[i - 1];
+    const l = Math.hypot(dx, dy);
+    if (acc + l >= d) {
+      const f = (d - acc) / l;
+      return [tr.pts[i - 2] + dx * f, tr.pts[i - 1] + dy * f];
+    }
+    acc += l;
+  }
+  return [tr.pts[tr.pts.length - 2], tr.pts[tr.pts.length - 1]];
+}
 
 export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent?: string; theme?: "dark" | "light" }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -20,35 +57,38 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0;
     let h = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let particles: P[] = [];
-    type Col = { x: number; y: number; speed: number; size: number; chars: string[] };
     let cols: Col[] = [];
+    let traces: Trace[] = [];
     const mouse = { x: -9999, y: -9999 };
     let raf = 0;
+    const t0 = performance.now();
 
-    const seed = () => {
-      const count = Math.max(34, Math.min(84, Math.round((w * h) / 26000)));
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
-        r: Math.random() * 1.5 + 0.5,
-      }));
+    const hexToRgb = (hex: string) => {
+      const n = parseInt(hex.replace("#", ""), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255] as const;
     };
 
     const resize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      seed();
-      const colCount = Math.max(14, Math.min(40, Math.round(w / 20)));
+
+      const count = Math.max(30, Math.min(70, Math.round((w * h) / 32000)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.5 + 0.5,
+      }));
+
+      const colCount = Math.max(14, Math.min(38, Math.round(w / 22)));
       const gap = w / colCount;
       cols = Array.from({ length: colCount }, (_, i) => {
         const size = 12;
@@ -56,25 +96,178 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         return {
           x: gap * i + gap / 2,
           y: Math.random() * h,
-          speed: 0.55 + Math.random() * 0.8,
+          speed: 0.5 + Math.random() * 0.75,
           size,
           chars: Array.from({ length: len }, () => (Math.random() > 0.5 ? "1" : "0")),
         };
       });
+
+      traces = Array.from({ length: Math.max(6, Math.min(12, Math.round(w / 130))) }, () => buildTrace(w, h));
     };
 
-    const hexToRgb = (hex: string) => {
-      const n = parseInt(hex.replace("#", ""), 16);
-      return [(n >> 16) & 255, (n >> 8) & 255, n & 255] as const;
-    };
-
-    const draw = () => {
-      ctx.clearRect(0, 0, w, h);
+    const draw = (now: number) => {
+      const t = (now - t0) / 1000;
       const isLight = themeRef.current === "light";
-      const [cr, cg, cb] = isLight ? [13, 148, 136] : hexToRgb(accentRef.current);
+      const [ar, ag, ab] = hexToRgb(accentRef.current);
+      // palette: dark = cyan glow on deep navy; light = bright blue on pale sky
+      const [pr, pg, pb] = isLight ? [37, 99, 235] : [ar, ag, ab]; // primary scene color
+      const [sr, sg, sb] = isLight ? [13, 148, 136] : [56, 189, 248]; // secondary
 
-      // binary rain: soft drifting 0/1 columns
-      const rainAlpha = isLight ? 0.28 : 0.34;
+      // ---- base sky gradient (covers everything, so the scene is always complete) ----
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      if (isLight) {
+        bg.addColorStop(0, "#DCE9F9");
+        bg.addColorStop(0.55, "#E8F1FC");
+        bg.addColorStop(1, "#F4F8FE");
+      } else {
+        bg.addColorStop(0, "#05070E");
+        bg.addColorStop(0.55, "#080C18");
+        bg.addColorStop(1, "#0A0F1E");
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // ---- drifting nebula glows ----
+      const nebs: [number, number, number, number, number, number, number][] = [
+        [w * (0.22 + 0.06 * Math.sin(t * 0.11)), h * (0.24 + 0.05 * Math.cos(t * 0.09)), Math.min(w, h) * 0.55, pr, pg, pb, isLight ? 0.10 : 0.14],
+        [w * (0.8 + 0.05 * Math.cos(t * 0.07)), h * (0.6 + 0.06 * Math.sin(t * 0.13)), Math.min(w, h) * 0.6, sr, sg, sb, isLight ? 0.08 : 0.11],
+        [w * (0.5 + 0.07 * Math.sin(t * 0.05 + 2)), h * (0.85 + 0.04 * Math.cos(t * 0.08)), Math.min(w, h) * 0.5, 139, 92, 246, isLight ? 0.05 : 0.08],
+      ];
+      for (const [nx, ny, nr, cr, cg, cb, na] of nebs) {
+        const g = ctx.createRadialGradient(nx, ny, 0, nx, ny, nr);
+        g.addColorStop(0, `rgba(${cr},${cg},${cb},${na})`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // ---- perspective grid floor (bottom 45%, scrolling toward viewer) ----
+      const horizon = h * 0.55;
+      const gridA = isLight ? 0.16 : 0.14;
+      ctx.lineWidth = 1;
+      // verticals converging to vanishing point
+      const vpx = w * 0.5;
+      for (let i = -9; i <= 9; i++) {
+        const xb = vpx + i * w * 0.11;
+        const xt = vpx + i * w * 0.016;
+        const fade = 1 - Math.abs(i) / 11;
+        ctx.strokeStyle = `rgba(${pr},${pg},${pb},${(gridA * fade).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(xt, horizon);
+        ctx.lineTo(xb, h);
+        ctx.stroke();
+      }
+      // horizontals rushing forward
+      const rows = 9;
+      for (let k = 0; k < rows; k++) {
+        const p = reduced ? k / rows : (k / rows + t * 0.09) % 1;
+        const y = horizon + (h - horizon) * p * p; // ease-out spacing
+        ctx.strokeStyle = `rgba(${pr},${pg},${pb},${(gridA * (0.35 + p * 0.85)).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      // horizon glow line
+      const hg = ctx.createLinearGradient(0, horizon - 1, 0, horizon + 26);
+      hg.addColorStop(0, `rgba(${sr},${sg},${sb},${isLight ? 0.22 : 0.3})`);
+      hg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = hg;
+      ctx.fillRect(0, horizon - 1, w, 27);
+
+      // ---- rotating holographic shield rings (upper center) ----
+      const rcx = w * 0.5;
+      const rcy = h * 0.36;
+      const R = Math.min(w, h) * 0.27;
+      const ringA = isLight ? 0.34 : 0.3;
+      const rings: [number, number, number, number[]][] = [
+        [R, 0.10, 1, [4, 10]],
+        [R * 0.78, -0.16, 1, [14, 8]],
+        [R * 0.56, 0.24, -1, [3, 7]],
+      ];
+      for (const [rr, sp, dir, dash] of rings) {
+        ctx.setLineDash(dash);
+        ctx.lineDashOffset = reduced ? 0 : t * sp * 60 * dir;
+        ctx.strokeStyle = `rgba(${pr},${pg},${pb},${ringA})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(rcx, rcy, rr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      // bright arc sweeping the outer ring
+      if (!reduced) {
+        const a0 = t * 0.5;
+        ctx.strokeStyle = `rgba(${sr},${sg},${sb},${isLight ? 0.55 : 0.65})`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(rcx, rcy, R, a0, a0 + 0.9);
+        ctx.stroke();
+      }
+      // shield hexagon + keyhole, gently breathing
+      const pulse = reduced ? 0.6 : 0.45 + 0.25 * Math.sin(t * 1.6);
+      const sr2 = R * 0.34;
+      ctx.strokeStyle = `rgba(${sr},${sg},${sb},${(pulse + 0.15).toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 2;
+        const px = rcx + sr2 * Math.cos(a);
+        const py = rcy + sr2 * Math.sin(a);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      const kh = ctx.createRadialGradient(rcx, rcy, 0, rcx, rcy, sr2 * 0.5);
+      kh.addColorStop(0, `rgba(${sr},${sg},${sb},${(pulse * 0.55).toFixed(3)})`);
+      kh.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = kh;
+      ctx.beginPath();
+      ctx.arc(rcx, rcy, sr2 * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      // keyhole
+      ctx.fillStyle = `rgba(${sr},${sg},${sb},${(pulse + 0.3).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(rcx, rcy - sr2 * 0.1, sr2 * 0.11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(rcx - sr2 * 0.045, rcy - sr2 * 0.05, sr2 * 0.09, sr2 * 0.3);
+
+      // ---- circuit traces with traveling light pulses ----
+      const traceA = isLight ? 0.20 : 0.16;
+      for (const tr of traces) {
+        ctx.strokeStyle = `rgba(${pr},${pg},${pb},${traceA})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(tr.pts[0], tr.pts[1]);
+        for (let i = 2; i < tr.pts.length; i += 2) ctx.lineTo(tr.pts[i], tr.pts[i + 1]);
+        ctx.stroke();
+        // node dots at corners
+        ctx.fillStyle = `rgba(${pr},${pg},${pb},${traceA + 0.12})`;
+        for (let i = 0; i < tr.pts.length; i += 2) {
+          ctx.beginPath();
+          ctx.arc(tr.pts[i], tr.pts[i + 1], 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (!reduced) {
+          const d = ((t * tr.speed) / tr.len + tr.off) % 1;
+          const [px, py] = tracePoint(tr, d * tr.len);
+          const pglow = ctx.createRadialGradient(px, py, 0, px, py, 9);
+          pglow.addColorStop(0, `rgba(${sr},${sg},${sb},0.85)`);
+          pglow.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = pglow;
+          ctx.beginPath();
+          ctx.arc(px, py, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = `rgba(${sr},${sg},${sb},0.95)`;
+          ctx.beginPath();
+          ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // ---- binary rain ----
+      const rainAlpha = isLight ? 0.22 : 0.26;
       ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "center";
       for (const c of cols) {
@@ -90,18 +283,18 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           if (cy < -20 || cy > h + 20) continue;
           const fade = 1 - k / c.chars.length;
           const head = k === 0;
-          ctx.fillStyle = `rgba(${cr},${cg},${cb},${(head ? Math.min(0.85, rainAlpha * 2.2) : rainAlpha * fade).toFixed(3)})`;
+          ctx.fillStyle = `rgba(${sr},${sg},${sb},${(head ? Math.min(0.8, rainAlpha * 2.4) : rainAlpha * fade).toFixed(3)})`;
           ctx.fillText(c.chars[k], c.x, cy);
         }
       }
 
+      // ---- particle network ----
       for (const p of particles) {
         if (!reduced) {
           p.x += p.vx;
           p.y += p.vy;
           if (p.x < 0 || p.x > w) p.vx *= -1;
           if (p.y < 0 || p.y > h) p.vy *= -1;
-
           const dx = p.x - mouse.x;
           const dy = p.y - mouse.y;
           const d2 = dx * dx + dy * dy;
@@ -112,7 +305,6 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           }
         }
       }
-
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const a = particles[i];
@@ -120,9 +312,9 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           const dx = a.x - b.x;
           const dy = a.y - b.y;
           const d = Math.hypot(dx, dy);
-          if (d < 145) {
-            const alpha = (1 - d / 145) * (isLight ? 0.22 : 0.2);
-            ctx.strokeStyle = `rgba(${cr},${cg},${cb},${alpha})`;
+          if (d < 130) {
+            const alpha = (1 - d / 130) * (isLight ? 0.2 : 0.18);
+            ctx.strokeStyle = `rgba(${pr},${pg},${pb},${alpha.toFixed(3)})`;
             ctx.lineWidth = 0.6;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -131,9 +323,8 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           }
         }
       }
-
       for (const p of particles) {
-        ctx.fillStyle = `rgba(${cr},${cg},${cb},${isLight ? 0.55 : 0.5})`;
+        ctx.fillStyle = `rgba(${sr},${sg},${sb},${isLight ? 0.5 : 0.5})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -150,18 +341,13 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       mouse.x = -9999;
       mouse.y = -9999;
     };
+    const onVis = () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) raf = requestAnimationFrame(draw);
+    };
 
     resize();
-    draw();
-
-    const onVis = () => {
-      if (document.hidden) {
-        cancelAnimationFrame(raf);
-      } else {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(draw);
-      }
-    };
+    raf = requestAnimationFrame(draw);
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("resize", resize);
     window.addEventListener("mousemove", onMove);
@@ -176,94 +362,24 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
   }, []);
 
   const isLight = theme === "light";
-  const [phone, setPhone] = useState(() => window.innerWidth <= 700);
-  useEffect(() => {
-    const onR = () => setPhone(window.innerWidth <= 700);
-    window.addEventListener("resize", onR);
-    return () => window.removeEventListener("resize", onR);
-  }, []);
-  const scene = isLight ? (phone ? BG_LIGHT_PHONE : BG_LIGHT_DESK) : (phone ? BG_DARK_PHONE : BG_DARK_DESK);
-
   return (
-    <div
-      aria-hidden
-      className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-colors duration-500 ${
-        isLight ? "bg-[#F5F3EC]" : "bg-[#0B0D14]"
-      }`}
-    >
-      <div className="anim-camfloat absolute inset-0">
-        <img
-          src={scene}
-          alt=""
-          aria-hidden
-          draggable={false}
-          className="anim-kenburns absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: "50% 38%" }}
-        />
-      </div>
-      {/* glow pulse over the laptop lock */}
-      <div
-        aria-hidden
-        className="anim-lockpulse absolute rounded-full mix-blend-screen"
-        style={{
-          left: "58%", top: "52%", width: "18vw", height: "18vw", minWidth: 120, minHeight: 120,
-          background: "radial-gradient(circle, rgba(56,224,255,0.5), transparent 65%)",
-          filter: "blur(18px)",
-        }}
-      />
-      {/* diagonal light sweep across the scene */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div
-          aria-hidden
-          className="anim-lightsweep absolute inset-y-[-10%] w-[34%]"
-          style={{
-            background: isLight
-              ? "linear-gradient(90deg, transparent, rgba(13,148,136,0.14) 45%, rgba(255,255,255,0.3) 50%, rgba(13,148,136,0.14) 55%, transparent)"
-              : "linear-gradient(90deg, transparent, rgba(56,224,255,0.10) 45%, rgba(160,240,255,0.22) 50%, rgba(56,224,255,0.10) 55%, transparent)",
-            filter: "blur(6px)",
-            mixBlendMode: "screen",
-          }}
-        />
-      </div>
+    <div aria-hidden className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden ${isLight ? "bg-[#E8F1FC]" : "bg-[#05070E]"}`}>
+      <canvas ref={ref} className="absolute inset-0" />
       {/* drifting scan line */}
       <div
-        aria-hidden
         className="anim-scanline absolute inset-x-0 h-[3px] opacity-40"
         style={{ background: "linear-gradient(90deg, transparent, rgba(103,232,249,0.8) 50%, transparent)" }}
       />
+      {/* readability veil: keeps text contrast high over the scene */}
       <div
         className="absolute inset-0"
         style={{
           background: isLight
-            ? "radial-gradient(120% 90% at 50% 0%, rgba(226,232,244,0.06) 0%, rgba(214,224,240,0.42) 100%)"
-            : "radial-gradient(120% 90% at 50% 0%, rgba(4,5,9,0.18) 0%, rgba(4,5,9,0.62) 100%)",
+            ? "radial-gradient(120% 90% at 50% 0%, rgba(240,246,253,0.10) 0%, rgba(226,236,248,0.45) 100%)"
+            : "radial-gradient(120% 90% at 50% 0%, rgba(4,5,9,0.22) 0%, rgba(4,5,9,0.55) 100%)",
         }}
-      />
-      <div
-        className={`anim-grid-drift absolute -inset-[44px] grid-bg ${isLight ? "opacity-50" : "opacity-40"}`}
-      />
-      <div
-        className="anim-orb-a absolute -top-[22vh] start-[8vw] h-[60vh] w-[60vw] rounded-full opacity-[0.16] blur-[130px]"
-        style={{ background: `radial-gradient(circle, ${accent}, transparent 68%)` }}
-      />
-      <div
-        className="anim-orb-b absolute bottom-[-24vh] end-[-10vw] h-[62vh] w-[52vw] rounded-full opacity-[0.12] blur-[140px]"
-        style={{ background: `radial-gradient(circle, ${isLight ? "#0EA5A4" : "#38BDF8"}, transparent 70%)` }}
-      />
-      <div
-        className="anim-orb-c absolute top-[38vh] start-[-14vw] h-[46vh] w-[46vw] rounded-full opacity-[0.10] blur-[120px]"
-        style={{ background: "radial-gradient(circle, #22D3EE, transparent 72%)" }}
       />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#22D3EE]/45 to-transparent" />
-      <canvas ref={ref} className="absolute inset-0" />
-      <div
-        className="absolute inset-0"
-        style={{
-          background: isLight
-            ? "radial-gradient(120% 90% at 50% 0%, transparent 55%, rgba(214,224,240,0.28) 100%)"
-            : "radial-gradient(120% 90% at 50% 0%, transparent 46%, rgba(4,5,9,0.6) 100%)",
-        }}
-      />
     </div>
   );
 }
