@@ -105,7 +105,13 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       traces = Array.from({ length: Math.max(6, Math.min(12, Math.round(w / 130))) }, () => buildTrace(w, h));
     };
 
+    let lastDraw = 0;
     const draw = (now: number) => {
+      if (now - lastDraw < 31) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+      lastDraw = now;
       // clear each frame: the semi-transparent sky must not stack into an opaque layer
       ctx.clearRect(0, 0, w, h);
       const t = (now - t0) / 1000;
@@ -118,9 +124,9 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       // ---- base sky gradient (covers everything, so the scene is always complete) ----
       const bg = ctx.createLinearGradient(0, 0, 0, h);
       if (isLight) {
-        bg.addColorStop(0, "rgba(220,233,249,0.28)");
-        bg.addColorStop(0.55, "rgba(232,241,252,0.34)");
-        bg.addColorStop(1, "rgba(244,248,254,0.46)");
+        bg.addColorStop(0, "rgba(220,233,249,0.10)");
+        bg.addColorStop(0.55, "rgba(232,241,252,0.14)");
+        bg.addColorStop(1, "rgba(244,248,254,0.20)");
       } else {
         bg.addColorStop(0, "rgba(5,7,14,0.30)");
         bg.addColorStop(0.55, "rgba(8,12,24,0.36)");
@@ -145,7 +151,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
 
       // ---- perspective grid floor (bottom 45%, scrolling toward viewer) ----
       const horizon = h * 0.55;
-      const gridA = isLight ? 0.2 : 0.19;
+      const gridA = isLight ? 0.26 : 0.19;
       ctx.lineWidth = 1;
       // verticals converging to vanishing point
       const vpx = w * 0.5;
@@ -181,7 +187,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       const rcx = w * 0.5;
       const rcy = h * 0.36;
       const R = Math.min(w, h) * 0.27;
-      const ringA = isLight ? 0.42 : 0.4;
+      const ringA = isLight ? 0.52 : 0.4;
       const rings: [number, number, number, number[]][] = [
         [R, 0.10, 1, [4, 10]],
         [R * 0.78, -0.16, 1, [14, 8]],
@@ -236,7 +242,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       ctx.fillRect(rcx - sr2 * 0.045, rcy - sr2 * 0.05, sr2 * 0.09, sr2 * 0.3);
 
       // ---- circuit traces with traveling light pulses ----
-      const traceA = isLight ? 0.26 : 0.22;
+      const traceA = isLight ? 0.3 : 0.22;
       for (const tr of traces) {
         ctx.strokeStyle = `rgba(${pr},${pg},${pb},${traceA})`;
         ctx.lineWidth = 1;
@@ -372,28 +378,25 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           50%  { transform: scale(1.13) translate3d(1.2%, -1.2%, 0); }
           100% { transform: scale(1.06) translate3d(-1.2%, 0.6%, 0); }
         }
-        @keyframes amb-bg-pulse {
-          0%, 100% { filter: saturate(1.08) brightness(1.0); }
-          50%      { filter: saturate(1.22) brightness(1.08); }
-        }
         .amb-art {
           position: absolute;
           inset: -9%;
           background-position: center center;
           background-repeat: no-repeat;
           background-size: cover;
-          animation: amb-bg-drift 30s ease-in-out infinite, amb-bg-pulse 15s ease-in-out infinite;
-          will-change: transform, filter;
+          animation: amb-bg-drift 34s ease-in-out infinite;
+          will-change: transform;
+          transform: translateZ(0);
         }
-        .amb-art-dark { background-image: url("bg-dark-wide.jpg"); }
-        .amb-art-light { background-image: url("bg-light-wide.jpg"); }
+        .amb-art-dark { background-image: url("bg-dark-wide.jpg"); filter: saturate(1.06) contrast(1.04); }
+        .amb-art-light { background-image: url("bg-light-wide.jpg"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
         @media (max-aspect-ratio: 1/1) {
           .amb-art-dark { background-image: url("bg-dark-tall.jpg"); }
           .amb-art-light { background-image: url("bg-light-tall.jpg"); }
         }
       `}</style>
       <div className={`amb-art ${isLight ? "amb-art-light" : "amb-art-dark"}`} />
-      <canvas ref={ref} className="absolute inset-0 opacity-[0.55]" />
+      <canvas ref={ref} className={`absolute inset-0 ${isLight ? "opacity-[0.3]" : "opacity-[0.55]"}`} />
       {/* drifting scan line */}
       <div
         className="anim-scanline absolute inset-x-0 h-[3px] opacity-40"
@@ -404,7 +407,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         className="absolute inset-0"
         style={{
           background: isLight
-            ? "linear-gradient(180deg, rgba(248,251,255,0.88) 0%, rgba(246,250,255,0.80) 22%, rgba(240,247,254,0.52) 40%, rgba(236,245,253,0.30) 60%, rgba(232,241,252,0.46) 78%, rgba(230,240,252,0.62) 100%)"
+            ? "linear-gradient(180deg, rgba(252,253,255,0.66) 0%, rgba(250,252,255,0.44) 18%, rgba(247,251,255,0.20) 40%, rgba(245,250,255,0.14) 60%, rgba(241,247,254,0.38) 82%, rgba(237,245,253,0.52) 100%)"
             : "linear-gradient(180deg, rgba(4,5,9,0.36) 0%, rgba(4,5,9,0.30) 24%, rgba(4,5,9,0.20) 46%, rgba(4,5,9,0.34) 66%, rgba(4,5,9,0.62) 100%)",
         }}
       />
