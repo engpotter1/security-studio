@@ -288,8 +288,26 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       }));
       let raf = 0;
       const rainT0 = performance.now();
+      // glyph atlas: pre-drawn characters blitted per drop (far cheaper than fillText on phones)
+      const cw = Math.ceil(fs * 0.8) + 2;
+      const chh = fs + 4;
+      const mkAtlas = (rgb: string) => {
+        const c = document.createElement("canvas");
+        c.width = cw * RAIN_CHARS.length * dpr;
+        c.height = chh * dpr;
+        const g = c.getContext("2d")!;
+        g.scale(dpr, dpr);
+        g.font = `${fs}px ui-monospace, monospace`;
+        g.textAlign = "center";
+        g.fillStyle = rgb;
+        for (let i = 0; i < RAIN_CHARS.length; i++) g.fillText(RAIN_CHARS[i], i * cw + cw / 2, fs);
+        return c;
+      };
+      const atlasCool = mkAtlas("rgb(103,232,249)");
+      const atlasHot = mkAtlas("rgb(248,113,113)");
       const tick = () => {
         const hostile = stageRef.current === "breach";
+        ctx.globalAlpha = 1;
         // opening beat: the same rain, creeping down the page from the top
         const slow = bootPhaseRef.current === "logo";
         ctx.fillStyle = hostile ? "rgba(10,0,0,0.14)" : "rgba(0,0,0,0.16)";
@@ -297,9 +315,9 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         ctx.font = `${fs}px ui-monospace, monospace`;
         ctx.textAlign = "center";
         for (const d of drops) {
-          const ch = RAIN_CHARS[Math.floor(Math.random() * RAIN_CHARS.length)];
-          ctx.fillStyle = hostile ? `rgba(248,113,113,${Math.min(0.5, d.a + 0.1)})` : `rgba(103,232,249,${d.a})`;
-          ctx.fillText(ch, d.x, d.y);
+          const ci = (Math.random() * RAIN_CHARS.length) | 0;
+          ctx.globalAlpha = hostile ? Math.min(0.5, d.a + 0.1) : d.a;
+          ctx.drawImage(hostile ? atlasHot : atlasCool, ci * cw * dpr, 0, cw * dpr, chh * dpr, d.x - cw / 2, d.y - fs, cw, chh);
           if (!reduced) {
             d.y += d.v * fs * (hostile ? 1.7 : 1) * (slow ? 0.3 : 1);
             if (d.y > h + fs) {
@@ -311,6 +329,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         }
         // opening beat: everything below the creeping frontier stays black, so the
         // rain visibly fills the page top to bottom before the logo leaves
+        ctx.globalAlpha = 1;
         if (slow) {
           const prog = Math.min(1, (performance.now() - rainT0) / T_RAIN);
           const frontier = prog * h;
