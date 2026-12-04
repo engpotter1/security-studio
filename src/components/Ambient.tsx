@@ -376,8 +376,24 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           0%, 100% { filter: saturate(1.08) brightness(1.0); }
           50%      { filter: saturate(1.22) brightness(1.08); }
         }
+        .amb-art {
+          position: absolute;
+          inset: -9%;
+          background-position: center center;
+          background-repeat: no-repeat;
+          background-size: cover;
+          animation: amb-bg-drift 30s ease-in-out infinite, amb-bg-pulse 15s ease-in-out infinite;
+          will-change: transform, filter;
+        }
+        .amb-art-dark { background-image: url("bg-dark-wide.jpg"); }
+        .amb-art-light { background-image: url("bg-light-wide.jpg"); }
+        @media (max-aspect-ratio: 1/1) {
+          .amb-art-dark { background-image: url("bg-dark-tall.jpg"); }
+          .amb-art-light { background-image: url("bg-light-tall.jpg"); }
+        }
       `}</style>
-      <canvas ref={ref} className="absolute inset-0" />
+      <div className={`amb-art ${isLight ? "amb-art-light" : "amb-art-dark"}`} />
+      <canvas ref={ref} className="absolute inset-0 opacity-[0.55]" />
       {/* drifting scan line */}
       <div
         className="anim-scanline absolute inset-x-0 h-[3px] opacity-40"
