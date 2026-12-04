@@ -43,7 +43,7 @@ function AlgoSelect({ value, onPick, label }: { value: AlgorithmId; onPick: (id:
   const cur = byId(value);
   return (
     <div className="relative">
-      <label className="mono mb-1.5 block text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300/80 light:text-teal-700">{label}</label>
+      <label className="lbl-fx mb-1.5 block font-bold text-cyan-300/80 light:text-teal-700">{label}</label>
       <motion.button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -214,7 +214,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
 
   const inputCls =
     "mono w-full rounded-xl border border-white/12 bg-black/60 px-3.5 py-2.5 text-[14px] text-cyan-100 outline-none transition-all placeholder:text-white/25 focus:border-cyan-400/70 focus:shadow-[0_0_0_3px_rgba(34,211,238,0.12),0_0_24px_-10px_rgba(34,211,238,0.5)] light:border-slate-300 light:bg-white light:text-slate-900 light:placeholder:text-slate-400 light:focus:border-teal-600/60";
-  const labelCls = "mono mb-1.5 block text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-300/80 light:text-teal-700";
+  const labelCls = "lbl-fx mb-1.5 block font-bold text-cyan-300/80 light:text-teal-700";
 
   const keyControls = useMemo(() => {
     switch (meta.keyKind) {
