@@ -701,4 +701,139 @@ export const contentB: Partial<Record<AlgorithmId, Localized<AlgoContent>>> = {
       },
     },
   },
+  /* ===================== 12 · JEFFERSON DISK ===================== */
+  jefferson: {
+    en: {
+      name: "Jefferson Disk",
+      tagline: "A cylinder of scrambled alphabets — Thomas Jefferson's wheel cipher, a century ahead of its time.",
+      history:
+        "Invented around 1795 by Thomas Jefferson and independently reinvented by Étienne Bazeries in 1891, the wheel cipher stacked dozens of disks, each carrying the alphabet in a different scrambled order. Jefferson apparently never used his own device, and the design sat forgotten until the US Army adopted a near-identical system as the M-94 in 1922 — which served into World War II.",
+      what: [
+        "The Jefferson disk is a polyalphabetic substitution cipher with a physical twist: instead of one alphabet or a repeating keyword of shifts, you own a set of disks — here 20 — each printed with the alphabet in its own scrambled order. The secret key is the order in which the disks are stacked on the axle.",
+        "Each letter of the message uses the next disk in the stack: you rotate that disk until the plaintext letter shows, then read off the letter a fixed number of positions away on the same disk — 7 positions forward here. Decryption reads 7 positions back. Because every disk scrambles the alphabet differently, the same plaintext letter encrypts to a different letter almost every time.",
+      ],
+      how: [
+        { title: "Turn the keyword into a disk order", body: "Each keyword letter (A=0…Z=25) picks a disk by its number modulo 20. The sequence of disks is the working stack.", math: "KEY: CIPHER → 2, 8, 15, 7, 4, 17 → disks 3, 9, 16, 8, 5, 18" },
+        { title: "Find the plaintext letter on its disk", body: "Take the next message letter and locate its position (0-25) on the next disk in the order.", math: "R on disk 3 → position 19" },
+        { title: "Read 7 positions forward", body: "The ciphertext letter is the one sitting 7 places ahead on the same disk, wrapping around the wheel.", math: "(19 + 7) mod 26 = 0 → disk 3 letter at 0" },
+        { title: "Decrypt by reading backwards", body: "Find the ciphertext letter on the same disk and step 7 positions back to recover the plaintext.", math: "(0 − 7 + 26) mod 26 = 19 → R" },
+      ],
+      formula: {
+        display: "C = Dₖ[(pos(P, Dₖ) + 7) mod 26]\nP = Dₖ[(pos(C, Dₖ) − 7 + 26) mod 26]",
+        caption: "Every disk is its own scrambled alphabet; the keyword chooses which disk encrypts each letter",
+        symbols: [
+          { sym: "Dₖ", meaning: "the disk selected for this letter by the keyword" },
+          { sym: "pos(X, Dₖ)", meaning: "position of letter X on disk Dₖ (0-25)" },
+          { sym: "7", meaning: "the fixed row distance between plaintext and ciphertext on a disk" },
+          { sym: "k", meaning: "index cycling through the keyword-derived disk order" },
+        ],
+      },
+      example: {
+        plaintext: "RETREAT",
+        keyLabel: "Keyword",
+        keyValue: "CIPHER",
+        steps: [
+          { title: "Build the disk order", body: "CIPHER becomes the numbers 2, 8, 15, 7, 4, 17 — so disks 3, 9, 16, 8, 5, 18 are stacked in that order.", math: "C=2  I=8  P=15  H=7  E=4  R=17" },
+          { title: "Encrypt R on disk 3", body: "R sits at position 19 on disk 3; stepping 7 forward lands on position 0, whose letter is the output.", math: "R: (19 + 7) mod 26 = 0 → disk 3[0]" },
+          { title: "Encrypt E on disk 9", body: "The second letter uses the second disk, a completely different scrambled alphabet — so this E has no relation to any other E.", math: "E: disk 9, (pos + 7) mod 26" },
+          { title: "Watch the repeats scatter", body: "RETREAT has E three times and T twice, but each copy meets a different disk, so the ciphertext shows no repeated pattern.", math: "E,E,E → three different letters" },
+          { title: "Cycle the order", body: "The 7th letter wraps back to the first disk in the stack, so the period equals the keyword length.", math: "letter 7 → disk 3 again" },
+        ],
+        ciphertext: "(depends on the 20 fixed disks — try it live below)",
+      },
+      strengths: [
+        "With 36 real disks there are 36! possible stack orders — far beyond brute force by hand.",
+        "Each disk is an independent scrambled alphabet, so single-letter frequency analysis fails outright.",
+        "The key (disk order) is compact: a short keyword or a numbered list is all two parties must share.",
+        "So far ahead of its time that a 1922 US Army redesign of the same idea served into the 1940s.",
+      ],
+      weaknesses: [
+        "The stack repeats with the keyword's period, so long messages leak that period to statistical tests.",
+        "Known-plaintext attacks are devastating: one aligned plaintext-ciphertext pair reveals disk identities and order.",
+        "With only 20 distinct disks, repeated use of the same keyword narrows the possibilities fast.",
+        "Physical security was everything — capture the cylinder and the whole system is gone.",
+      ],
+      attacks: [
+        { name: "Known-plaintext alignment", desc: "Given one plaintext-ciphertext pair, test each known disk at each position; the matching disk reveals itself and the offset row.", cost: "seconds on a computer" },
+        { name: "Period discovery", desc: "Index of coincidence and Kasiski-style distance tests expose the keyword length; the message then splits into independent single-disk strips.", cost: "minutes, automated" },
+        { name: "Per-strip frequency analysis", desc: "Each fixed-disk strip is a monoalphabetic substitution on that disk's alphabet and yields to standard frequency analysis.", cost: "minutes per strip" },
+      ],
+      verdict:
+        "Jefferson's wheel was brilliant — strong enough that the US military reinvented and fielded it 130 years later — but its repeating stack and known-plaintext fragility make it a museum piece today. It remains one of the most elegant physical cipher machines ever conceived.",
+      lab: {
+        inputPlaceholder: "Type a message; the keyword chooses which disk encrypts each letter…",
+        presets: [
+          { label: "Military", value: "RETREAT AT SUNSET" },
+          { label: "Historical", value: "THE WHEEL CIPHER OF THOMAS JEFFERSON" },
+          { label: "Repeats", value: "MEET ME AT THE SECRET MEETING" },
+        ],
+      },
+    },
+    ar: {
+      name: "قرص جيفرسون",
+      tagline: "أسطوانة من الأبجديات المخلوطة — شيفرة العجلة التي اخترعها توماس جيفرسون قبل عصره بقرن.",
+      history:
+        "اخترعها توماس جيفرسون حوالي عام 1795، وأعاد اكتشافها إتيان بازري مستقلًا عام 1891: عشرات الأقراص مكدسة على محور، كل قرص يحمل الأبجدية بترتيب مخلوط مختلف. يبدو أن جيفرسون لم يستخدم جهازه قط، فبقيت الفكرة منسية حتى اعتمد الجيش الأمريكي نظامًا شبه مطابق لها عام 1922 باسم M-94، وظل في الخدمة حتى الحرب العالمية الثانية.",
+      what: [
+        "قرص جيفرسون شيفرة استبدال متعددة الأبجديات بلمسة مادية: بدل أبجدية واحدة أو كلمة مفتاح بإزاحات متكررة، لديك مجموعة أقراص — هنا 20 قرصًا — كل قرص مطبوع عليه الأبجدية بترتيب مخلوط خاص به. والمفتاح السري هو ترتيب تكديس الأقراص على المحور.",
+        "كل حرف من الرسالة يستخدم القرص التالي في الكومة: تدير القرص حتى يظهر الحرف الأصلي، ثم تقرأ الحرف الواقع على مسافة ثابتة منه على نفس القرص — 7 مواضع للأمام هنا. وفك التشفير يقرأ 7 مواضع للخلف. ولأن كل قرص يخلط الأبجدية بطريقة مختلفة، نفس الحرف الأصلي يُشفَّر بحرف مختلف تقريبًا في كل مرة.",
+      ],
+      how: [
+        { title: "حوّل كلمة المفتاح إلى ترتيب أقراص", body: "كل حرف من كلمة المفتاح (A=0…Z=25) يختار قرصًا برقمه مودولو 20. تسلسل الأقراص هو الكومة العاملة.", math: "KEY: CIPHER → 2, 8, 15, 7, 4, 17 → الأقراص 3، 9، 16، 8، 5، 18" },
+        { title: "ابحث عن الحرف الأصلي على قرصه", body: "خذ حرف الرسالة التالي وحدد موقعه (0-25) على القرص التالي في الترتيب.", math: "R على القرص 3 → الموضع 19" },
+        { title: "اقرأ 7 مواضع للأمام", body: "حرف الشيفرة هو الذي يقع 7 أماكن أمامه على نفس القرص، مع الالتفاف حول العجلة.", math: "(19 + 7) mod 26 = 0 → حرف القرص 3 عند 0" },
+        { title: "فكّ التشفير بالقراءة للخلف", body: "ابحث عن حرف الشيفرة على نفس القرص وارجع 7 مواضع لاستعادة الحرف الأصلي.", math: "(0 − 7 + 26) mod 26 = 19 → R" },
+      ],
+      formula: {
+        display: "C = Dₖ[(pos(P, Dₖ) + 7) mod 26]\nP = Dₖ[(pos(C, Dₖ) − 7 + 26) mod 26]",
+        caption: "كل قرص أبجدية مخلوطة مستقلة، وكلمة المفتاح تختار أي قرص يشفّر كل حرف",
+        symbols: [
+          { sym: "Dₖ", meaning: "القرص الذي اختارته كلمة المفتاح لهذا الحرف" },
+          { sym: "pos(X, Dₖ)", meaning: "موضع الحرف X على القرص Dₖ (من 0 إلى 25)" },
+          { sym: "7", meaning: "المسافة الثابتة بين النص الأصلي والشيفرة على القرص" },
+          { sym: "k", meaning: "المؤشر الذي يدور عبر ترتيب الأقراص المستمد من المفتاح" },
+        ],
+      },
+      example: {
+        plaintext: "RETREAT",
+        keyLabel: "كلمة المفتاح",
+        keyValue: "CIPHER",
+        steps: [
+          { title: "ابنِ ترتيب الأقراص", body: "كلمة CIPHER تتحول إلى الأرقام 2، 8، 15، 7، 4، 17 — فتُكدَّس الأقراص 3، 9، 16، 8، 5، 18 بهذا الترتيب.", math: "C=2  I=8  P=15  H=7  E=4  R=17" },
+          { title: "شفّر R على القرص 3", body: "الحرف R يقع عند الموضع 19 على القرص 3، والتقدم 7 مواضع يصل إلى الموضع 0 الذي يقع عليه حرف الإخراج.", math: "R: (19 + 7) mod 26 = 0 → disk 3[0]" },
+          { title: "شفّر E على القرص 9", body: "الحرف الثاني يستخدم القرص الثاني، وهي أبجدية مخلوطة مختلفة تمامًا — فلا علاقة لهذه النسخة من E بأي نسخة أخرى.", math: "E: القرص 9، (pos + 7) mod 26" },
+          { title: "راقب تشتت التكرارات", body: "كلمة RETREAT فيها E ثلاث مرات وT مرتين، لكن كل نسخة تواجه قرصًا مختلفًا، فلا يظهر في الشيفرة أي نمط مكرر.", math: "E,E,E → ثلاثة أحرف مختلفة" },
+          { title: "دوران الترتيب", body: "الحرف السابع يعود إلى أول قرص في الكومة، فطول الدورة يساوي طول كلمة المفتاح.", math: "الحرف 7 → القرص 3 مجددًا" },
+        ],
+        ciphertext: "(يعتمد على الأقراص العشرين الثابتة — جرّبه مباشرة بالأسفل)",
+      },
+      strengths: [
+        "مع 36 قرصًا حقيقيًا توجد ‎36!‎ ترتيبًا ممكنًا للكومة — يستحيل كسرها يدويًا بالقوة الغاشمة.",
+        "كل قرص أبجدية مخلوطة مستقلة، فتحليل تكرار الحروف المفردة يفشل تمامًا.",
+        "المفتاح (ترتيب الأقراص) مضغوط: كلمة قصيرة أو قائمة مرقمة هي كل ما يتشاركه الطرفان.",
+        "متقدمة على عصرها لدرجة أن الجيش الأمريكي أعاد اختراع الفكرة نفسها واستخدمها بعد 130 عامًا.",
+      ],
+      weaknesses: [
+        "الكومة تتكرر بدورة طول كلمة المفتاح، فالرسائل الطويلة تكشف هذه الدورة للاختبارات الإحصائية.",
+        "هجوم النص المعروف مدمر: زوج واحد متطابق من نص أصلي وشيفرة يكشف هوية الأقراص وترتيبها.",
+        "مع 20 قرصًا فقط، تكرار استخدام نفس كلمة المفتاح يضيّق الاحتمالات بسرعة.",
+        "الأمان المادي كان كل شيء — الاستيلاء على الأسطوانة يعني سقوط النظام كله.",
+      ],
+      attacks: [
+        { name: "محاذاة النص المعروف", desc: "بوجود زوج واحد من نص أصلي وشيفرة، جرّب كل قرص معروف عند كل موضع؛ القرص المطابق يكشف نفسه وصف الإزاحة.", cost: "ثوانٍ على الكمبيوتر" },
+        { name: "اكتشاف الدورة", desc: "معامل التطابق واختبارات المسافات بأسلوب كاسيسكي تكشف طول كلمة المفتاح؛ ثم تنقسم الرسالة إلى شرائح مستقلة لكل قرص.", cost: "دقائق، بشكل آلي" },
+        { name: "تحليل التكرار لكل شريحة", desc: "كل شريحة ذات قرص ثابت هي استبدال أحادي الأبجدية على أبجدية ذلك القرص وتستسلم لتحليل التكرار المعتاد.", cost: "دقائق لكل شريحة" },
+      ],
+      verdict:
+        "عجلة جيفرسون كانت عبقرية — قوية لدرجة أن الجيش الأمريكي أعاد اختراعها واستخدمها بعد 130 عامًا — لكن كومتها المتكررة وهشاشتها أمام النص المعروف يجعلانها اليوم قطعة متحفية. وتظل واحدة من أكثر آلات التشفير المادية أناقة على الإطلاق.",
+      lab: {
+        inputPlaceholder: "اكتب رسالة؛ كلمة المفتاح تختار أي قرص يشفّر كل حرف…",
+        presets: [
+          { label: "عسكرية", value: "RETREAT AT SUNSET" },
+          { label: "تاريخية", value: "THE WHEEL CIPHER OF THOMAS JEFFERSON" },
+          { label: "تكرارات", value: "MEET ME AT THE SECRET MEETING" },
+        ],
+      },
+    },
+  },
 };
