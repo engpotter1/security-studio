@@ -5,9 +5,9 @@ import { HAMZA_AVATAR_URL } from "../assets-avatar-hamza";
 import { MAHMOUD_AVATAR_URL } from "../assets-avatar-mahmoud";
 
 const TEAM: { name: string; photo?: string; pos?: string }[] = [
-  { name: "Mohammed Ebrahim" },
-  { name: "Mahmoud Emam", photo: MAHMOUD_AVATAR_URL, pos: "50% 46%" },
   { name: "Hamza Nashy", photo: HAMZA_AVATAR_URL, pos: "50% 45%" },
+  { name: "Mahmoud Emam", photo: MAHMOUD_AVATAR_URL, pos: "50% 46%" },
+  { name: "Mohammed Ebrahim" },
   { name: "Omar Mahmoud" },
 ];
 
