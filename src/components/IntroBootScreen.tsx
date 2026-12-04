@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 
 const EXIT_MS = 650;
-const DONE_AT = 8400;
+const DONE_AT = 9600;
 /* timeline (ms from mount) */
 const T_TEXT = 2400; // logo plays alone first
 const T_BAR_START = 3800;
 const T_FREEZE = 5400; // bar holds at 67%
-const T_RECOVER = 6300; // breach ends, recovery message
-const T_RESUME = 7100; // bar resumes
-const T_FULL = 7800; // bar hits 100%
+const T_RECOVER = 7500; // breach ends, recovery message
+const T_RESUME = 8300; // bar resumes
+const T_FULL = 9000; // bar hits 100%
 const FREEZE_PCT = 67;
 
 const LOGS = [
