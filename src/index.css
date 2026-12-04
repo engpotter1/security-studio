@@ -643,3 +643,19 @@ html.light .text-white\/62 {
 html.light .text-white\/20 {
   color: #647087 !important;
 }
+
+
+/* light mode: section headings that float over the art get a frosted pill on phones; kickers are darkened */
+@media (max-width: 640px) {
+  html.light div.mb-4.flex.w-full.max-w-full.items-center {
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 14px 6px 8px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 8px 22px -14px rgba(15, 23, 42, 0.5);
+  }
+}
+html.light .section-label {
+  filter: brightness(0.72) saturate(1.15);
+}
