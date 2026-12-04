@@ -12,9 +12,6 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
     <div className="w-full">
       {/* ---------- hero ---------- */}
       <section className="relative flex min-h-[88svh] w-full items-start overflow-hidden sm:items-center">
-        {/* readability gradients over the single global scene background */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-transparent light:from-[#e8eef8]/55 light:via-[#e8eef8]/12 sm:bg-none sm:light:bg-none" />
-        <div className="pointer-events-none absolute inset-0 hidden sm:block bg-[linear-gradient(to_right,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.5)_45%,rgba(0,0,0,0.12)_100%)] light:bg-[linear-gradient(to_right,rgba(232,238,248,0.88)_0%,rgba(232,238,248,0.5)_45%,rgba(232,238,248,0.06)_100%)]" />
         {/* drifting glow */}
         <motion.div
           aria-hidden
@@ -35,8 +32,8 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
           >
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: [0.22, 0.8, 0.24, 1] } } }}
-              className="text-[36px] font-bold leading-[1.12] tracking-wide text-white light:text-slate-900 min-[420px]:text-[42px] sm:text-[60px]"
-              style={{ fontFamily: "var(--font-display)" }}
+              className="text-[36px] font-bold leading-[1.12] tracking-wide text-white light:text-slate-900 min-[420px]:text-[42px] sm:text-[52px]"
+              style={{ fontFamily: "var(--font-display)", textShadow: "0 2px 18px rgba(0,0,0,0.35)" }}
             >
               {t.home2.welcomeA}
               <br />
