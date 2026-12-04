@@ -85,7 +85,7 @@ function LogoBeat() {
         @keyframes hb-flash{0%{opacity:0;transform:scale(.15)}14%{opacity:1}55%{opacity:.5}100%{opacity:0;transform:scale(3)}}
         @keyframes hb-shock{0%{opacity:0;transform:scale(.4)}20%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
         @keyframes hb-s{0%{opacity:0;transform:scale(.45);filter:blur(20px)}60%{opacity:1}100%{opacity:1;transform:scale(1);filter:blur(0)}}
-        @keyframes hb-l{0%{opacity:0;transform:translateY(10px) scale(.85);filter:blur(8px)}100%{opacity:1;transform:none;filter:blur(0)}}
+        @keyframes hb-l{0%{opacity:0;transform:scale(1.5);filter:blur(16px)}55%{opacity:.9}100%{opacity:1;transform:none;filter:blur(0)}}
       `}</style>
 
       <div className="relative flex items-center justify-center" style={{ width: 240, height: 240 }}>
@@ -115,21 +115,22 @@ function LogoBeat() {
         </div>
       </div>
 
-      <div className="relative mt-9 text-center" style={{ fontFamily: "var(--font-display)" }}>
-        <div className="text-[22px] font-extrabold leading-none" style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)" }}>
+      <div className="relative mt-9 px-5 text-center" style={{ fontFamily: "var(--font-display)" }}>
+        <div className="text-[26px] font-extrabold leading-none" style={{ letterSpacing: "0.16em", color: "#22d3ee", textShadow: "0 0 22px rgba(34,211,238,.7), 0 0 46px rgba(34,211,238,.32)" }}>
           {"SHADOW".split("").map((c, i) => (
-            <span key={i} style={{ display: "inline-block", animation: `hb-l .6s cubic-bezier(.2,.85,.25,1) ${(1.45 + i * 0.06).toFixed(2)}s both` }}>
+            <span key={i} style={{ display: "inline-block", animation: `hb-l .7s cubic-bezier(.2,.85,.25,1) ${(1.45 + i * 0.055).toFixed(2)}s both` }}>
               {c}
             </span>
           ))}
         </div>
-        <div className="mt-2 text-[12px] font-bold leading-none text-white/90" style={{ letterSpacing: "0.6em" }}>
+        <div className="mt-3 text-[17px] font-extrabold leading-none" style={{ letterSpacing: "0.3em", color: "#ecfeff", textShadow: "0 0 18px rgba(34,211,238,.65)" }}>
           {"PROTOCOL".split("").map((c, i) => (
-            <span key={i} style={{ display: "inline-block", animation: `hb-l .6s cubic-bezier(.2,.85,.25,1) ${(1.8 + i * 0.05).toFixed(2)}s both` }}>
+            <span key={i} style={{ display: "inline-block", animation: `hb-l .7s cubic-bezier(.2,.85,.25,1) ${(1.8 + i * 0.05).toFixed(2)}s both` }}>
               {c}
             </span>
           ))}
         </div>
+      </div>
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
