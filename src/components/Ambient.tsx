@@ -106,6 +106,8 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
     };
 
     const draw = (now: number) => {
+      // clear each frame: the semi-transparent sky must not stack into an opaque layer
+      ctx.clearRect(0, 0, w, h);
       const t = (now - t0) / 1000;
       const isLight = themeRef.current === "light";
       const [ar, ag, ab] = hexToRgb(accentRef.current);
@@ -377,7 +379,13 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         .amb-photo-blur { background-size: cover; background-position: center; filter: blur(30px) saturate(1.3) brightness(0.8); transform: scale(1.3); }
         .amb-photo-sharp { background-size: cover; background-position: 50% 38%; animation: amb-bg-drift 54s ease-in-out infinite, amb-bg-pulse 18s ease-in-out infinite; }
         @media (orientation: portrait) {
-          .amb-photo-sharp { background-size: contain; background-repeat: no-repeat; background-position: 50% 42%; }
+          .amb-photo-sharp {
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: 50% 42%;
+            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+          }
         }
       `}</style>
       {/* his hacker artwork sits at the bottom of the stack, slowly drifting */}
@@ -402,8 +410,8 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         className="absolute inset-0"
         style={{
           background: isLight
-            ? "linear-gradient(180deg, rgba(240,246,253,0.05) 0%, rgba(232,241,252,0.18) 55%, rgba(232,241,252,0.42) 100%)"
-            : "linear-gradient(180deg, rgba(4,5,9,0.10) 0%, rgba(4,5,9,0.28) 55%, rgba(4,5,9,0.55) 100%)",
+            ? "linear-gradient(180deg, rgba(248,251,255,0.86) 0%, rgba(246,250,255,0.72) 20%, rgba(240,247,254,0.34) 40%, rgba(236,245,253,0.26) 58%, rgba(232,241,252,0.46) 78%, rgba(230,240,252,0.62) 100%)"
+            : "linear-gradient(180deg, rgba(4,5,9,0.36) 0%, rgba(4,5,9,0.30) 24%, rgba(4,5,9,0.20) 46%, rgba(4,5,9,0.34) 66%, rgba(4,5,9,0.62) 100%)",
         }}
       />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#22D3EE]/45 to-transparent" />
