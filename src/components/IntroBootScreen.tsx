@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 
 const EXIT_MS = 650;
-const DONE_AT = 8100;
+const DONE_AT = 8600;
 /* timeline (ms from mount) */
 const T_BAR_START = 1200;
-const T_FREEZE = 3400; // bar holds at 67%
-const T_RECOVER = 5000; // breach ends, recovery message
-const T_RESUME = 6200; // bar resumes
-const T_FULL = 7200; // bar hits 100%, welcome
+const T_FREEZE = 3900; // bar holds at 67%
+const T_RECOVER = 5500; // breach ends, recovery message
+const T_RESUME = 6700; // bar resumes
+const T_FULL = 7700; // bar hits 100%
 const FREEZE_PCT = 67;
 
 const LOGS = [
@@ -254,6 +254,19 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           0%   { opacity: 0; transform: translateY(9px); }
           100% { opacity: 1; transform: translateY(0); }
         }
+        @keyframes ring-in {
+          0%   { transform: scale(.45); opacity: 0; }
+          55%  { opacity: .9; }
+          100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes ring-pulse {
+          0%, 100% { box-shadow: inset 0 0 30px rgba(34,211,238,.14), 0 0 20px rgba(34,211,238,.10); }
+          50%      { box-shadow: inset 0 0 46px rgba(34,211,238,.32), 0 0 46px rgba(34,211,238,.26); }
+        }
+        @keyframes logo-glow-pulse {
+          0%, 100% { filter: drop-shadow(0 0 16px rgba(34,211,238,.65)); }
+          50%      { filter: drop-shadow(0 0 30px rgba(34,211,238,.95)); }
+        }
         @media (prefers-reduced-motion: reduce) {
           .intro-shake { animation: none !important; }
         }
@@ -360,26 +373,31 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                     style={{
                       width: 148,
                       height: 148,
-                      border: "1px solid rgba(34,211,238,0.38)",
-                      boxShadow: "inset 0 0 34px rgba(34,211,238,0.16)",
+                      border: "1px solid rgba(34,211,238,0.42)",
+                      animation: "ring-in 1.15s cubic-bezier(.2,.8,.3,1) both, ring-pulse 3s ease-in-out 1.2s infinite",
                     }}
                   />
-                  <img
-                    src={LOGO_S_TRANSPARENT_URL}
-                    alt=""
-                    draggable={false}
-                    className="h-[104px] w-[104px] object-contain"
-                    style={{ filter: "drop-shadow(0 0 20px rgba(34,211,238,.8))" }}
-                  />
+                  <div style={{ animation: "logo-pop 1.05s cubic-bezier(.2,.8,.3,1) both" }}>
+                    <img
+                      src={LOGO_S_TRANSPARENT_URL}
+                      alt=""
+                      draggable={false}
+                      className="h-[104px] w-[104px] object-contain"
+                      style={{ animation: "logo-glow-pulse 2.8s ease-in-out 1.1s infinite" }}
+                    />
+                  </div>
                 </div>
                 <div className="mt-4 text-center" style={{ fontFamily: "var(--font-display)" }}>
                   <div
                     className="text-[22px] font-extrabold leading-none"
-                    style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)" }}
+                    style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)", animation: "fade-up .7s ease .55s both" }}
                   >
                     SHADOW
                   </div>
-                  <div className="mt-2 text-[12px] font-bold leading-none text-white/90" style={{ letterSpacing: "0.6em" }}>
+                  <div
+                    className="mt-2 text-[12px] font-bold leading-none text-white/90"
+                    style={{ letterSpacing: "0.6em", animation: "fade-up .7s ease .75s both" }}
+                  >
                     PROTOCOL
                   </div>
                 </div>
