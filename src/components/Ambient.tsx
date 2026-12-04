@@ -394,7 +394,18 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           .amb-art-dark { background-image: url("bg-dark-tall.jpg?v=3"); filter: saturate(1.06) contrast(1.04); }
           .amb-art-light { background-image: url("bg-light-tall.jpg?v=3"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
         }
-      `}</style>
+              /* light-mode polish: readable panels, scrollbars and gradient headings */
+        html.light ::-webkit-scrollbar-thumb { background: rgba(11,37,64,0.22); }
+        html.light ::-webkit-scrollbar-thumb:hover { background: rgba(11,37,64,0.34); }
+        html.light ::-webkit-scrollbar-track { background: rgba(11,37,64,0.06); }
+        html.light .bg-black\\/55, html.light .bg-black\\/50, html.light .bg-black\\/45,
+        html.light .bg-black\\/40, html.light .bg-black\\/35, html.light .bg-black\\/30 {
+          background-color: rgba(255,255,255,0.78) !important;
+        }
+        html.light .bg-clip-text.text-transparent {
+          background-image: linear-gradient(100deg,#0e7490 10%,#0891b2 40%,#155e75 60%,#0e7490 90%) !important;
+        }
+`}</style>
       <div className={`amb-art ${isLight ? "amb-art-light" : "amb-art-dark"}`} />
       <canvas ref={ref} className={`absolute inset-0 ${isLight ? "opacity-[0.3]" : "opacity-[0.55]"}`} />
       {/* drifting scan line */}
