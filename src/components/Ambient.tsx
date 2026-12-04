@@ -116,13 +116,13 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       // ---- base sky gradient (covers everything, so the scene is always complete) ----
       const bg = ctx.createLinearGradient(0, 0, 0, h);
       if (isLight) {
-        bg.addColorStop(0, "#DCE9F9");
-        bg.addColorStop(0.55, "#E8F1FC");
-        bg.addColorStop(1, "#F4F8FE");
+        bg.addColorStop(0, "rgba(220,233,249,0.55)");
+        bg.addColorStop(0.55, "rgba(232,241,252,0.62)");
+        bg.addColorStop(1, "rgba(244,248,254,0.72)");
       } else {
-        bg.addColorStop(0, "#05070E");
-        bg.addColorStop(0.55, "#080C18");
-        bg.addColorStop(1, "#0A0F1E");
+        bg.addColorStop(0, "rgba(5,7,14,0.55)");
+        bg.addColorStop(0.55, "rgba(8,12,24,0.60)");
+        bg.addColorStop(1, "rgba(10,15,30,0.70)");
       }
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
@@ -364,6 +364,33 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
   const isLight = theme === "light";
   return (
     <div aria-hidden className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden ${isLight ? "bg-[#E8F1FC]" : "bg-[#05070E]"}`}>
+      <style>{`
+        @keyframes amb-bg-drift {
+          0%   { transform: scale(1.06) translate3d(-1.2%, 0.6%, 0); }
+          50%  { transform: scale(1.13) translate3d(1.2%, -1.2%, 0); }
+          100% { transform: scale(1.06) translate3d(-1.2%, 0.6%, 0); }
+        }
+        @keyframes amb-bg-pulse {
+          0%, 100% { filter: saturate(1.05) brightness(0.92); }
+          50%      { filter: saturate(1.18) brightness(1.02); }
+        }
+        .amb-photo-blur { background-size: cover; background-position: center; filter: blur(34px) saturate(1.25) brightness(0.72); transform: scale(1.3); }
+        .amb-photo-sharp { background-size: cover; background-position: 50% 38%; animation: amb-bg-drift 54s ease-in-out infinite, amb-bg-pulse 18s ease-in-out infinite; }
+        @media (orientation: portrait) {
+          .amb-photo-sharp { background-size: contain; background-repeat: no-repeat; background-position: 50% 42%; }
+        }
+      `}</style>
+      {/* his hacker artwork sits at the bottom of the stack, slowly drifting */}
+      <div
+        aria-hidden
+        className="absolute inset-0 amb-photo-blur"
+        style={{ backgroundImage: `url(${isLight ? "bg-light.jpg" : "bg-dark.jpg"})` }}
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 amb-photo-sharp"
+        style={{ backgroundImage: `url(${isLight ? "bg-light.jpg" : "bg-dark.jpg"})` }}
+      />
       <canvas ref={ref} className="absolute inset-0" />
       {/* drifting scan line */}
       <div
