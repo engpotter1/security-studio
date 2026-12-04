@@ -28,8 +28,8 @@ jobs:
       - name: Materialize icons from base64
         run: |
           mkdir -p dist/icons
-          for f in icons-b64/*.txt; do
-            base64 -d "$f" > "dist/icons/$(basename "$f" .txt)"
+          for f in icons-b64/*; do
+            base64 -d "$f" > "dist/icons/$(basename "$f")"
           done
           cp dist/icons/favicon-48.png dist/favicon.png
           ls -la dist/icons
