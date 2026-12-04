@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 /* Fully procedural animated cyber scene — no images, fills any viewport edge to edge.
    Layers: base gradient, nebula glows, perspective grid floor, rotating holographic
@@ -39,6 +39,87 @@ function tracePoint(tr: Trace, d: number): [number, number] {
     acc += l;
   }
   return [tr.pts[tr.pts.length - 2], tr.pts[tr.pts.length - 1]];
+}
+
+/** Desktop only: gentle motion layered on the (unchanged) background art: glowing padlock, rotating rings, drifting particles. */
+function AmbientFx({ light }: { light: boolean }) {
+  const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
+  useEffect(() => {
+    const on = () => setVp({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  const reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const parts = useMemo(() => {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    return Array.from({ length: 26 }, (_, i) => ({
+      x: 4 + rnd() * 92,
+      y: 6 + rnd() * 84,
+      dx: (rnd() - 0.5) * 70,
+      dy: (rnd() - 0.5) * 90,
+      dur: 7 + rnd() * 9,
+      delay: -rnd() * 10,
+      size: 3 + rnd() * 5,
+      glyph: i % 3 === 0 ? (rnd() > 0.5 ? "1" : "0") : "",
+      op: 0.35 + rnd() * 0.45,
+    }));
+  }, []);
+  if (vp.w < 900 || vp.w <= vp.h || reduced) return null;
+  const iw = light ? 1400 : 1440;
+  const ih = light ? 788 : 810;
+  const sc = Math.max(vp.w / iw, vp.h / ih);
+  const W = iw * sc;
+  const H = ih * sc;
+  const cx = W * 0.645;
+  const cy = H * 0.375;
+  const ring = (frac: number) => W * frac;
+  const col = light ? "14,165,198" : "34,211,238";
+  return (
+    <div className="absolute" style={{ width: W, height: H, left: (vp.w - W) / 2, top: (vp.h - H) / 2 }}>
+      {/* padlock glow */}
+      <div className="fx-pulse absolute rounded-full" style={{ left: cx - W * 0.14, top: cy - W * 0.14, width: W * 0.28, height: W * 0.28, background: `radial-gradient(circle, rgba(${col},0.55) 0%, rgba(${col},0.18) 40%, transparent 70%)`, filter: "blur(14px)", mixBlendMode: light ? "normal" : "screen" }} />
+      {/* rotating rings */}
+      {[
+        { f: 0.355, dash: "2 10", sw: 2.2, anim: "fx-spin 38s linear infinite", o: 0.75 },
+        { f: 0.292, dash: "46 18 8 18", sw: 2.6, anim: "fx-spin-rev 26s linear infinite", o: 0.8 },
+        { f: 0.43, dash: "1 7", sw: 1.6, anim: "fx-spin 70s linear infinite", o: 0.55 },
+        { f: 0.245, dash: "90 40", sw: 1.8, anim: "fx-spin 18s linear infinite", o: 0.6 },
+      ].map((r, i) => {
+        const d = ring(r.f);
+        return (
+          <svg key={i} width={d} height={d} viewBox="0 0 100 100" className="absolute" style={{ left: cx - d / 2, top: cy - d / 2, animation: r.anim, opacity: r.o, filter: `drop-shadow(0 0 6px rgba(${col},0.8))` }}>
+            <circle cx="50" cy="50" r="49" fill="none" stroke={`rgb(${col})`} strokeWidth={r.sw / (d / 100)} strokeDasharray={r.dash.split(" ").map((n) => Number(n) / (d / 100) * 1.4).join(" ")} strokeLinecap="round" />
+          </svg>
+        );
+      })}
+      {/* drifting particles: up, down, left, right */}
+      {parts.map((p, i) => (
+        <span
+          key={i}
+          className="fx-drift mono absolute grid place-items-center rounded-full"
+          style={{
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            width: p.glyph ? 14 : p.size,
+            height: p.glyph ? 14 : p.size,
+            fontSize: 12,
+            color: `rgb(${col})`,
+            background: p.glyph ? "transparent" : `rgb(${col})`,
+            boxShadow: p.glyph ? "none" : `0 0 ${p.size * 3}px rgba(${col},0.9)`,
+            textShadow: `0 0 8px rgba(${col},0.9)`,
+            opacity: p.op,
+            animationDuration: `${p.dur}s`,
+            animationDelay: `${p.delay}s`,
+            ["--dx" as string]: `${p.dx}px`,
+            ["--dy" as string]: `${p.dy}px`,
+          }}
+        >
+          {p.glyph}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent?: string; theme?: "dark" | "light" }) {
@@ -403,6 +484,12 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           50%  { transform: scale(1.13) translate3d(1.2%, -1.2%, 0); }
           100% { transform: scale(1.06) translate3d(-1.2%, 0.6%, 0); }
         }
+        @keyframes fx-spin { to { transform: rotate(360deg); } }
+        @keyframes fx-spin-rev { to { transform: rotate(-360deg); } }
+        @keyframes fx-pulse { 0%,100% { opacity: 0.35; transform: scale(0.94); } 50% { opacity: 0.95; transform: scale(1.08); } }
+        @keyframes fx-drift { 0% { transform: translate(0,0); } 50% { transform: translate(var(--dx), var(--dy)); } 100% { transform: translate(0,0); } }
+        .fx-pulse { animation: fx-pulse 4.2s ease-in-out infinite; }
+        .fx-drift { animation: fx-drift 10s ease-in-out infinite; }
         .amb-art {
           position: absolute;
           inset: 0;
@@ -431,6 +518,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         html.light .mono.bg-black { background-color: rgba(222,227,232,0.94) !important; color: #0e7490 !important; }
 `}</style>
       <div className={`amb-art ${isLight ? "amb-art-light" : "amb-art-dark"}`} />
+      <AmbientFx light={isLight} />
       <canvas ref={ref} className={`absolute inset-0 ${"opacity-[0.05]"}`} />
           </div>
   );
