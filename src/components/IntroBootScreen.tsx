@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 
 const EXIT_MS = 650;
-const DONE_AT = 12400;
+const DONE_AT = 12600;
 /* timeline (ms from mount) */
 const T_RAIN = 3400; // slow rain reaches the bottom: logo + wordmark leave
 const T_TEXT = 3600; // title page: binary phrase, then decode
 const T_BAR_START = 5600;
 const T_FREEZE = 7900; // bar holds at 67%
 const T_RECOVER = 10200; // breach ends, recovery message
-const T_RESUME = 11000; // bar resumes
-const T_FULL = 11700; // bar hits 100%
+const T_RESUME = 10200; // bar starts climbing the moment the recovery message lands
+const T_FULL = 11900; // bar visibly climbs to 100% (1.7s of travel)
 const FREEZE_PCT = 67;
 
 const LOGS = [
