@@ -17,8 +17,8 @@
   --color-violetish: #9d8cff;
   --color-mist: #a7b0c2;
 
-  --font-display: "Sora", "Aref Ruqaa", "Cairo", sans-serif;
-  --font-body: "Plus Jakarta Sans", "Noto Naskh Arabic", "Cairo", sans-serif;
+  --font-display: "Playfair Display", "Aref Ruqaa", "Cairo", serif;
+  --font-body: "Lora", "Noto Naskh Arabic", "Cairo", serif;
   --font-arabic: "Noto Naskh Arabic", "Cairo", sans-serif;
   --font-arabic-display: "Aref Ruqaa", "Noto Naskh Arabic", serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -692,3 +692,16 @@ html.light .dense-card {
 .glass .text-white\/35, .glass .text-white\/45 { color: rgba(255, 255, 255, 0.62) !important; }
 html.light .glass .text-white\/58, html.light .glass .text-white\/60, html.light .glass .text-white\/62, html.light .dense-card .text-white\/70, html.light .glass .text-white\/55, html.light .glass .text-white\/65, html.light .glass .text-white\/78, html.light .glass .text-white\/70, html.light .glass .text-white\/80 { color: #1b2333 !important; }
 html.light .glass .text-white\/35, html.light .glass .text-white\/45 { color: #4a5568 !important; }
+
+/* English: slanted calligraphic display + book-style body, mirrors the Arabic pairing */
+body:not([dir="rtl"]) h1,
+body:not([dir="rtl"]) h2,
+body:not([dir="rtl"]) h3,
+body:not([dir="rtl"]) h4,
+body:not([dir="rtl"]) [style*="--font-display"] {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+body:not([dir="rtl"]) .mono, body:not([dir="rtl"]) pre, body:not([dir="rtl"]) code { font-style: normal; }
