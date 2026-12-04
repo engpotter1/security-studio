@@ -38,7 +38,9 @@ jobs:
           cat video-b64/part-*.txt | base64 -d > dist/intro.mp4
           cat video-b64/phone-*.txt | base64 -d > dist/intro-phone.mp4
           cat video-b64/desk-*.txt | base64 -d > dist/intro-desktop.mp4
-          ls -la dist/*.mp4
+          cat bg-b64/dark.txt | base64 -d > dist/bg-dark.jpg
+          cat bg-b64/light-0*.txt | base64 -d > dist/bg-light.jpg
+          ls -la dist/*.mp4 dist/bg-*.jpg
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:
