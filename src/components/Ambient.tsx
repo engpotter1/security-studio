@@ -396,7 +396,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
 
   const isLight = theme === "light";
   return (
-    <div aria-hidden className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden ${isLight ? "bg-[#E8F1FC]" : "bg-[#05070E]"}`}>
+    <div aria-hidden className={`pointer-events-none fixed inset-0 -z-10 overflow-hidden ${isLight ? "bg-[#DDE4EA]" : "bg-[#05070E]"}`}>
       <style>{`
         @keyframes amb-bg-drift {
           0%   { transform: scale(1.06) translate3d(-1.2%, 0.6%, 0); }
@@ -414,7 +414,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
           transform: translateZ(0);
         }
         .amb-art-dark { background-image: url("bg-dark-wide.jpg?v=4"); filter: saturate(1.06) contrast(1.04); }
-        .amb-art-light { background-image: url("bg-light-wide.jpg?v=4"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
+        .amb-art-light { background-image: url("bg-light-wide.jpg?v=4"); filter: saturate(0.82) contrast(0.94) brightness(0.9) sepia(0.06); }
         @media (max-aspect-ratio: 1/1) {
           .amb-art-dark { background-image: url("bg-dark-tall.jpg?v=4"); filter: saturate(1.06) contrast(1.04); }
           /* light portrait: show the whole artwork instead of cropping it, and fade its top edge into the page */
@@ -423,15 +423,15 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
             background-size: 100% auto;
             background-position: center bottom;
             background-repeat: no-repeat;
-            background-color: #eef6ff;
-            filter: saturate(1.5) contrast(1.22);
+            background-color: #dfe6ec;
+            filter: saturate(0.85) contrast(0.95) brightness(0.92) sepia(0.06);
             animation: none;
             -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 120px, rgba(0,0,0,1) 300px);
             mask-image: linear-gradient(180deg, rgba(0,0,0,0) 120px, rgba(0,0,0,1) 300px);
           }
           /* lighter veil on phones so the artwork keeps its contrast behind the hero copy */
           .amb-veil-light {
-            background: linear-gradient(180deg, rgba(252,253,255,0.55) 0%, rgba(250,252,255,0.30) 16%, rgba(248,252,255,0.10) 34%, rgba(246,251,255,0.03) 52%, rgba(243,249,255,0.08) 74%, rgba(238,246,254,0.22) 100%) !important;
+            background: linear-gradient(180deg, rgba(238,236,228,0.52) 0%, rgba(236,236,230,0.32) 16%, rgba(232,235,234,0.16) 34%, rgba(230,234,236,0.10) 52%, rgba(226,232,238,0.16) 74%, rgba(222,230,238,0.28) 100%) !important;
           }
         }
               /* light-mode polish: readable panels, scrollbars and gradient headings */
@@ -460,7 +460,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         className={`absolute inset-0 ${isLight ? "amb-veil-light" : "amb-veil-dark"}`}
         style={{
           background: isLight
-            ? "linear-gradient(180deg, rgba(252,253,255,0.66) 0%, rgba(250,252,255,0.44) 18%, rgba(247,251,255,0.20) 40%, rgba(245,250,255,0.14) 60%, rgba(241,247,254,0.38) 82%, rgba(237,245,253,0.52) 100%)"
+            ? "linear-gradient(180deg, rgba(238,236,228,0.62) 0%, rgba(236,236,230,0.46) 18%, rgba(232,235,234,0.30) 40%, rgba(230,234,236,0.26) 60%, rgba(226,232,238,0.42) 82%, rgba(222,230,238,0.56) 100%)"
             : "linear-gradient(180deg, rgba(4,5,9,0.36) 0%, rgba(4,5,9,0.30) 24%, rgba(4,5,9,0.20) 46%, rgba(4,5,9,0.34) 66%, rgba(4,5,9,0.62) 100%)",
         }}
       />
