@@ -201,6 +201,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
   const bootPhaseRef = useRef<"logo" | "title">("logo");
   const [stage, setStage] = useState<Stage>("boot");
   const doneRef = useRef(false);
+  const goneRef = useRef(false);
   const textInRef = useRef(false);
   const stageRef = useRef<Stage>("boot");
   const rainRef = useRef<HTMLCanvasElement>(null);
@@ -210,6 +211,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
     doneRef.current = true;
     setExiting(true);
     setTimeout(() => {
+      goneRef.current = true;
       setGone(true);
       onDone();
     }, EXIT_MS);
@@ -273,9 +275,10 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = window.innerWidth;
       const h = window.innerHeight;
+      // desktop/laptop: render the rain at 1x (it is thin glyphs, no visible loss, a lot cheaper on weak iGPUs)
+      const dpr = Math.min(window.devicePixelRatio || 1, w >= 900 ? 1 : 1.5);
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       canvas.style.width = `${w}px`;
@@ -309,21 +312,43 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       };
       const atlasCool = mkAtlas("rgb(103,232,249)");
       const atlasHot = mkAtlas("rgb(248,113,113)");
+      // adaptive quality: measure real frame gaps and the cost of our own draw, shed drops when slow
+      let lastT = performance.now();
+      let gapEma = 16.7;
+      let costEma = 2;
+      let live = drops.length;
       const tick = () => {
+        // the intro is gone: stop the loop completely (it used to keep drawing into a hidden canvas)
+        if (goneRef.current) return;
+        if (document.hidden) {
+          raf = requestAnimationFrame(tick);
+          lastT = performance.now();
+          return;
+        }
+        const t0 = performance.now();
+        const dt = Math.min(100, t0 - lastT);
+        lastT = t0;
+        gapEma = gapEma * 0.9 + dt * 0.1;
+        // delta-time: rain speed stays correct when frames drop
+        const f = Math.max(0.5, Math.min(4, dt / 16.7));
+        if (gapEma > 22 || costEma > 9) live = Math.max(Math.floor(drops.length * 0.35), live - 6);
+        else if (gapEma < 18 && costEma < 4) live = Math.min(drops.length, live + 2);
         const hostile = stageRef.current === "breach";
         ctx.globalAlpha = 1;
         // opening beat: the same rain, creeping down the page from the top
         const slow = bootPhaseRef.current === "logo";
-        ctx.fillStyle = hostile ? "rgba(10,0,0,0.14)" : "rgba(0,0,0,0.16)";
+        const fadeA = 1 - Math.pow(1 - (hostile ? 0.14 : 0.16), f);
+        ctx.fillStyle = hostile ? `rgba(10,0,0,${fadeA.toFixed(3)})` : `rgba(0,0,0,${fadeA.toFixed(3)})`;
         ctx.fillRect(0, 0, w, h);
         ctx.font = `${fs}px ui-monospace, monospace`;
         ctx.textAlign = "center";
-        for (const d of drops) {
+        for (let di = 0; di < live; di++) {
+          const d = drops[di];
           const ci = (Math.random() * RAIN_CHARS.length) | 0;
           ctx.globalAlpha = hostile ? Math.min(0.5, d.a + 0.1) : d.a;
           ctx.drawImage(hostile ? atlasHot : atlasCool, ci * cw * dpr, 0, cw * dpr, chh * dpr, d.x - cw / 2, d.y - fs, cw, chh);
           if (!reduced) {
-            d.y += d.v * fs * (hostile ? 1.7 : 1) * (slow ? 0.3 : 1);
+            d.y += d.v * fs * (hostile ? 1.7 : 1) * (slow ? 0.3 : 1) * f;
             if (d.y > h + fs) {
               d.y = -fs;
               d.v = 0.35 + Math.random() * 0.85;
@@ -340,6 +365,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           ctx.fillStyle = "#000";
           ctx.fillRect(0, frontier, w, h - frontier);
         }
+        costEma = costEma * 0.9 + (performance.now() - t0) * 0.1;
         raf = requestAnimationFrame(tick);
       };
       ctx.fillStyle = "#000";
