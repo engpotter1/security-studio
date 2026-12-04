@@ -373,7 +373,7 @@
 
 /* ================= LIGHT THEME (WARM IVORY / EYE-COMFORT) ================= */
 html.light body {
-  background-color: #cfd5db;
+  background-color: #f5f3ec;
   color: #161b26;
 }
 
@@ -660,19 +660,3 @@ html.light .section-label {
   filter: brightness(0.72) saturate(1.15);
 }
 
-/* ---- light mode: muted grey-blue, low glare ---- */
-html.light body { background-color: #cfd5db; }
-html.light .glass {
-  background: linear-gradient(158deg, rgba(226, 230, 235, 0.82) 0%, rgba(214, 220, 227, 0.88) 62%) !important;
-  border-color: rgba(30, 41, 59, 0.12) !important;
-  box-shadow: 0 14px 34px -24px rgba(30, 41, 59, 0.22) !important;
-}
-html.light .glass-gold {
-  border-color: rgba(14, 116, 144, 0.26) !important;
-  box-shadow: 0 8px 22px -16px rgba(14, 116, 144, 0.2) !important;
-}
-html.light .shadow-glow, html.light [class*="shadow-[0_0"], html.light [class*="shadow-cyan"] { box-shadow: 0 6px 18px -12px rgba(14, 116, 144, 0.22) !important; }
-html.light .anim-scanline { opacity: 0.12 !important; }
-html.light header nav, html.light nav .rounded-full { background-color: rgba(222, 227, 232, 0.9) !important; }
-html.light .bg-white { background-color: #dde2e8 !important; }
-html.light [class*="bg-white/9"], html.light [class*="bg-white/8"], html.light [class*="bg-white/7"], html.light [class*="bg-white/6"] { background-color: rgba(222, 227, 232, 0.9) !important; }
