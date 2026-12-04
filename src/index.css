@@ -17,8 +17,10 @@
   --color-violetish: #9d8cff;
   --color-mist: #a7b0c2;
 
-  --font-display: "Space Grotesk", "Cairo", sans-serif;
-  --font-arabic: "Cairo", "Space Grotesk", sans-serif;
+  --font-display: "Sora", "Aref Ruqaa", "Cairo", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Naskh Arabic", "Cairo", sans-serif;
+  --font-arabic: "Noto Naskh Arabic", "Cairo", sans-serif;
+  --font-arabic-display: "Aref Ruqaa", "Noto Naskh Arabic", serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -55,14 +57,26 @@
     margin: 0;
     background-color: #0b0d14;
     color: #e8ecf5;
-    font-family: var(--font-display);
-    font-feature-settings: "ss01", "cv01";
+    font-family: var(--font-body);
     transition: background-color 0.4s ease, color 0.4s ease;
   }
 
   body[dir="rtl"] {
     font-family: var(--font-arabic);
+    font-weight: 500;
   }
+  /* Arabic headings: calligraphic, slightly slanted Ruqaa */
+  body[dir="rtl"] h1,
+  body[dir="rtl"] h2,
+  body[dir="rtl"] h3,
+  body[dir="rtl"] h4,
+  body[dir="rtl"] .font-bold,
+  body[dir="rtl"] .font-extrabold,
+  body[dir="rtl"] button {
+    font-family: var(--font-arabic-display);
+    letter-spacing: 0 !important;
+  }
+  body[dir="rtl"] .mono, body[dir="rtl"] pre, body[dir="rtl"] code, body[dir="rtl"] .ltr { font-family: var(--font-mono) !important; }
 
   body[dir="rtl"] .font-mono,
   body[dir="rtl"] code,
@@ -140,13 +154,19 @@
 
 @layer components {
   .glass {
-    background: linear-gradient(158deg, rgba(28, 34, 48, 0.72) 0%, rgba(13, 16, 24, 0.82) 62%);
-    backdrop-filter: blur(14px) saturate(130%);
-    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    background: linear-gradient(158deg, rgba(20, 26, 40, 0.9) 0%, rgba(9, 12, 20, 0.94) 62%);
+    backdrop-filter: blur(18px) saturate(125%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
     border: 1px solid rgba(255, 255, 255, 0.07);
     box-shadow:
       0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
       0 24px 60px -30px rgba(0, 0, 0, 0.9);
+  }
+
+  .dense-card {
+    background: linear-gradient(var(--tint, transparent), var(--tint, transparent)), linear-gradient(160deg, rgba(18, 24, 38, 0.93), rgba(8, 11, 18, 0.95));
+    backdrop-filter: blur(18px) saturate(120%);
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
   }
 
   .glass-gold {
@@ -378,7 +398,8 @@ html.light body {
 }
 
 html.light .glass {
-  background: linear-gradient(158deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 246, 240, 0.94) 62%);
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 247, 243, 0.97) 62%);
+  backdrop-filter: blur(18px) saturate(115%);
   border-color: rgba(20, 25, 38, 0.09);
   box-shadow: 0 18px 45px -26px rgba(20, 25, 38, 0.14);
 }
@@ -660,3 +681,14 @@ html.light .section-label {
   filter: brightness(0.72) saturate(1.15);
 }
 
+
+html.light .dense-card {
+  background: linear-gradient(var(--tint, transparent), var(--tint, transparent)), linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(247, 248, 250, 0.97));
+}
+/* stronger body text on cards (was too faint over the art) */
+.glass .text-white\/58, .glass .text-white\/60, .glass .text-white\/62, .dense-card .text-white\/70 { color: rgba(255, 255, 255, 0.86) !important; }
+.glass .text-white\/55, .glass .text-white\/65 { color: rgba(255, 255, 255, 0.84) !important; }
+.glass .text-white\/78, .glass .text-white\/70, .glass .text-white\/80 { color: rgba(255, 255, 255, 0.93) !important; }
+.glass .text-white\/35, .glass .text-white\/45 { color: rgba(255, 255, 255, 0.62) !important; }
+html.light .glass .text-white\/58, html.light .glass .text-white\/60, html.light .glass .text-white\/62, html.light .dense-card .text-white\/70, html.light .glass .text-white\/55, html.light .glass .text-white\/65, html.light .glass .text-white\/78, html.light .glass .text-white\/70, html.light .glass .text-white\/80 { color: #1b2333 !important; }
+html.light .glass .text-white\/35, html.light .glass .text-white\/45 { color: #4a5568 !important; }
