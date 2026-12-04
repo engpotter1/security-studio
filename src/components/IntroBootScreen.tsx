@@ -275,29 +275,18 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      // desktop/laptop: render the rain at 1x (it is thin glyphs, no visible loss, a lot cheaper on weak iGPUs)
-      const dpr = Math.min(window.devicePixelRatio || 1, w >= 900 ? 1 : 1.5);
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      let w = 0;
+      let h = 0;
+      let dpr = 1;
+      let cw = 0;
       const fs = 12;
-      const n = Math.min(150, Math.max(44, Math.floor(w / 5.5)));
-      const gap = w / n;
-      const drops = Array.from({ length: n * 3 }, (_, i) => ({
-        x: gap * (i % n) + gap / 2 + (i >= n ? gap / 3 : 0),
-        y: Math.random() * h,
-        v: 0.45 + Math.random() * 1.35,
-        a: 0.10 + Math.random() * 0.34,
-      }));
-      let raf = 0;
-      const rainT0 = performance.now();
-      // glyph atlas: pre-drawn characters blitted per drop (far cheaper than fillText on phones)
-      const cw = Math.ceil(fs * 0.8) + 2;
       const chh = fs + 4;
+      type Drop = { x: number; y: number; v: number; a: number };
+      let drops: Drop[] = [];
+      let atlasCool: HTMLCanvasElement;
+      let atlasHot: HTMLCanvasElement;
+      let live = 0;
+      // glyph atlas: pre-drawn characters blitted per drop (far cheaper than fillText on phones)
       const mkAtlas = (rgb: string) => {
         const c = document.createElement("canvas");
         c.width = cw * RAIN_CHARS.length * dpr;
@@ -310,13 +299,54 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         for (let i = 0; i < RAIN_CHARS.length; i++) g.fillText(RAIN_CHARS[i], i * cw + cw / 2, fs);
         return c;
       };
-      const atlasCool = mkAtlas("rgb(103,232,249)");
-      const atlasHot = mkAtlas("rgb(248,113,113)");
+      const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : x);
+      // (re)size to the real viewport; runs on mount and on every resize / zoom / DPR change
+      const setup = () => {
+        const el = document.documentElement;
+        w = Math.max(1, Math.round(Math.max(window.innerWidth, el.clientWidth)));
+        h = Math.max(1, Math.round(Math.max(window.innerHeight, el.clientHeight)));
+        // desktop/laptop: render the rain at 1x (it is thin glyphs, no visible loss, a lot cheaper on weak iGPUs)
+        dpr = Math.min(window.devicePixelRatio || 1, w >= 900 ? 1 : 1.5);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const n = Math.min(150, Math.max(44, Math.floor(w / 5.5)));
+        const gap = w / n;
+        // stride through the columns so ANY prefix of the list spans the full width (shedding never uncovers a side)
+        let k = Math.max(1, Math.round(n * 0.618));
+        while (gcd(k, n) !== 1) k++;
+        drops = Array.from({ length: n * 3 }, (_, i) => {
+          const layer = Math.floor(i / n);
+          const col = ((i % n) * k) % n;
+          return {
+            x: gap * col + gap / 2 + (layer ? gap / 3 : 0),
+            y: Math.random() * h,
+            v: 0.45 + Math.random() * 1.35,
+            a: 0.10 + Math.random() * 0.34,
+          };
+        });
+        cw = Math.ceil(fs * 0.8) + 2;
+        atlasCool = mkAtlas("rgb(103,232,249)");
+        atlasHot = mkAtlas("rgb(248,113,113)");
+        live = drops.length;
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, w, h);
+      };
+      setup();
+      let rt = 0;
+      const onResize = () => {
+        window.clearTimeout(rt);
+        rt = window.setTimeout(setup, 120);
+      };
+      window.addEventListener("resize", onResize);
+      let raf = 0;
+      const rainT0 = performance.now();
       // adaptive quality: measure real frame gaps and the cost of our own draw, shed drops when slow
       let lastT = performance.now();
       let gapEma = 16.7;
       let costEma = 2;
-      let live = drops.length;
       const tick = () => {
         // the intro is gone: stop the loop completely (it used to keep drawing into a hidden canvas)
         if (goneRef.current) return;
@@ -368,10 +398,12 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         costEma = costEma * 0.9 + (performance.now() - t0) * 0.1;
         raf = requestAnimationFrame(tick);
       };
-      ctx.fillStyle = "#000";
-      ctx.fillRect(0, 0, w, h);
       tick();
-      return () => cancelAnimationFrame(raf);
+      return () => {
+        cancelAnimationFrame(raf);
+        window.clearTimeout(rt);
+        window.removeEventListener("resize", onResize);
+      };
     } catch {
       return undefined;
     }
