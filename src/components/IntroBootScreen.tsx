@@ -549,8 +549,10 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           100% { opacity: 1; transform: translateY(0); filter: blur(0); }
         }
         @keyframes light-sweep {
-          0%   { background-position: 190% 0; }
-          100% { background-position: -70% 0; }
+          0%   { opacity: 0; background-position: 190% 0; }
+          12%  { opacity: 1; }
+          85%  { opacity: 1; }
+          100% { opacity: 0; background-position: -70% 0; }
         }
         @keyframes ring-in {
           0%   { transform: scale(.45); opacity: 0; }
