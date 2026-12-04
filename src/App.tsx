@@ -116,7 +116,7 @@ export default function App() {
 
       <motion.div className="scroll-progress" style={{ scaleX: progress }} />
 
-      <Ambient accent={accent} theme={theme} />
+      {introDone && <Ambient accent={accent} theme={theme} />}
 
       <Navbar
         t={t}
