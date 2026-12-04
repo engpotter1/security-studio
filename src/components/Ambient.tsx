@@ -405,6 +405,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         html.light .bg-clip-text.text-transparent {
           background-image: linear-gradient(100deg,#0e7490 10%,#0891b2 40%,#155e75 60%,#0e7490 90%) !important;
         }
+        html.light .mono.bg-black { background-color: rgba(255,255,255,0.92) !important; color: #0e7490 !important; }
 `}</style>
       <div className={`amb-art ${isLight ? "amb-art-light" : "amb-art-dark"}`} />
       <canvas ref={ref} className={`absolute inset-0 ${isLight ? "opacity-[0.3]" : "opacity-[0.55]"}`} />
