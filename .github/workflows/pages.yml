@@ -40,6 +40,10 @@ jobs:
           cat video-b64/desk-*.txt | base64 -d > dist/intro-desktop.mp4
           cat bg-b64/dark.txt | base64 -d > dist/bg-dark.jpg
           cat bg-b64/light-0*.txt | base64 -d > dist/bg-light.jpg
+          cat bg-b64/bg-dark-wide.txt | base64 -d > dist/bg-dark-wide.jpg
+          cat bg-b64/bg-dark-tall.txt | base64 -d > dist/bg-dark-tall.jpg
+          cat bg-b64/bg-light-wide.txt | base64 -d > dist/bg-light-wide.jpg
+          cat bg-b64/bg-light-tall.txt | base64 -d > dist/bg-light-tall.jpg
           ls -la dist/*.mp4 dist/bg-*.jpg
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
