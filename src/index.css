@@ -621,3 +621,14 @@ html.light div.mt-4.flex.flex-wrap.items-center.gap-2.text-\[12px\] {
   background: rgba(255, 255, 255, 0.86);
   box-shadow: 0 8px 22px -14px rgba(15, 23, 42, 0.5);
 }
+/* lab (light): inline pale-white labels on light panels were invisible */
+html.light button.mono.rounded-lg.border[style*="255, 255, 255"] {
+  color: #3a4356 !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+html.light div.ltr span.mono.text-\[12px\].font-bold[style*="255, 255, 255"] {
+  color: #3a4356 !important;
+}
+html.light button[class*="rounded-[9px]"][style*="255, 255, 255"] {
+  color: #3a4356 !important;
+}
