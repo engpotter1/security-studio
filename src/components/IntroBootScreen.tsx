@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 
 const EXIT_MS = 650;
-const DONE_AT = 9200;
+const DONE_AT = 8100;
 /* timeline (ms from mount) */
 const T_BAR_START = 1200;
 const T_FREEZE = 3400; // bar holds at 67%
@@ -112,51 +112,24 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         v: 0.45 + Math.random() * 1.35,
         a: 0.10 + Math.random() * 0.34,
       }));
-      const sparks = Array.from({ length: 30 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 0.5 + Math.random() * 0.9,
-        p: Math.random() * Math.PI * 2,
-        s: 0.005 + Math.random() * 0.014,
-      }));
       let raf = 0;
       const tick = () => {
         const hostile = stageRef.current === "breach";
-        const reveal = stageRef.current === "welcome";
-        ctx.fillStyle = hostile ? "rgba(10,0,0,0.14)" : reveal ? "rgba(0,0,0,0.10)" : "rgba(0,0,0,0.16)";
+        ctx.fillStyle = hostile ? "rgba(10,0,0,0.14)" : "rgba(0,0,0,0.16)";
         ctx.fillRect(0, 0, w, h);
         ctx.font = `${fs}px ui-monospace, monospace`;
         ctx.textAlign = "center";
         for (const d of drops) {
           const ch = RAIN_CHARS[Math.floor(Math.random() * RAIN_CHARS.length)];
-          if (reveal) d.x += (w / 2 - d.x) * 0.004;
-          const a = reveal ? Math.min(0.6, d.a * 2.2) : d.a;
-          ctx.fillStyle = hostile
-            ? `rgba(248,113,113,${Math.min(0.5, d.a + 0.1)})`
-            : `rgba(103,232,249,${a.toFixed(3)})`;
+          ctx.fillStyle = hostile ? `rgba(248,113,113,${Math.min(0.5, d.a + 0.1)})` : `rgba(103,232,249,${d.a})`;
           ctx.fillText(ch, d.x, d.y);
           if (!reduced) {
-            d.y += d.v * fs * (hostile ? 1.7 : reveal ? 1.35 : 1);
+            d.y += d.v * fs * (hostile ? 1.7 : 1);
             if (d.y > h + fs) {
               d.y = -fs;
               d.v = 0.35 + Math.random() * 0.85;
               d.a = 0.10 + Math.random() * 0.24;
             }
-          }
-        }
-        if (reveal) {
-          for (const sp of sparks) {
-            sp.p += sp.s;
-            sp.y -= 0.25;
-            if (sp.y < -10) { sp.y = h + 10; sp.x = Math.random() * w; }
-            const tw = 0.3 + 0.7 * Math.abs(Math.sin(sp.p));
-            const dg = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.r * 4);
-            dg.addColorStop(0, `rgba(200,248,255,${(0.42 * tw).toFixed(3)})`);
-            dg.addColorStop(1, "rgba(34,211,238,0)");
-            ctx.fillStyle = dg;
-            ctx.beginPath();
-            ctx.arc(sp.x, sp.y, sp.r * 4, 0, Math.PI * 2);
-            ctx.fill();
           }
         }
         raf = requestAnimationFrame(tick);
@@ -277,52 +250,9 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           100% { transform: translateX(120%); opacity: 0; }
         }
         /* ---- final reveal ---- */
-        @keyframes halo-breathe {
-          0%, 100% { opacity: .5; transform: translateX(-50%) scale(.9); }
-          50%      { opacity: 1;   transform: translateX(-50%) scale(1.08); }
-        }
-        .welcome-ring {
-          position: absolute; left: 0; top: 0; width: 180px; height: 180px; margin: -90px 0 0 -90px;
-          border-radius: 9999px; border: 2px solid rgba(34,211,238,.8);
-          animation: ring-out 2s cubic-bezier(.15,.7,.3,1) infinite;
-        }
-        @keyframes ring-out {
-          0%   { transform: scale(.32); opacity: 0; border-width: 3px; }
-          16%  { opacity: .95; }
-          100% { transform: scale(2.35); opacity: 0; border-width: 1px; }
-        }
-        .welcome-shine {
-          position: absolute; top: -45%; left: -70%; width: 48%; height: 190%;
-          background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.9) 45%, rgba(255,255,255,0) 72%);
-          filter: blur(7px); mix-blend-mode: screen;
-          animation: shine-sweep 2.8s cubic-bezier(.4,0,.2,1) .4s infinite;
-        }
-        @keyframes shine-sweep {
-          0%   { transform: translateX(-120%) rotate(9deg); opacity: 0; }
-          22%  { opacity: .85; }
-          58%  { transform: translateX(330%) rotate(9deg); opacity: 0; }
-          100% { transform: translateX(330%) rotate(9deg); opacity: 0; }
-        }
-        .welcome-letter {
-          display: inline-block;
-          font-size: clamp(24px, 7.3vw, 42px);
-          font-weight: 800;
-          letter-spacing: .1em;
-          color: #eafdff;
-          text-shadow: 0 0 16px rgba(34,211,238,.9), 0 0 44px rgba(34,211,238,.5);
-          animation: letter-in .6s cubic-bezier(.2,.9,.3,1.35) both;
-        }
-        @keyframes letter-in {
-          0%   { opacity: 0; transform: translateY(16px) scale(1.4); filter: blur(7px); }
-          100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-        }
         @keyframes fade-up {
           0%   { opacity: 0; transform: translateY(9px); }
           100% { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes line-grow {
-          0%   { transform: scaleX(0); opacity: 0; }
-          100% { transform: scaleX(1); opacity: 1; }
         }
         @media (prefers-reduced-motion: reduce) {
           .intro-shake { animation: none !important; }
@@ -336,9 +266,8 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         aria-hidden
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: welcome
-            ? "radial-gradient(62% 46% at 50% 44%, rgba(4,26,42,0.55) 0%, rgba(0,0,0,0.42) 62%, transparent 100%)"
-            : "radial-gradient(52% 42% at 50% 46%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 58%, transparent 100%)",
+          background:
+            "radial-gradient(52% 42% at 50% 46%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 58%, transparent 100%)",
         }}
       />
 
@@ -387,73 +316,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       )}
 
       <div className="absolute inset-0 flex flex-col items-center justify-center px-6" dir="ltr">
-        {welcome ? (
-          <div className="relative flex flex-col items-center" style={{ animation: "welcome-in .6s cubic-bezier(.2,.8,.3,1) both" }}>
-            {/* cyan halo behind the mark */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute left-1/2"
-              style={{
-                top: "-40px",
-                width: "min(92vw, 470px)",
-                height: "min(92vw, 470px)",
-                background:
-                  "radial-gradient(circle, rgba(34,211,238,0.45) 0%, rgba(34,211,238,0.16) 38%, rgba(34,211,238,0) 70%)",
-                animation: "halo-breathe 3.2s ease-in-out infinite",
-              }}
-            />
-            {/* shockwave rings off the logo */}
-            <div aria-hidden className="pointer-events-none absolute" style={{ left: "50%", top: "84px", width: 0, height: 0 }}>
-              <div className="welcome-ring" style={{ animationDelay: "0s" }} />
-              <div className="welcome-ring" style={{ animationDelay: ".3s" }} />
-              <div className="welcome-ring" style={{ animationDelay: ".6s" }} />
-            </div>
-            {/* logo with glow + light sweep */}
-            <div className="relative" style={{ animation: "logo-pop .95s cubic-bezier(.2,.8,.3,1) both" }}>
-              <img
-                src={LOGO_S_TRANSPARENT_URL}
-                alt=""
-                draggable={false}
-                className="h-[168px] w-[168px] object-contain sm:h-[214px] sm:w-[214px]"
-                style={{
-                  filter:
-                    "drop-shadow(0 0 24px rgba(34,211,238,.85)) drop-shadow(0 0 68px rgba(34,211,238,.45))",
-                }}
-              />
-              <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="welcome-shine" />
-              </div>
-            </div>
-            <div className="mt-7 text-center">
-              <div
-                className="mono text-[11px] uppercase"
-                style={{ letterSpacing: "0.5em", color: "rgba(125,240,255,.98)", animation: "fade-up .6s ease .22s both" }}
-              >
-                Welcome to
-              </div>
-              <div className="mt-3 flex items-center justify-center" style={{ fontFamily: "var(--font-display)" }}>
-                {"SHADOW PROTOCOL".split("").map((ch, i) => (
-                  <span key={i} className="welcome-letter" style={{ animationDelay: `${0.42 + i * 0.045}s` }}>
-                    {ch === " " ? "\u00A0" : ch}
-                  </span>
-                ))}
-              </div>
-              <div
-                className="mx-auto mt-5 h-[2px] w-[70%] max-w-[270px]"
-                style={{
-                  background: "linear-gradient(90deg, transparent, rgba(34,211,238,.9), transparent)",
-                  animation: "line-grow .9s ease .95s both",
-                }}
-              />
-              <div
-                className="mono mt-4 text-[10px] uppercase"
-                style={{ letterSpacing: "0.34em", color: "rgba(203,225,245,.96)", animation: "fade-up .7s ease 1.15s both" }}
-              >
-                Cryptographic Training Ground
-              </div>
-            </div>
-          </div>
-        ) : breach ? (
+        {breach ? (
           <div className="flex flex-col items-center text-center" style={{ animation: "breach-in .35s cubic-bezier(.2,.9,.3,1.2) both" }}>
             <svg width="72" height="72" viewBox="0 0 24 24" fill="none" aria-hidden
               style={{ animation: "glitch-jitter .32s linear infinite", filter: "drop-shadow(0 0 14px rgba(248,60,80,.8))" }}>
@@ -488,11 +351,46 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           </div>
         ) : (
           <>
+            {!recover && (
+              <div className="flex flex-col items-center" style={{ animation: "boot-in .65s cubic-bezier(.2,.8,.3,1) both" }}>
+                <div className="relative flex items-center justify-center">
+                  <div
+                    aria-hidden
+                    className="absolute rounded-full"
+                    style={{
+                      width: 148,
+                      height: 148,
+                      border: "1px solid rgba(34,211,238,0.38)",
+                      boxShadow: "inset 0 0 34px rgba(34,211,238,0.16)",
+                    }}
+                  />
+                  <img
+                    src={LOGO_S_TRANSPARENT_URL}
+                    alt=""
+                    draggable={false}
+                    className="h-[104px] w-[104px] object-contain"
+                    style={{ filter: "drop-shadow(0 0 20px rgba(34,211,238,.8))" }}
+                  />
+                </div>
+                <div className="mt-4 text-center" style={{ fontFamily: "var(--font-display)" }}>
+                  <div
+                    className="text-[22px] font-extrabold leading-none"
+                    style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)" }}
+                  >
+                    SHADOW
+                  </div>
+                  <div className="mt-2 text-[12px] font-bold leading-none text-white/90" style={{ letterSpacing: "0.6em" }}>
+                    PROTOCOL
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div
-              className="mono text-[10px] tracking-[0.34em] uppercase"
+              className="mono mt-6 text-[10px] tracking-[0.34em] uppercase"
               style={{ color: recover ? "rgba(110,231,183,0.85)" : "rgba(103,232,249,0.75)", animation: "boot-in .5s ease .2s both" }}
             >
-              Shadow Protocol // System Boot
+              {recover ? "Shadow Protocol // System Boot" : "System Boot // Secure Channel"}
             </div>
 
             {recover ? (
@@ -536,7 +434,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
             <div className="mt-7 w-full max-w-[340px]" style={{ animation: "boot-in .5s ease 1.1s both" }}>
               <div className="mono mb-2 flex items-center justify-between text-[10px] tracking-[0.24em] uppercase"
                 style={{ color: recover ? "rgba(110,231,183,0.9)" : "rgba(103,232,249,0.85)" }}>
-                <span>{recover ? "Restoring System" : "System Loading"}</span>
+                <span>{pct >= 100 ? "System Ready" : recover ? "Restoring System" : "System Loading"}</span>
                 <span>{pct}%</span>
               </div>
               <div className="h-[6px] w-full overflow-hidden rounded-full border border-cyan-400/30 bg-cyan-950/60">
