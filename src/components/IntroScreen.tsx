@@ -301,7 +301,8 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
 
       /* ---------- scene 4: console zoom (fills the screen) ---------- */
       const drawConsole = (lt: number) => {
-        const z = Math.max(340, 3400 - lt * 4200); // fly at the screen
+        const zEnd = -0.55 * F; // screen grows to fill most of the viewport
+        const z = 3400 - (lt / 1.7) * (3400 - zEnd); // fly at the screen
         const [sx0, sy0, ss] = proj(-w * 0.16, -h * 0.17, z);
         const [sx1, sy1] = proj(w * 0.16, h * 0.13, z);
         // glow halo
@@ -324,7 +325,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           "> ACCESS GRANTED",
         ];
         ctx.textAlign = "left";
-        const fs2 = Math.max(7, 26 * ss);
+        const fs2 = Math.max(7, (sx1 - sx0) / 24);
         ctx.font = `${fs2}px ui-monospace, monospace`;
         const shown = Math.min(lines.length, Math.floor(lt * 3.2) + 1);
         for (let i = 0; i < shown; i++) {
