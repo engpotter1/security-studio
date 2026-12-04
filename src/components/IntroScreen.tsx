@@ -10,6 +10,7 @@ const EXIT_MS = 650;
 /* INTRO SWITCH: "video" = cinematic clip (default). "boot" = coded boot/breach intro.
    Flip this one value and commit; the mirror rebuilds in about a minute. */
 const INTRO_MODE: "video" | "boot" = "video";
+const VIDEO_SRC_PHONE = "intro-phone.mp4";
 const VIDEO_SRC_DESKTOP = "intro-desktop.mp4";
 const LOGO_AT = 9600; // show logo reveal if onEnded hasn't fired
 const DONE_AT = 11800; // hard auto-enter
@@ -20,8 +21,10 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
   const [gone, setGone] = useState(false);
   const [logoPhase, setLogoPhase] = useState(false);
   const [videoDead, setVideoDead] = useState(false);
+  const [src, setSrc] = useState<string>("");
   const doneRef = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const triedRef = useRef<string[]>([]);
 
   const finish = () => {
     if (doneRef.current) return;
@@ -43,15 +46,38 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // if autoplay is blocked or the file 404s, fall back to the coded intro
+  // pick the rendition for this orientation ourselves (media-query source
+  // selection is unreliable across browsers), then nudge playback along
+  useEffect(() => {
+    const portrait = window.matchMedia("(orientation: portrait)").matches;
+    setSrc(portrait ? VIDEO_SRC_PHONE : VIDEO_SRC_DESKTOP);
+  }, []);
+
   useEffect(() => {
     const v = videoRef.current;
-    if (!v) return;
-    const p = v.play();
-    if (p && typeof p.catch === "function") {
-      p.catch(() => setVideoDead(true));
+    if (!v || !src) return;
+    triedRef.current.push(src);
+    const tryPlay = () => {
+      const p = v.play();
+      if (p && typeof p.catch === "function") {
+        // a rejection here is often just an interrupted load: retry once
+        p.catch(() => setTimeout(() => { v.play().catch(() => {}); }, 700));
+      }
+    };
+    tryPlay();
+    v.addEventListener("loadeddata", tryPlay);
+    return () => v.removeEventListener("loadeddata", tryPlay);
+  }, [src]);
+
+  // a real media error: try the other rendition once, then fall back to boot
+  const onVideoError = () => {
+    const other = src === VIDEO_SRC_PHONE ? VIDEO_SRC_DESKTOP : VIDEO_SRC_PHONE;
+    if (!triedRef.current.includes(other)) {
+      setSrc(other);
+      return;
     }
-  }, [videoDead]);
+    setVideoDead(true);
+  };
 
   if (INTRO_MODE === "boot" || videoDead) return <IntroBootScreen onDone={onDone} />;
 
@@ -90,19 +116,17 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       <div className="absolute inset-0">
         <video
           ref={videoRef}
+          src={src || undefined}
           muted
           playsInline
           autoPlay
           preload="auto"
           disablePictureInPicture
           onEnded={() => setLogoPhase(true)}
-          onError={() => setVideoDead(true)}
+          onError={onVideoError}
           className="absolute inset-0 h-full w-full object-cover"
           style={{ opacity: logoPhase ? 0.25 : 1, transition: "opacity .6s ease", objectPosition: "50% 50%" }}
-        >
-          <source src="intro-phone.mp4" type="video/mp4" media="(orientation: portrait)" />
-          <source src={VIDEO_SRC_DESKTOP} type="video/mp4" />
-        </video>
+        />
       </div>
 
       {logoPhase && (
