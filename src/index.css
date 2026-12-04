@@ -705,3 +705,20 @@ body:not([dir="rtl"]) [style*="--font-display"] {
   letter-spacing: 0.01em;
 }
 body:not([dir="rtl"]) .mono, body:not([dir="rtl"]) pre, body:not([dir="rtl"]) code { font-style: normal; }
+
+/* Field labels: stylish font, readable size (tools and lab screens only) */
+.lbl-fx, .section-label {
+  font-family: var(--font-display) !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: 0.02em !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+}
+body[dir="rtl"] .lbl-fx, body[dir="rtl"] .section-label {
+  font-family: var(--font-arabic-display) !important;
+  font-style: normal !important;
+  letter-spacing: 0 !important;
+  font-size: 16px !important;
+}
