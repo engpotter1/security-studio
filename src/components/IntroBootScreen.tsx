@@ -55,8 +55,7 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
                 key={`${li}-${ci}-${done ? "d" : "b"}`}
                 style={{
                   display: "inline-block",
-                  width: isSpace ? "0.34em" : /[MW]/.test(ch) ? "0.9em" : "0.66em",
-                  textAlign: "center",
+                  width: isSpace ? "0.3em" : undefined,
                   overflow: "visible",
                   animation: done ? "flip-decode .34s cubic-bezier(.2,.8,.3,1) both" : undefined,
                   color: done ? undefined : "rgba(103,232,249,0.55)",
@@ -733,7 +732,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
               </h1>
             ) : (
               <h1
-                className="mt-2 max-w-full text-center text-[24px] font-extrabold leading-[1.25] tracking-[0.02em] sm:text-[40px]"
+                className="mt-2 max-w-full text-center text-[24px] font-extrabold leading-[1.25] tracking-[0.05em] sm:text-[40px]"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 <span style={{ color: "#22d3ee", textShadow: "0 0 24px rgba(34,211,238,.55)" }}>
