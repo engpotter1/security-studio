@@ -383,8 +383,8 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
             background-size: contain;
             background-repeat: no-repeat;
             background-position: 50% 42%;
-            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-            mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+            -webkit-mask-image: linear-gradient(180deg, transparent 18%, #000 33%, #000 52%, transparent 68%);
+            mask-image: linear-gradient(180deg, transparent 18%, #000 33%, #000 52%, transparent 68%);
           }
         }
       `}</style>
@@ -410,7 +410,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         className="absolute inset-0"
         style={{
           background: isLight
-            ? "linear-gradient(180deg, rgba(248,251,255,0.86) 0%, rgba(246,250,255,0.72) 20%, rgba(240,247,254,0.34) 40%, rgba(236,245,253,0.26) 58%, rgba(232,241,252,0.46) 78%, rgba(230,240,252,0.62) 100%)"
+            ? "linear-gradient(180deg, rgba(248,251,255,0.88) 0%, rgba(246,250,255,0.80) 22%, rgba(240,247,254,0.52) 40%, rgba(236,245,253,0.30) 60%, rgba(232,241,252,0.46) 78%, rgba(230,240,252,0.62) 100%)"
             : "linear-gradient(180deg, rgba(4,5,9,0.36) 0%, rgba(4,5,9,0.30) 24%, rgba(4,5,9,0.20) 46%, rgba(4,5,9,0.34) 66%, rgba(4,5,9,0.62) 100%)",
         }}
       />
