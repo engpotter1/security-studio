@@ -73,30 +73,14 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
   );
 }
 
-/* Opening beat: the S materialises out of digital dust, a holographic ring draws
-   itself around it, then SHADOW PROTOCOL resolves letter by letter under a light sweep. */
+/* Opening beat: a holographic ring draws itself, an impact flash blooms at its
+   centre, the S materialises out of that flash, then SHADOW PROTOCOL resolves
+   letter by letter under a light sweep. */
 function LogoBeat() {
   const LOGO = LOGO_S_TRANSPARENT_URL;
-  const HAND =
-    "M0 0 C6 -4 14 -5 22 -4 L52 2 C60 -2 72 -2 80 2 L96 6 C106 10 112 20 112 32 L112 66 C112 78 104 86 92 86 L58 80 C40 76 26 62 18 46 C10 32 4 14 0 0 Z";
-  const hand = (
-    <g fill="rgba(34,211,238,0.06)" stroke="#7fe9ff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M100 -16 C160 -26 240 -38 340 -50 L346 74 C246 62 166 50 104 46 Z" fill="rgba(34,211,238,0.04)" strokeOpacity="0.55" />
-      <path d="M44 -16 C62 -22 82 -16 92 -2 C99 9 95 26 80 34 C62 43 42 38 32 24 C24 13 28 0 44 -16 Z" />
-      <rect x="2" y="-9" width="58" height="12" rx="6" transform="rotate(-2 31 -3)" />
-      <rect x="12" y="-25" width="56" height="12" rx="6" transform="rotate(-6 40 -19)" />
-      <rect x="22" y="-39" width="52" height="11" rx="5.5" transform="rotate(-10 48 -33)" />
-      <rect x="36" y="-51" width="42" height="10" rx="5" transform="rotate(-14 57 -46)" />
-      <path d="M62 6 C76 10 88 20 92 32" stroke="#7fe9ff" strokeWidth="7" fill="none" />
-      <path d="M34 6 C48 10 58 18 62 30" stroke="#22d3ee" strokeWidth="1.6" strokeOpacity="0.55" fill="none" />
-    </g>
-  );
   return (
     <div className="flex flex-col items-center">
       <style>{`
-        @keyframes hb-hand-top{0%{transform:translate3d(40px,-340px,0) rotate(13deg);opacity:0}22%{opacity:.95}100%{transform:translate3d(0,0,0) rotate(0);opacity:1}}
-        @keyframes hb-hand-bot{0%{transform:translate3d(-40px,340px,0) rotate(13deg);opacity:0}22%{opacity:.95}100%{transform:translate3d(0,0,0) rotate(0);opacity:1}}
-        @keyframes hb-hand-out{to{opacity:0}}
         @keyframes hb-ring{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
         @keyframes hb-flash{0%{opacity:0;transform:scale(.15)}14%{opacity:1}55%{opacity:.5}100%{opacity:0;transform:scale(3)}}
         @keyframes hb-shock{0%{opacity:0;transform:scale(.4)}20%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
@@ -110,44 +94,6 @@ function LogoBeat() {
           <circle cx="120" cy="120" r="84" fill="none" stroke="rgba(34,211,238,0.22)" strokeWidth="1" strokeDasharray="3 10" style={{ animation: "hb-ring 1.9s ease-out .25s both" }} />
         </svg>
 
-        <svg aria-hidden className="absolute inset-0" width={240} height={240} viewBox="0 0 240 240" style={{ overflow: "visible" }}>
-          <defs>
-            <linearGradient id="hb-hg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#eafcff" />
-              <stop offset="100%" stopColor="#22d3ee" />
-            </linearGradient>
-            <filter id="hb-glow" x="-70%" y="-70%" width="240%" height="240%">
-              <feGaussianBlur stdDeviation="3" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <g filter="url(#hb-glow)">
-            <g transform="translate(120 120) rotate(-52) scale(0.7)">
-              <g
-                style={{
-                  transformOrigin: "0px 0px",
-                  animation: "hb-hand-top 1.55s cubic-bezier(.22,.86,.26,1) 0s both, hb-hand-out .55s ease 1.5s both",
-                }}
-              >
-                {hand}
-              </g>
-            </g>
-            <g transform="translate(120 120) rotate(128) scale(0.7)">
-              <g
-                style={{
-                  transformOrigin: "0px 0px",
-                  animation: "hb-hand-bot 1.55s cubic-bezier(.22,.86,.26,1) 0s both, hb-hand-out .55s ease 1.5s both",
-                }}
-              >
-                {hand}
-              </g>
-            </g>
-          </g>
-        </svg>
-
         <div
           aria-hidden
           className="absolute rounded-full"
@@ -155,16 +101,16 @@ function LogoBeat() {
             width: 240,
             height: 240,
             background: "radial-gradient(circle, #ffffff 0%, rgba(190,246,255,0.9) 20%, rgba(34,211,238,0.35) 45%, transparent 70%)",
-            animation: "hb-flash 1.1s ease-out 1.5s both",
+            animation: "hb-flash 1.15s ease-out 0.85s both",
           }}
         />
         <div
           aria-hidden
           className="absolute rounded-full"
-          style={{ width: 200, height: 200, border: "2px solid rgba(230,252,255,0.85)", animation: "hb-shock 1.2s ease-out 1.5s both" }}
+          style={{ width: 200, height: 200, border: "2px solid rgba(230,252,255,0.85)", animation: "hb-shock 1.25s ease-out 0.85s both" }}
         />
 
-        <div className="relative" style={{ width: 136, height: 136, animation: "hb-s 1.3s cubic-bezier(.2,.8,.25,1) 1.75s both" }}>
+        <div className="relative" style={{ width: 136, height: 136, animation: "hb-s 1.35s cubic-bezier(.2,.8,.25,1) 1.1s both" }}>
           <img src={LOGO} alt="" draggable={false} className="h-full w-full object-contain" />
         </div>
       </div>
@@ -172,14 +118,14 @@ function LogoBeat() {
       <div className="relative mt-9 text-center" style={{ fontFamily: "var(--font-display)" }}>
         <div className="text-[22px] font-extrabold leading-none" style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)" }}>
           {"SHADOW".split("").map((c, i) => (
-            <span key={i} style={{ display: "inline-block", animation: `hb-l .6s cubic-bezier(.2,.85,.25,1) ${(2.0 + i * 0.06).toFixed(2)}s both` }}>
+            <span key={i} style={{ display: "inline-block", animation: `hb-l .6s cubic-bezier(.2,.85,.25,1) ${(1.45 + i * 0.06).toFixed(2)}s both` }}>
               {c}
             </span>
           ))}
         </div>
         <div className="mt-2 text-[12px] font-bold leading-none text-white/90" style={{ letterSpacing: "0.6em" }}>
           {"PROTOCOL".split("").map((c, i) => (
-            <span key={i} style={{ display: "inline-block", animation: `hb-l .6s cubic-bezier(.2,.85,.25,1) ${(2.35 + i * 0.05).toFixed(2)}s both` }}>
+            <span key={i} style={{ display: "inline-block", animation: `hb-l .6s cubic-bezier(.2,.85,.25,1) ${(1.8 + i * 0.05).toFixed(2)}s both` }}>
               {c}
             </span>
           ))}
@@ -191,7 +137,7 @@ function LogoBeat() {
             background: "linear-gradient(105deg, transparent 42%, rgba(255,255,255,0.7) 50%, transparent 58%)",
             backgroundSize: "250% 100%",
             mixBlendMode: "screen",
-            animation: "light-sweep 1.1s ease 3.0s both",
+            animation: "light-sweep 1.1s ease 2.5s both",
           }}
         />
       </div>
