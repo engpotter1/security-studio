@@ -405,34 +405,16 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         }
         .amb-art {
           position: absolute;
-          inset: -9%;
+          inset: 0;
           background-position: center center;
           background-repeat: no-repeat;
           background-size: cover;
-          animation: amb-bg-drift 34s ease-in-out infinite;
-          will-change: transform;
-          transform: translateZ(0);
         }
-        .amb-art-dark { background-image: url("bg-dark-wide.jpg?v=4"); filter: saturate(1.06) contrast(1.04); }
-        .amb-art-light { background-image: url("bg-light-wide.jpg?v=4"); filter: saturate(0.55) contrast(0.88) brightness(0.74) sepia(0.05); }
+        .amb-art-dark { background-image: url("bg-dark-wide.jpg?v=4"); }
+        .amb-art-light { background-image: url("bg-light-wide.jpg?v=4"); }
         @media (max-aspect-ratio: 1/1) {
-          .amb-art-dark { background-image: url("bg-dark-tall.jpg?v=4"); filter: saturate(1.06) contrast(1.04); }
-          /* light portrait: show the whole artwork instead of cropping it, and fade its top edge into the page */
-          .amb-art-light {
-            background-image: url("bg-light-tall.jpg?v=4");
-            background-size: 100% auto;
-            background-position: center bottom;
-            background-repeat: no-repeat;
-            background-color: #c9d0d8;
-            filter: saturate(0.55) contrast(0.88) brightness(0.76) sepia(0.05);
-            animation: none;
-            -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 120px, rgba(0,0,0,1) 300px);
-            mask-image: linear-gradient(180deg, rgba(0,0,0,0) 120px, rgba(0,0,0,1) 300px);
-          }
-          /* lighter veil on phones so the artwork keeps its contrast behind the hero copy */
-          .amb-veil-light {
-            background: linear-gradient(180deg, rgba(206,211,217,0.58) 0%, rgba(204,210,216,0.38) 16%, rgba(200,207,214,0.22) 34%, rgba(198,205,213,0.16) 52%, rgba(194,202,211,0.24) 74%, rgba(190,199,209,0.36) 100%) !important;
-          }
+          .amb-art-dark { background-image: url("bg-dark-tall.jpg?v=4"); }
+          .amb-art-light { background-image: url("bg-light-tall.jpg?v=4"); }
         }
               /* light-mode polish: readable panels, scrollbars and gradient headings */
         html.light ::-webkit-scrollbar-thumb { background: rgba(11,37,64,0.25) !important; }
@@ -449,22 +431,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         html.light .mono.bg-black { background-color: rgba(222,227,232,0.94) !important; color: #0e7490 !important; }
 `}</style>
       <div className={`amb-art ${isLight ? "amb-art-light" : "amb-art-dark"}`} />
-      <canvas ref={ref} className={`absolute inset-0 ${isLight ? "opacity-[0.14]" : "opacity-[0.55]"}`} />
-      {/* drifting scan line */}
-      <div
-        className="anim-scanline absolute inset-x-0 h-[3px] opacity-40"
-        style={{ background: "linear-gradient(90deg, transparent, rgba(103,232,249,0.8) 50%, transparent)" }}
-      />
-      {/* readability veil: keeps text contrast high over the scene */}
-      <div
-        className={`absolute inset-0 ${isLight ? "amb-veil-light" : "amb-veil-dark"}`}
-        style={{
-          background: isLight
-            ? "linear-gradient(180deg, rgba(206,211,217,0.70) 0%, rgba(204,210,216,0.54) 18%, rgba(200,207,214,0.40) 40%, rgba(198,205,213,0.36) 60%, rgba(194,202,211,0.52) 82%, rgba(190,199,209,0.64) 100%)"
-            : "linear-gradient(180deg, rgba(4,5,9,0.36) 0%, rgba(4,5,9,0.30) 24%, rgba(4,5,9,0.20) 46%, rgba(4,5,9,0.34) 66%, rgba(4,5,9,0.62) 100%)",
-        }}
-      />
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#22D3EE]/45 to-transparent" />
-    </div>
+      <canvas ref={ref} className={`absolute inset-0 ${"opacity-[0.05]"}`} />
+          </div>
   );
 }
