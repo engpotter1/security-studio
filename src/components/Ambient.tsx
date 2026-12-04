@@ -392,7 +392,22 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
         .amb-art-light { background-image: url("bg-light-wide.jpg?v=3"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
         @media (max-aspect-ratio: 1/1) {
           .amb-art-dark { background-image: url("bg-dark-tall.jpg?v=3"); filter: saturate(1.06) contrast(1.04); }
-          .amb-art-light { background-image: url("bg-light-tall.jpg?v=3"); filter: saturate(1.4) contrast(1.16) brightness(0.99); }
+          /* light portrait: show the whole artwork instead of cropping it, and fade its top edge into the page */
+          .amb-art-light {
+            background-image: url("bg-light-tall.jpg?v=3");
+            background-size: 100% auto;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            background-color: #eef6ff;
+            filter: saturate(1.5) contrast(1.22);
+            animation: none;
+            -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 120px, rgba(0,0,0,1) 300px);
+            mask-image: linear-gradient(180deg, rgba(0,0,0,0) 120px, rgba(0,0,0,1) 300px);
+          }
+          /* lighter veil on phones so the artwork keeps its contrast behind the hero copy */
+          .amb-veil-light {
+            background: linear-gradient(180deg, rgba(252,253,255,0.55) 0%, rgba(250,252,255,0.30) 16%, rgba(248,252,255,0.10) 34%, rgba(246,251,255,0.03) 52%, rgba(243,249,255,0.08) 74%, rgba(238,246,254,0.22) 100%) !important;
+          }
         }
               /* light-mode polish: readable panels, scrollbars and gradient headings */
         html.light ::-webkit-scrollbar-thumb { background: rgba(11,37,64,0.25) !important; }
@@ -417,7 +432,7 @@ export default function Ambient({ accent = "#22d3ee", theme = "dark" }: { accent
       />
       {/* readability veil: keeps text contrast high over the scene */}
       <div
-        className="absolute inset-0"
+        className={`absolute inset-0 ${isLight ? "amb-veil-light" : "amb-veil-dark"}`}
         style={{
           background: isLight
             ? "linear-gradient(180deg, rgba(252,253,255,0.66) 0%, rgba(250,252,255,0.44) 18%, rgba(247,251,255,0.20) 40%, rgba(245,250,255,0.14) 60%, rgba(241,247,254,0.38) 82%, rgba(237,245,253,0.52) 100%)"
