@@ -55,9 +55,9 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
                 key={`${li}-${ci}-${done ? "d" : "b"}`}
                 style={{
                   display: "inline-block",
-                  width: isSpace ? "0.34em" : "0.62em",
+                  width: isSpace ? "0.34em" : /[MW]/.test(ch) ? "0.9em" : "0.66em",
                   textAlign: "center",
-                  overflow: "hidden",
+                  overflow: "visible",
                   animation: done ? "flip-decode .34s cubic-bezier(.2,.8,.3,1) both" : undefined,
                   color: done ? undefined : "rgba(103,232,249,0.55)",
                   textShadow: done ? undefined : "0 0 10px rgba(34,211,238,0.45)",
