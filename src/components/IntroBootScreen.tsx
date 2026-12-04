@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { LOGO_S_TRANSPARENT_URL } from "../assets-logo-intro";
 
 const EXIT_MS = 650;
-const DONE_AT = 9600;
+const DONE_AT = 10800;
 /* timeline (ms from mount) */
-const T_TEXT = 2400; // logo plays alone first
-const T_BAR_START = 3800;
-const T_FREEZE = 5400; // bar holds at 67%
-const T_RECOVER = 7500; // breach ends, recovery message
-const T_RESUME = 8300; // bar resumes
-const T_FULL = 9000; // bar hits 100%
+const T_FLOOD = 2400; // logo + wordmark beat ends, binary pours down
+const T_TEXT = 3700; // title page: binary phrase, then decode
+const T_BAR_START = 5400;
+const T_FREEZE = 6900; // bar holds at 67%
+const T_RECOVER = 8900; // breach ends, recovery message
+const T_RESUME = 9700; // bar resumes
+const T_FULL = 10400; // bar hits 100%
 const FREEZE_PCT = 67;
 
 const LOGS = [
@@ -26,49 +27,86 @@ const LOGS = [
 ];
 const RAIN_CHARS = "01{}[]<>/#$%&*+=01";
 
-/* Binary -> letter decode: the phrase first shows as 0/1 noise, then each
-   character flips up into its real letter, left to right. */
-function DecodeText({ text, startMs = 0, scrambleMs = 520, stepMs = 26 }: { text: string; startMs?: number; scrambleMs?: number; stepMs?: number }) {
+/* Binary -> letter decode. The phrase first sits as 0/1 noise, then each
+   character flips up into its real letter, one at a time, left to right. */
+function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]; scrambleMs?: number; stepMs?: number }) {
+  const total = lines.reduce((n, l) => n + l.length, 0);
   const [resolved, setResolved] = useState(0);
   const [tick, setTick] = useState(0);
   useEffect(() => {
-    const iv = window.setInterval(() => setTick((t) => t + 1), 90);
+    const iv = window.setInterval(() => setTick((t) => t + 1), 110);
     const timers: number[] = [];
-    for (let i = 1; i <= text.length; i++) {
-      timers.push(window.setTimeout(() => setResolved(i), startMs + scrambleMs + i * stepMs));
+    for (let i = 1; i <= total; i++) {
+      timers.push(window.setTimeout(() => setResolved(i), scrambleMs + i * stepMs));
     }
     return () => {
       window.clearInterval(iv);
       timers.forEach((t) => window.clearTimeout(t));
     };
-  }, [text, startMs, scrambleMs, stepMs]);
+  }, [total, scrambleMs, stepMs]);
+  let idx = 0;
   return (
-    <span aria-label={text} style={{ display: "inline-block" }}>
-      {text.split("").map((ch, i) => {
-        const done = i < resolved;
-        const isSpace = ch === " ";
-        const glyph = done || isSpace ? ch : (i + tick) % 3 === 0 ? "1" : "0";
-        return (
-          <span
-            key={`${i}-${done ? "d" : "b"}`}
-            aria-hidden={!done}
+    <>
+      {lines.map((line, li) => (
+        <div key={li} style={{ whiteSpace: "nowrap" }}>
+          {line.split("").map((ch, ci) => {
+            const my = idx++;
+            const done = my < resolved;
+            const isSpace = ch === " ";
+            const glyph = done || isSpace ? ch : (my + tick) % 3 === 0 ? "1" : "0";
+            return (
+              <span
+                key={`${li}-${ci}-${done ? "d" : "b"}`}
+                style={{
+                  display: "inline-block",
+                  width: isSpace ? "0.34em" : "0.62em",
+                  textAlign: "center",
+                  overflow: "hidden",
+                  animation: done ? "flip-decode .34s cubic-bezier(.2,.8,.3,1) both" : undefined,
+                  color: done ? undefined : "rgba(103,232,249,0.55)",
+                  textShadow: done ? undefined : "0 0 10px rgba(34,211,238,0.45)",
+                }}
+              >
+                {glyph}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+    </>
+  );
+}
+
+/* A wall of 0s and 1s pouring in from the top until the screen is full. */
+function BinaryFlood() {
+  const rows = 40;
+  const cols = 30;
+  const seed = useRef(Math.floor(Math.random() * 97)).current;
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-0 z-20 overflow-hidden"
+      style={{ background: "#000", animation: "flood-out .28s ease 1.06s both" }}
+    >
+      <div className="absolute inset-0 flex flex-col justify-between px-1 py-0.5">
+        {Array.from({ length: rows }).map((_, r) => (
+          <div
+            key={r}
+            className="mono whitespace-nowrap"
             style={{
-              display: "inline-block",
-              width: isSpace ? "0.34em" : "0.62em",
-              textAlign: "center",
-              overflow: "hidden",
-              animation: done
-                ? `flip-decode .34s cubic-bezier(.2,.8,.3,1) ${i * 0.012}s both`
-                : undefined,
-              color: done ? undefined : "rgba(103,232,249,0.5)",
-              textShadow: done ? undefined : "0 0 10px rgba(34,211,238,0.45)",
+              fontSize: 11,
+              letterSpacing: "0.14em",
+              color: r % 6 === 0 ? "rgba(103,232,249,0.9)" : "rgba(34,211,238,0.45)",
+              animation: `flood-row .4s cubic-bezier(.2,.8,.3,1) ${(r * 0.018).toFixed(3)}s both`,
             }}
           >
-            {glyph}
-          </span>
-        );
-      })}
-    </span>
+            {Array.from({ length: cols })
+              .map((_, c) => ((r * 31 + c * 17 + seed) % 3 === 0 ? "1" : "0"))
+              .join("")}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -79,6 +117,8 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
   const [gone, setGone] = useState(false);
   const [pct, setPct] = useState(0);
   const [textIn, setTextIn] = useState(false);
+  const [bootPhase, setBootPhase] = useState<"logo" | "flood" | "title">("logo");
+  const bootPhaseRef = useRef<"logo" | "flood" | "title">("logo");
   const [stage, setStage] = useState<Stage>("boot");
   const doneRef = useRef(false);
   const textInRef = useRef(false);
@@ -128,6 +168,11 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
       } else {
         p = 100;
         setStageBoth("welcome");
+      }
+      const ph: "logo" | "flood" | "title" = t < T_FLOOD ? "logo" : t < T_TEXT ? "flood" : "title";
+      if (bootPhaseRef.current !== ph) {
+        bootPhaseRef.current = ph;
+        setBootPhase(ph);
       }
       if (!textInRef.current && t >= T_TEXT) {
         textInRef.current = true;
@@ -308,6 +353,14 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           0%   { opacity: 0; transform: translateY(9px); }
           100% { opacity: 1; transform: translateY(0); }
         }
+        @keyframes flood-row {
+          0%   { opacity: 0; transform: translateY(-16px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes flood-out {
+          0%   { opacity: 1; }
+          100% { opacity: 0; }
+        }
         @keyframes flip-decode {
           0%   { opacity: 0; transform: rotateX(-90deg) translateY(-3px); }
           60%  { opacity: 1; }
@@ -387,6 +440,8 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
         </div>
       )}
 
+      {bootPhase === "flood" && <BinaryFlood />}
+
       <div className="absolute inset-0 flex flex-col items-center justify-center px-6" dir="ltr" style={{ color: "#eaf6ff" }}>
         {breach ? (
           <div className="flex flex-col items-center text-center" style={{ animation: "breach-in .35s cubic-bezier(.2,.9,.3,1.2) both" }}>
@@ -423,7 +478,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
           </div>
         ) : (
           <>
-            {!recover && (
+            {bootPhase === "logo" && (
               <div className="flex flex-col items-center" style={{ animation: "boot-in .65s cubic-bezier(.2,.8,.3,1) both" }}>
                 <div className="relative flex items-center justify-center" style={{ width: 184, height: 184 }}>
                   <div
@@ -444,6 +499,20 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                     />
                   </div>
                 </div>
+                <div className="mt-9 text-center" style={{ fontFamily: "var(--font-display)" }}>
+                  <div
+                    className="text-[22px] font-extrabold leading-none"
+                    style={{ letterSpacing: "0.2em", color: "#22d3ee", textShadow: "0 0 18px rgba(34,211,238,.65)", animation: "fade-up .7s ease .55s both" }}
+                  >
+                    SHADOW
+                  </div>
+                  <div
+                    className="mt-2 text-[12px] font-bold leading-none text-white/90"
+                    style={{ letterSpacing: "0.6em", animation: "fade-up .7s ease .75s both" }}
+                  >
+                    PROTOCOL
+                  </div>
+                </div>
               </div>
             )}
 
@@ -460,15 +529,14 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
               </h1>
             ) : (
               <h1
-                className="mt-8 text-center text-[30px] font-extrabold leading-[1.15] tracking-[0.06em] sm:text-[44px]"
+                className="mt-2 max-w-full text-center text-[24px] font-extrabold leading-[1.25] tracking-[0.02em] sm:text-[40px]"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 <span style={{ color: "#22d3ee", textShadow: "0 0 24px rgba(34,211,238,.55)" }}>
-                  <DecodeText text="INITIALIZING" startMs={0} />
+                  <DecodeBlock lines={["INITIALIZING"]} />
                 </span>
-                <br />
                 <span style={{ color: "#ffffff", textShadow: "0 0 22px rgba(255,255,255,.28)" }}>
-                  <DecodeText text="SECURITY SYSTEM" startMs={200} />
+                  <DecodeBlock lines={["SECURITY SYSTEM"]} scrambleMs={700 + 12 * 40} />
                 </span>
               </h1>
             )}
@@ -480,7 +548,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
                     key={i}
                     style={{
                       color: i === LOGS.length - 1 ? "rgba(110,231,183,0.95)" : "rgba(103,232,249,0.8)",
-                      animation: `boot-in .45s ease ${1.15 + i * 0.11}s both`,
+                      animation: `boot-in .45s ease ${1.85 + i * 0.09}s both`,
                     }}
                   >
                     {line}
@@ -489,7 +557,7 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
               </div>
             )}
 
-            <div className="mt-7 w-full max-w-[340px]" style={{ animation: "boot-in .55s ease 1.25s both" }}>
+            <div className="mt-7 w-full max-w-[340px]" style={{ animation: "boot-in .55s ease 1.95s both" }}>
               <div className="mono mb-2 flex items-center justify-between text-[10px] tracking-[0.24em] uppercase"
                 style={{ color: recover ? "rgba(110,231,183,0.9)" : "rgba(103,232,249,0.85)" }}>
                 <span>{pct >= 100 ? "System Ready" : recover ? "Restoring System" : "System Loading"}</span>
