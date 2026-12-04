@@ -35,7 +35,7 @@ export default function HistoryProsCons({ meta, lang }: { meta: AlgorithmMeta; l
           { key: "cons", icon: ThumbsDown, color: "#FF5D73", label: L.cons, en: cons, ar: x.cons, mark: "✗" },
         ]).map((b, bi) => (
           <motion.div key={b.key} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.08 * (bi + 1) }}
-            className="rounded-2xl border p-5" style={{ borderColor: `${b.color}40`, background: `${b.color}0d` }}>
+            className="dense-card rounded-2xl border p-5" style={{ borderColor: `${b.color}55`, ["--tint" as string]: `${b.color}1a` }}>
             <h3 className="mb-2 flex items-center gap-2 text-[14px] font-bold" style={{ color: b.color }}><b.icon size={15} /> {b.label}</h3>
             {lang === "en" && (
               <ul className="space-y-1.5">
