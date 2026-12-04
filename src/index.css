@@ -581,3 +581,24 @@ html.light .on-dark .text-white\/45 { color: rgba(255, 255, 255, 0.5) !important
 .anim-scanline { animation: scanlineY 8s linear infinite; will-change: transform, opacity; }
 @keyframes sweepX { 0% { transform: translateX(-130%) skewX(-14deg); opacity: 0; } 18% { opacity: .9; } 62% { opacity: .9; } 100% { transform: translateX(230%) skewX(-14deg); opacity: 0; } }
 .anim-lightsweep { animation: sweepX 9s ease-in-out infinite; will-change: transform, opacity; }
+/* ---------- light mode: readability over the ambient art (phones) ---------- */
+@media (max-width: 640px) {
+  html.light p.light\:text-slate-600,
+  html.light p.light\:text-slate-500 {
+    text-shadow: 0 0 8px rgba(255, 255, 255, 1), 0 0 20px rgba(255, 255, 255, 0.95),
+      0 1px 1px rgba(255, 255, 255, 0.9);
+  }
+  html.light .mt-16 > .flex.items-center.justify-center.gap-3 {
+    width: fit-content;
+    margin-inline: auto;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 8px 22px -14px rgba(15, 23, 42, 0.5);
+  }
+}
+
+/* member portraits keep a dark scrim in both themes: the name stays white */
+html.light .about-card > .absolute.inset-x-0.bottom-0 .text-white {
+  color: #ffffff !important;
+}
