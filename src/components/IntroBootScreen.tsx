@@ -144,7 +144,8 @@ export default function IntroScreen({ onDone }: { onDone: () => void }) {
   }, []);
 
   const breach = stage === "breach";
-  const recover = stage === "recover";
+  // keep the recovery layout mounted through 100% so nothing remounts and re-runs its entrance
+  const recover = stage === "recover" || stage === "welcome";
   const welcome = stage === "welcome";
 
   return (
