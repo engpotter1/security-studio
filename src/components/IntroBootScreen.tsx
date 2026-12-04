@@ -130,16 +130,6 @@ function LogoBeat() {
             </span>
           ))}
         </div>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background: "linear-gradient(105deg, transparent 42%, rgba(255,255,255,0.7) 50%, transparent 58%)",
-            backgroundSize: "250% 100%",
-            mixBlendMode: "screen",
-            animation: "light-sweep 1.1s ease 2.5s both",
-          }}
-        />
       </div>
     </div>
   );
