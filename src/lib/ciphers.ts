@@ -16,7 +16,8 @@ export type AlgorithmId =
   | "affine"
   | "hill"
   | "xor"
-  | "sha256";
+  | "sha256"
+  | "jefferson";
 
 export type TraceStep = {
   idx: number;
@@ -677,6 +678,68 @@ export function sha256BruteForce(target: string, maxLen = 3) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Jefferson disk / wheel cipher (Bazeries-style cylinder)             */
+/* 20 disks, each a fixed scrambled alphabet. The keyword picks the    */
+/* disk order; encryption reads 7 positions forward on the disk.       */
+/* ------------------------------------------------------------------ */
+const JEFFERSON_DISK_COUNT = 20;
+const JEFFERSON_OFFSET = 7;
+
+function seededShuffle(seed: number): string[] {
+  const arr = ALPHABET.split("");
+  let s = seed * 2654435761 >>> 0;
+  const rnd = () => {
+    s ^= s << 13; s >>>= 0;
+    s ^= s >> 17;
+    s ^= s << 5; s >>>= 0;
+    return s / 4294967296;
+  };
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export const JEFFERSON_DISKS: string[] = Array.from({ length: JEFFERSON_DISK_COUNT }, (_, d) => seededShuffle(d + 11).join(""));
+
+export function jeffersonOrder(keyword: string): number[] {
+  const kw = cleanKeyword(keyword);
+  return kw.split("").map((ch) => charIndex(ch) % JEFFERSON_DISK_COUNT);
+}
+
+function jeffersonCipher(text: string, mode: Mode, keyword: string, trace: TraceStep[]): string {
+  const order = jeffersonOrder(keyword);
+  let out = "";
+  let ki = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (!isAlpha(ch)) {
+      out += ch;
+      if (trace.length < MAX_TRACE)
+        trace.push({ idx: i, label: ch === " " ? "␣" : ch, math: "—", output: ch, rule: "nonAlpha", kind: "skip" });
+      continue;
+    }
+    const diskNo = order[ki % order.length];
+    const disk = JEFFERSON_DISKS[diskNo];
+    const pos = disk.indexOf(ch.toUpperCase());
+    const resPos = mode === "decrypt" ? mod(pos - JEFFERSON_OFFSET, 26) : mod(pos + JEFFERSON_OFFSET, 26);
+    const res = disk[resPos];
+    out += isUpper(ch) ? res : res.toLowerCase();
+    if (trace.length < MAX_TRACE)
+      trace.push({
+        idx: i,
+        label: ch,
+        math: `disk ${diskNo + 1}: pos ${pos} ${mode === "decrypt" ? "−" : "+"} ${JEFFERSON_OFFSET} = ${resPos}`,
+        output: res,
+        rule: "jefferson",
+      });
+    ki++;
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
 /* dispatcher                                                          */
 /* ------------------------------------------------------------------ */
 export function runCipher(id: AlgorithmId, mode: Mode, text: string, key: KeyState): CipherResult {
@@ -764,6 +827,12 @@ export function runCipher(id: AlgorithmId, mode: Mode, text: string, key: KeySta
         trace,
         extras: { det, work: r.work, matrix: M },
       };
+    }
+    case "jefferson": {
+      if (text.length === 0) return { output: "", trace, errorCode: "empty" };
+      if (cleanKeyword(key.keyword).length === 0) return { output: "", trace, errorCode: "keyword" };
+      const order = jeffersonOrder(key.keyword);
+      return { output: jeffersonCipher(text, mode, key.keyword, trace), trace, extras: { disks: JEFFERSON_DISKS, order } };
     }
     case "xor":
       return xorCipher(text, mode, key.xorKey, key.xorOut, trace);
