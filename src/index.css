@@ -603,3 +603,21 @@ html.light .about-card > .absolute.inset-x-0.bottom-0 .text-white {
   color: #ffffff !important;
 }
 
+/* cipher detail (light): frosted header, tabs and jump row so text stays readable over the art */
+html.light div.relative.overflow-hidden.rounded-2xl[class*="border-white/8"] {
+  background: rgba(255, 255, 255, 0.86) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html.light div.relative.overflow-hidden.rounded-2xl[class*="border-white/8"] button span.block.font-bold {
+  color: #141923 !important;
+}
+html.light div.mt-4.flex.flex-wrap.items-center.gap-2.text-\[12px\] {
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 8px 22px -14px rgba(15, 23, 42, 0.5);
+}
