@@ -318,7 +318,7 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mx-auto max-w-full px-1 text-center text-[19px] font-bold tracking-[0.18em] text-cyan-300 light:text-teal-700 sm:px-0 sm:text-[28px]"
+        className="mx-auto max-w-full px-1 text-center text-[19px] font-bold tracking-[0.18em] text-cyan-300 light:text-teal-700 rtl:text-[22px] sm:px-0 sm:text-[28px] sm:rtl:text-[28px]"
         style={{ fontFamily: "var(--font-display)", textShadow: "0 0 24px rgba(34,211,238,0.4)" }}
       >
         {t.pg.title}
