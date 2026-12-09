@@ -318,10 +318,12 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mx-auto max-w-full px-1 text-center text-[19px] font-bold tracking-[0.18em] text-cyan-300 light:text-teal-700 rtl:text-[22px] sm:px-0 sm:text-[28px] sm:rtl:text-[28px]"
-        style={{ fontFamily: "var(--font-display)", textShadow: "0 0 24px rgba(34,211,238,0.4)" }}
+        className="mx-auto w-fit max-w-full px-1 text-center text-[19px] font-bold tracking-[0.18em] text-cyan-100 light:text-teal-800 rtl:text-[22px] sm:px-0 sm:text-[28px] sm:rtl:text-[28px]"
+        style={{ fontFamily: "var(--font-display)", textShadow: "0 1px 10px rgba(0,0,0,0.9), 0 0 26px rgba(34,211,238,0.55)" }}
       >
-        {t.pg.title}
+        <span className="inline-block rounded-full bg-[#03121b]/80 px-4 py-1.5 backdrop-blur-[2px] light:bg-white/80">
+          {t.pg.title}
+        </span>
       </motion.h2>
 
       {/* gradient-border luxury wrapper */}
