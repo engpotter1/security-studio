@@ -119,7 +119,7 @@ export default function About({ t }: { t: Dict }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="mono inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/8 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.3em] text-cyan-300 light:border-teal-600/30 light:bg-teal-600/8 light:text-teal-700"
+          className="mono inline-flex items-center gap-2 rounded-full border border-cyan-400/45 bg-[#04141a]/80 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.3em] text-cyan-200 light:border-teal-600/30 light:bg-teal-600/8 light:text-teal-700"
         >
           <Shield size={12} /> Shadow Protocol
         </motion.span>
@@ -161,7 +161,7 @@ export default function About({ t }: { t: Dict }) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.22 }}
-          className="mx-auto mt-6 max-w-[700px] text-[15px] leading-[2] text-white/70 light:text-slate-600"
+          className="mx-auto mt-6 max-w-[700px] text-[15px] leading-[2] text-white/85 [text-shadow:0_1px_5px_rgba(0,0,0,.75)] light:text-slate-600"
         >
           {t.about2.body}
         </motion.p>
@@ -197,13 +197,23 @@ export default function About({ t }: { t: Dict }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.25, duration: 0.4 }}
-            className="mono inline-flex items-center gap-1.5 rounded-full border border-cyan-300/50 bg-cyan-400/12 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-cyan-200 light:border-teal-600/40 light:bg-teal-600/10 light:text-teal-700"
+            className="mono inline-flex items-center gap-1.5 rounded-full border border-cyan-300/60 bg-[#04141a]/80 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-cyan-100 light:border-teal-600/40 light:bg-teal-600/10 light:text-teal-700"
             style={{ boxShadow: "0 0 22px -6px rgba(34,211,238,.6)" }}
           >
             <Crown size={12} /> {t.about2.leader}
           </motion.span>
           <div className="mt-5 flex justify-center">
-            <HaloAvatar size={96} name="Mohammed Seleema" photo={SELEEMA_AVATAR_URL} pos="50% 32%" />
+            <div
+              className="relative overflow-hidden rounded-2xl border border-cyan-300/40 light:border-teal-600/30"
+              style={{ width: 208, aspectRatio: "3 / 4", boxShadow: "0 0 46px -10px rgba(34,211,238,.6)" }}
+            >
+              <img
+                src={SELEEMA_AVATAR_URL}
+                alt="Mohammed Seleema"
+                draggable={false}
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
           <span
             className="mt-4 block text-[19px] font-extrabold tracking-wide text-white light:text-slate-900"
@@ -211,7 +221,7 @@ export default function About({ t }: { t: Dict }) {
           >
             Mohammed Seleema
           </span>
-          <span className="mono mt-1.5 block text-[10px] uppercase tracking-[0.3em] text-cyan-300/70 light:text-teal-700/70">
+          <span className="mono mt-1.5 block text-[11px] uppercase tracking-[0.26em] text-cyan-200/90 [text-shadow:0_1px_4px_rgba(0,0,0,.8)] light:text-teal-700/80">
             Shadow Protocol
           </span>
         </motion.div>
@@ -241,7 +251,7 @@ export default function About({ t }: { t: Dict }) {
                 <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(120%_100%_at_50%_0%,#0f2b31_0%,#0a1017_55%,#070b10_100%)] light:bg-[radial-gradient(120%_100%_at_50%_0%,#f0fdfa_0%,#ffffff_55%,#e6fffb_100%)]">
                   <span className="absolute inset-6 rounded-full border border-cyan-300/15 light:border-teal-600/15" />
                   <span
-                    className="relative font-black tracking-tight text-cyan-200/85 light:text-teal-700/80"
+                    className="relative font-black tracking-tight text-cyan-100/95 light:text-teal-700/80"
                     style={{ fontSize: "clamp(30px,9vw,46px)", fontFamily: "var(--font-display)" }}
                   >
                     {initials(m.name)}
@@ -253,7 +263,7 @@ export default function About({ t }: { t: Dict }) {
                 <span className="block text-[13px] font-bold leading-tight text-white drop-shadow-[0_1px_6px_rgba(0,0,0,.6)]">
                   {m.name}
                 </span>
-                <span className="mono mt-1 block text-[8px] uppercase tracking-[0.24em] text-cyan-200/80">
+                <span className="mono mt-1 block text-[10px] uppercase tracking-[0.2em] text-cyan-100/95 [text-shadow:0_1px_4px_rgba(0,0,0,.85)]">
                   Shadow Protocol
                 </span>
               </div>
