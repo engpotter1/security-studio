@@ -191,7 +191,7 @@ function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]
   );
 }
 
-function ZipIntro({ onDone }: { onDone: () => void }) {
+function ZipIntro({ onDone, ready }: { onDone: () => void; ready: Promise<void> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const percentRef = useRef<HTMLSpanElement>(null);
@@ -203,6 +203,25 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
   const stopRef = useRef<(() => void) | null>(null);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
+  const exitRef = useRef(false);
+
+  /* Leave the intro only once the page underneath has painted: wait for the
+     background art and fonts, then two frames, then cross-fade over the live page. */
+  const beginExit = () => {
+    if (exitRef.current) return;
+    exitRef.current = true;
+    Promise.resolve(readyRef.current).then(() => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        setHidden(true);
+        window.setTimeout(() => {
+          setGone(true);
+          doneRef.current();
+        }, 1000);
+      }));
+    });
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -261,15 +280,9 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
         welcome.classList.add("show-welcome");
         timers.push(
           window.setTimeout(() => {
-            setHidden(true);
             clearInterval(matrixInterval);
             window.removeEventListener("resize", resizeCanvas);
-            timers.push(
-              window.setTimeout(() => {
-                setGone(true);
-                doneRef.current();
-              }, 1000),
-            );
+            beginExit();
           }, 2200),
         );
       }
@@ -293,10 +306,9 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
   }, []);
 
   const skip = () => {
-    if (gone) return;
+    if (exitRef.current) return;
     stopRef.current?.();
-    setGone(true);
-    doneRef.current();
+    beginExit();
   };
 
   if (gone) return null;
@@ -455,13 +467,34 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [current, lang, openDeep, closeDeep]);
 
+  /* Warm the page art and fonts while the boot lines run, so the handoff from the
+     intro to the site never shows an unpainted frame. */
+  const pageReady = useMemo(() => {
+    const art = ["bg-dark-wide.jpg", "bg-dark-tall.jpg", "bg-light-wide.jpg", "bg-light-tall.jpg"].map(
+      (src) =>
+        new Promise<void>((res) => {
+          const im = new Image();
+          im.onload = () => {
+            if (im.decode) im.decode().then(() => res()).catch(() => res());
+            else res();
+          };
+          im.onerror = () => res();
+          im.src = src;
+        }),
+    );
+    const fonts: Promise<unknown> = (document as unknown as { fonts?: { ready?: Promise<unknown> } }).fonts?.ready ?? Promise.resolve();
+    const all = Promise.all([...art, fonts]).then(() => undefined);
+    const cap = new Promise<void>((res) => window.setTimeout(res, 3000));
+    return Promise.race([all, cap]);
+  }, []);
+
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden">
-      <ZipIntro onDone={() => setIntroDone(true)} />
+      <ZipIntro onDone={() => setIntroDone(true)} ready={pageReady} />
 
       <motion.div className="scroll-progress" style={{ scaleX: progress }} />
 
-      {introDone && <Ambient accent={accent} theme={theme} />}
+      <Ambient accent={accent} theme={theme} />
 
       <Navbar
         t={t}
