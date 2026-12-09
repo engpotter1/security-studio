@@ -233,30 +233,49 @@ function ZipIntro({ onDone, ready }: { onDone: () => void; ready: Promise<void> 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const fontSize = 16;
+    /* Cinematic rain: three depth layers, far streams slow and dim, near streams
+       fast with a bloomed head, so the field reads as depth instead of one flat sheet. */
     const characters = "01SHADOWPROTOCOL<>/{}[]";
-    let columns: number[] = [];
+    type RainLayer = { size: number; speed: number; alpha: number; blur: number; gap: number; drops: number[] };
+    const layers: RainLayer[] = [
+      { size: 10, speed: 0.42, alpha: 0.16, blur: 0, gap: 1.6, drops: [] },
+      { size: 15, speed: 0.85, alpha: 0.34, blur: 5, gap: 1.45, drops: [] },
+      { size: 22, speed: 1.45, alpha: 0.62, blur: 12, gap: 1.9, drops: [] },
+    ];
 
     const resizeCanvas = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const count = Math.floor(canvas.width / fontSize);
-      columns = Array(count).fill(1);
+      layers.forEach((l) => {
+        const cols = Math.ceil(canvas.width / (l.size * l.gap));
+        l.drops = Array.from({ length: cols }, () => Math.random() * (canvas.height / l.size) - l.size);
+      });
     };
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
 
     const drawMatrix = () => {
-      ctx.fillStyle = "rgba(2, 8, 19, 0.08)";
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(2, 8, 19, 0.085)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.font = fontSize + "px monospace";
-      columns.forEach((y, index) => {
-        const char = characters[Math.floor(Math.random() * characters.length)];
-        ctx.fillStyle = Math.random() > 0.8 ? "#ffffff" : "#00e5ff";
-        ctx.fillText(char, index * fontSize, y * fontSize);
-        if (y * fontSize > canvas.height && Math.random() > 0.975) columns[index] = 0;
-        columns[index]++;
+      layers.forEach((l) => {
+        const step = l.size * l.gap;
+        ctx.font = `700 ${l.size}px "JetBrains Mono", ui-monospace, monospace`;
+        for (let i = 0; i < l.drops.length; i++) {
+          const y = l.drops[i] * l.size;
+          if (y > -l.size) {
+            const ch = characters[Math.floor(Math.random() * characters.length)];
+            const head = Math.random() > 0.72;
+            ctx.shadowBlur = head ? l.blur : 0;
+            ctx.shadowColor = "rgba(0, 229, 255, 0.9)";
+            ctx.fillStyle = head ? `rgba(235, 254, 255, ${Math.min(1, l.alpha + 0.28)})` : `rgba(0, 229, 255, ${l.alpha})`;
+            ctx.fillText(ch, i * step, y);
+          }
+          l.drops[i] += l.speed;
+          if (y * l.size > canvas.height && Math.random() > 0.975) l.drops[i] = -Math.random() * 12;
+        }
       });
+      ctx.shadowBlur = 0;
     };
     const matrixInterval = setInterval(drawMatrix, 45);
 
