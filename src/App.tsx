@@ -556,7 +556,7 @@ export default function App() {
           ) : view === "about" ? (
             <About t={t} />
           ) : (
-            <Home t={t} lang={lang} onStart={() => goView("tools")} />
+            <Home t={t} lang={lang} onStart={() => goView("tools")} onDeep={() => openDeep(ALGORITHMS[0].id)} />
           )}
         </motion.main>
       </AnimatePresence>
