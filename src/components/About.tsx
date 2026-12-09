@@ -1,11 +1,17 @@
 import { motion } from "framer-motion";
 import { Crown, Shield, Sparkles, Users } from "lucide-react";
 import type { Dict } from "../i18n/ui";
+import { HAMZA_AVATAR_URL } from "../assets-avatar-hamza";
+import { MAHMOUD_AVATAR_URL } from "../assets-avatar-mahmoud";
+import { IBRAHIM_AVATAR_URL } from "../assets-avatar-ibrahim";
+import { OMAR_AVATAR_URL } from "../assets-avatar-omar";
+import { SELEEMA_AVATAR_URL } from "../assets-avatar-seleema";
+
 const TEAM: { name: string; photo?: string; pos?: string }[] = [
-  { name: "Hamza Nashy", photo: "team-hamza-nashy.jpg", pos: "50% 45%" },
-  { name: "Mahmoud Emam", photo: "team-mahmoud-emam.jpg", pos: "50% 46%" },
-  { name: "Mohammed Ebrahim", photo: "team-mohamed-ibrahim.jpg", pos: "55% 30%" },
-  { name: "Omar Mahmoud", photo: "team-omar-mahmoud.jpg", pos: "50% 38%" },
+  { name: "Hamza Nashy", photo: HAMZA_AVATAR_URL, pos: "50% 45%" },
+  { name: "Mahmoud Emam", photo: MAHMOUD_AVATAR_URL, pos: "50% 46%" },
+  { name: "Mohammed Ebrahim", photo: IBRAHIM_AVATAR_URL, pos: "55% 30%" },
+  { name: "Omar Mahmoud", photo: OMAR_AVATAR_URL, pos: "50% 38%" },
 ];
 
 const initials = (name: string) =>
@@ -193,7 +199,7 @@ export default function About({ t }: { t: Dict }) {
             <Crown size={12} /> {t.about2.leader}
           </motion.span>
           <div className="mt-5 flex justify-center">
-            <HaloAvatar size={96} name="Mohammed Seleema" photo="team-mohammed-seleema.jpg" pos="50% 32%" />
+            <HaloAvatar size={96} name="Mohammed Seleema" photo={SELEEMA_AVATAR_URL} pos="50% 32%" />
           </div>
           <span
             className="mt-4 block text-[19px] font-extrabold tracking-wide text-white light:text-slate-900"
