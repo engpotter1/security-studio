@@ -143,50 +143,40 @@ const CSS = `
 }
 `;
 
-const BINARY_FONT: Record<string, string[]> = {
-  A: ["010", "101", "111", "101", "101"],
-  C: ["011", "100", "100", "100", "011"],
-  E: ["111", "100", "110", "100", "111"],
-  I: ["111", "010", "010", "010", "111"],
-  L: ["100", "100", "100", "100", "111"],
-  M: ["101", "111", "111", "101", "101"],
-  N: ["101", "111", "111", "111", "101"],
-  R: ["110", "101", "110", "101", "101"],
-  S: ["011", "100", "010", "001", "110"],
-  T: ["111", "010", "010", "010", "010"],
-  U: ["101", "101", "101", "101", "111"],
-  Y: ["101", "101", "010", "010", "010"],
-};
-
-function binaryWordLines(text: string): string[] {
-  const glyphs = text.split("").map((ch) => (ch === " " ? null : BINARY_FONT[ch] ?? null));
-  const rows: string[] = [];
-  for (let r = 0; r < 5; r++) {
-    let line = "";
-    glyphs.forEach((g, gi) => {
-      if (gi > 0) line += " ";
-      if (!g) {
-        line += "   ";
-        return;
-      }
-      for (let c = 0; c < 3; c++) {
-        line += g[r][c] === "1" ? ((r + c + gi) % 2 ? "1" : "0") : " ";
-      }
-    });
-    rows.push(line);
-  }
-  return rows;
-}
-
-function BinaryWord({ text }: { text: string }) {
-  const lines = useMemo(() => binaryWordLines(text), [text]);
-  const cols = lines[0]?.length ?? 0;
-  const avail = Math.min(352, Math.max(240, (typeof window !== "undefined" ? window.innerWidth : 390) - 38));
-  const fontSize = cols ? Math.min(16, avail / cols) : 10;
+function DigitWord({ text, vbHeight = 58 }: { text: string; vbHeight?: number }) {
+  const vbWidth = 360;
+  const uid = "dw" + text.replace(/[^A-Za-z]/g, "");
   return (
-    <pre className="binary-word" style={{ fontSize: fontSize + "px" }} aria-label={text}>
-      {lines.join("\n")}
-    </pre>
+    <svg
+      className="digit-word"
+      viewBox={`0 0 ${vbWidth} ${vbHeight}`}
+      preserveAspectRatio="xMidYMid meet"
+      role="img"
+      aria-label={text}
+    >
+      <defs>
+        <pattern id={uid} width="14" height="14" patternUnits="userSpaceOnUse">
+          <text x="0" y="6.5" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="7" fill="#eaffff">0</text>
+          <text x="7" y="6.5" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="7" fill="#59f2ff">1</text>
+          <text x="0" y="13.5" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="7" fill="#59f2ff">1</text>
+          <text x="7" y="13.5" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="7" fill="#eaffff">0</text>
+        </pattern>
+      </defs>
+      <text
+        x={vbWidth / 2}
+        y={vbHeight * 0.74}
+        textAnchor="middle"
+        textLength={vbWidth - 8}
+        lengthAdjust="spacingAndGlyphs"
+        fontFamily='"Playfair Display", Georgia, serif'
+        fontStyle="italic"
+        fontWeight="800"
+        fontSize={vbHeight * 0.92}
+        fill={`url(#${uid})`}
+      >
+        {text}
+      </text>
+    </svg>
   );
 }
 
@@ -309,7 +299,8 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
         #intro-screen .boot-terminal{margin-bottom:20px}
         .intro-skip{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;cursor:pointer;font-family:"Orbitron",system-ui,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(0,229,255,.72);background:rgba(2,8,19,.5);border:1px solid rgba(0,229,255,.35);border-radius:999px;padding:8px 18px;transition:color .25s,border-color .25s}
         .intro-skip:hover{color:#00e5ff;border-color:rgba(0,229,255,.75)}
-        #intro-screen .boot-binary{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 22px}
+        #intro-screen .boot-binary{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 20px;padding:10px 6px;border-radius:14px;background:radial-gradient(ellipse at center,rgba(2,8,19,.95) 0%,rgba(2,8,19,.82) 60%,rgba(2,8,19,0) 100%)}
+        #intro-screen .digit-word{display:block;width:100%;max-width:352px;filter:drop-shadow(0 0 7px rgba(0,229,255,.9)) drop-shadow(0 0 22px rgba(0,229,255,.35))}
         #intro-screen .binary-word{margin:0;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;line-height:1;letter-spacing:0;color:#00e5ff;text-shadow:0 0 10px rgba(0,229,255,.65);white-space:pre}
         #intro-screen #intro-welcome{opacity:0;visibility:hidden}
         #intro-screen #intro-welcome.show-welcome{opacity:1;visibility:visible}
@@ -331,8 +322,9 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
         <canvas id="matrix-canvas" ref={canvasRef} />
         <div className="intro-content">
           <div className="boot-binary">
-            <BinaryWord text="INSTALL" />
-            <BinaryWord text="SECURITY SYSTEM" />
+            <DigitWord text="INSTALL" vbHeight={58} />
+            <DigitWord text="SECURITY" vbHeight={40} />
+            <DigitWord text="SYSTEM" vbHeight={40} />
           </div>
           <div className="boot-terminal" id="boot-terminal" ref={terminalRef}>
             {lines.map((l, i) => (
