@@ -155,24 +155,29 @@ function DigitWord({ text, vbHeight = 58 }: { text: string; vbHeight?: number })
       aria-label={text}
     >
       <defs>
-        <pattern id={uid} width="14" height="14" patternUnits="userSpaceOnUse">
-          <text x="0" y="6.5" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="7" fill="#eaffff">0</text>
-          <text x="7" y="6.5" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="7" fill="#59f2ff">1</text>
-          <text x="0" y="13.5" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="7" fill="#59f2ff">1</text>
-          <text x="7" y="13.5" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="7" fill="#eaffff">0</text>
+        <pattern id={uid} width="17" height="17" patternUnits="userSpaceOnUse">
+          <rect width="17" height="17" fill="#03181d" />
+          <text x="0.5" y="8" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="8.6" fill="#ffffff">0</text>
+          <text x="8.8" y="8" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="8.6" fill="#5ff0ff">1</text>
+          <text x="0.5" y="16.4" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="8.6" fill="#5ff0ff">1</text>
+          <text x="8.8" y="16.4" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="8.6" fill="#ffffff">0</text>
         </pattern>
       </defs>
       <text
         x={vbWidth / 2}
         y={vbHeight * 0.74}
         textAnchor="middle"
-        textLength={vbWidth - 8}
-        lengthAdjust="spacingAndGlyphs"
+        textLength={vbWidth - 4}
+        lengthAdjust="spacing"
         fontFamily='"Playfair Display", Georgia, serif'
         fontStyle="italic"
-        fontWeight="800"
-        fontSize={vbHeight * 0.92}
+        fontWeight="900"
+        fontSize={vbHeight * 1.02}
         fill={`url(#${uid})`}
+        stroke="#020d10"
+        strokeWidth="1.6"
+        paintOrder="stroke"
+        style={{ filter: "drop-shadow(0 0 6px rgba(34,211,238,0.55))" }}
       >
         {text}
       </text>
