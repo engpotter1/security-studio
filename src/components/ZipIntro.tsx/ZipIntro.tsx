@@ -1,0 +1,255 @@
+import { useEffect, useRef, useState } from "react";
+
+/* Startup intro carried over from the supplied static build:
+   #intro-screen markup + the .boot-* rules from style.css + the timing in
+   script.js (matrix rain 45ms, terminal lines 850ms, progress 1% per 60ms,
+   welcome reveal at 100%, fade out 2.2s later). Self-contained: its own
+   styles, canvas and timers, so nothing else on the page is affected. */
+
+const MESSAGES = [
+  "> Establishing secure connection...",
+  "> Loading encryption modules...",
+  "> Checking security protocols...",
+  "> Initializing cryptographic systems...",
+  "> All systems operational.",
+];
+
+const CSS = `
+#intro-screen {
+  --neon-blue: #00e5ff;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #020813;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease, visibility 1s ease;
+}
+#intro-screen.intro-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#matrix-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.35;
+}
+#intro-screen .intro-content {
+  position: relative;
+  z-index: 2;
+  width: 90%;
+  max-width: 850px;
+  text-align: center;
+  color: var(--neon-blue);
+  font-family: 'Orbitron', sans-serif;
+}
+#intro-screen .boot-label {
+  font-size: 13px;
+  letter-spacing: 4px;
+  margin-bottom: 35px;
+  color: var(--neon-blue);
+  text-shadow: 0 0 12px var(--neon-blue);
+}
+#intro-screen .boot-title {
+  font-size: clamp(18px, 4vw, 32px);
+  font-weight: bold;
+  margin-bottom: 25px;
+  letter-spacing: 2px;
+}
+#intro-screen .boot-title span,
+#intro-screen #intro-welcome span {
+  color: #ffffff;
+  text-shadow: 0 0 15px var(--neon-blue);
+}
+#intro-screen .boot-terminal {
+  min-height: 85px;
+  text-align: left;
+  font-family: monospace;
+  font-size: 14px;
+  color: var(--neon-blue);
+  line-height: 1.8;
+  margin: 20px auto;
+  max-width: 600px;
+}
+#intro-screen .boot-terminal p { margin: 4px 0; }
+#intro-screen .boot-progress {
+  width: 100%;
+  max-width: 600px;
+  height: 8px;
+  margin: 20px auto 10px;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid var(--neon-blue);
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+  overflow: hidden;
+}
+#intro-screen #boot-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: var(--neon-blue);
+  box-shadow: 0 0 15px var(--neon-blue);
+}
+#intro-screen .boot-percent {
+  font-family: monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #8baab8;
+  text-align: right;
+  max-width: 600px;
+  margin: 0 auto;
+}
+#intro-screen .boot-percent span { color: var(--neon-blue); }
+#intro-screen #intro-welcome {
+  opacity: 0;
+  transform: scale(0.9);
+  margin-top: 45px;
+  font-size: clamp(25px, 6vw, 48px);
+  letter-spacing: 3px;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  font-family: 'Orbitron', sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.25;
+}
+#intro-screen #intro-welcome.show-welcome {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (max-width: 600px) {
+  #intro-screen .boot-label { font-size: 10px; letter-spacing: 2px; }
+  #intro-screen .boot-terminal { font-size: 11px; }
+  #intro-screen .boot-title { font-size: 18px; }
+}
+`;
+
+export default function ZipIntro({ onDone }: { onDone: () => void }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const percentRef = useRef<HTMLSpanElement>(null);
+  const terminalRef = useRef<HTMLDivElement>(null);
+  const welcomeRef = useRef<HTMLHeadingElement>(null);
+  const [hidden, setHidden] = useState(false);
+  const [gone, setGone] = useState(false);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const bar = barRef.current;
+    const percent = percentRef.current;
+    const terminal = terminalRef.current;
+    const welcome = welcomeRef.current;
+    if (!canvas || !bar || !percent || !terminal || !welcome) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const fontSize = 16;
+    const characters = "01SHADOWPROTOCOL<>/{}[]";
+    let columns: number[] = [];
+
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.floor(canvas.width / fontSize);
+      columns = Array(count).fill(1);
+    };
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const drawMatrix = () => {
+      ctx.fillStyle = "rgba(2, 8, 19, 0.08)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = fontSize + "px monospace";
+      columns.forEach((y, index) => {
+        const char = characters[Math.floor(Math.random() * characters.length)];
+        ctx.fillStyle = Math.random() > 0.8 ? "#ffffff" : "#00e5ff";
+        ctx.fillText(char, index * fontSize, y * fontSize);
+        if (y * fontSize > canvas.height && Math.random() > 0.975) columns[index] = 0;
+        columns[index]++;
+      });
+    };
+    const matrixInterval = setInterval(drawMatrix, 45);
+
+    let messageIndex = 0;
+    const messageInterval = setInterval(() => {
+      if (messageIndex < MESSAGES.length) {
+        const line = document.createElement("p");
+        line.textContent = MESSAGES[messageIndex];
+        terminal.appendChild(line);
+        messageIndex++;
+      }
+    }, 850);
+
+    const timers: number[] = [];
+    let progress = 0;
+    const progressInterval = setInterval(() => {
+      progress += 1;
+      bar.style.width = progress + "%";
+      percent.textContent = progress + "%";
+      if (progress >= 100) {
+        clearInterval(progressInterval);
+        clearInterval(messageInterval);
+        welcome.classList.add("show-welcome");
+        timers.push(
+          window.setTimeout(() => {
+            setHidden(true);
+            clearInterval(matrixInterval);
+            window.removeEventListener("resize", resizeCanvas);
+            timers.push(
+              window.setTimeout(() => {
+                setGone(true);
+                doneRef.current();
+              }, 1000),
+            );
+          }, 2200),
+        );
+      }
+    }, 60);
+
+    return () => {
+      clearInterval(matrixInterval);
+      clearInterval(messageInterval);
+      clearInterval(progressInterval);
+      timers.forEach((t) => clearTimeout(t));
+      window.removeEventListener("resize", resizeCanvas);
+    };
+  }, []);
+
+  if (gone) return null;
+
+  return (
+    <>
+      <style>{CSS}</style>
+      <div id="intro-screen" className={hidden ? "intro-hidden" : undefined} aria-label="Shadow Protocol startup screen">
+        <canvas id="matrix-canvas" ref={canvasRef} />
+        <div className="intro-content">
+          <div className="boot-label">SHADOW PROTOCOL // SYSTEM BOOT</div>
+          <div className="boot-title">
+            INITIALIZING <span>SECURITY SYSTEM</span>
+          </div>
+          <div className="boot-terminal" id="boot-terminal" ref={terminalRef}>
+            <p>{"> Establishing secure connection..."}</p>
+          </div>
+          <div className="boot-progress">
+            <div id="boot-progress-bar" ref={barRef} />
+          </div>
+          <div className="boot-percent">
+            SYSTEM LOADING <span id="boot-percent" ref={percentRef}>0%</span>
+          </div>
+          <h1 id="intro-welcome" ref={welcomeRef}>
+            WELCOME TO
+            <br />
+            <span>SHADOW PROTOCOL</span>
+          </h1>
+        </div>
+      </div>
+    </>
+  );
+}
