@@ -260,10 +260,16 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
         #intro-screen .boot-title,#intro-screen #intro-welcome{font-family:"Playfair Display",Georgia,serif;font-style:italic;letter-spacing:.01em}
         #intro-screen .boot-label{font-family:"Playfair Display",Georgia,serif;font-style:italic;letter-spacing:.18em}
         #intro-screen .boot-terminal{margin-bottom:20px}
-        .intro-skip{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:5;cursor:pointer;font-family:"Orbitron",system-ui,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(0,229,255,.72);background:rgba(2,8,19,.5);border:1px solid rgba(0,229,255,.35);border-radius:999px;padding:8px 18px;transition:color .25s,border-color .25s}
+        .intro-skip{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;cursor:pointer;font-family:"Orbitron",system-ui,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(0,229,255,.72);background:rgba(2,8,19,.5);border:1px solid rgba(0,229,255,.35);border-radius:999px;padding:8px 18px;transition:color .25s,border-color .25s}
         .intro-skip:hover{color:#00e5ff;border-color:rgba(0,229,255,.75)}
+        #intro-screen .intro-content{padding-bottom:96px}
         @media(max-width:600px){#intro-screen .boot-terminal{margin-bottom:16px;padding-bottom:6px}
-          .intro-skip{bottom:24px;font-size:10px;padding:7px 15px}}`}</style>
+          .intro-skip{bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:10px;padding:7px 15px}}
+        @media(max-height:720px){#intro-screen .intro-content{padding-bottom:84px;gap:0}
+          #intro-screen .boot-title{font-size:clamp(17px,5.4vw,26px)}
+          #intro-screen .boot-terminal{max-height:32vh;overflow-y:auto;margin-bottom:12px}
+          #intro-screen #intro-welcome{font-size:clamp(22px,7vw,40px);margin-top:8px}
+          #intro-screen .boot-progress{margin-top:10px}}`}</style>
       <div id="intro-screen" className={hidden ? "intro-hidden" : undefined} role="button" tabIndex={0} onClick={skip} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); skip(); } }} aria-label="Shadow Protocol startup screen, click or press Enter to skip">
         <canvas id="matrix-canvas" ref={canvasRef} />
         <div className="intro-content">
