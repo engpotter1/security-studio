@@ -143,6 +143,53 @@ const CSS = `
 }
 `;
 
+const BINARY_FONT: Record<string, string[]> = {
+  A: ["010", "101", "111", "101", "101"],
+  C: ["011", "100", "100", "100", "011"],
+  E: ["111", "100", "110", "100", "111"],
+  I: ["111", "010", "010", "010", "111"],
+  L: ["100", "100", "100", "100", "111"],
+  M: ["101", "111", "111", "101", "101"],
+  N: ["101", "111", "111", "111", "101"],
+  R: ["110", "101", "110", "101", "101"],
+  S: ["011", "100", "010", "001", "110"],
+  T: ["111", "010", "010", "010", "010"],
+  U: ["101", "101", "101", "101", "111"],
+  Y: ["101", "101", "010", "010", "010"],
+};
+
+function binaryWordLines(text: string): string[] {
+  const glyphs = text.split("").map((ch) => (ch === " " ? null : BINARY_FONT[ch] ?? null));
+  const rows: string[] = [];
+  for (let r = 0; r < 5; r++) {
+    let line = "";
+    glyphs.forEach((g, gi) => {
+      if (gi > 0) line += " ";
+      if (!g) {
+        line += "   ";
+        return;
+      }
+      for (let c = 0; c < 3; c++) {
+        line += g[r][c] === "1" ? ((r + c + gi) % 2 ? "1" : "0") : " ";
+      }
+    });
+    rows.push(line);
+  }
+  return rows;
+}
+
+function BinaryWord({ text }: { text: string }) {
+  const lines = useMemo(() => binaryWordLines(text), [text]);
+  const cols = lines[0]?.length ?? 0;
+  const avail = Math.min(352, Math.max(240, (typeof window !== "undefined" ? window.innerWidth : 390) - 38));
+  const fontSize = cols ? Math.min(16, avail / cols) : 10;
+  return (
+    <pre className="binary-word" style={{ fontSize: fontSize + "px" }} aria-label={text}>
+      {lines.join("\n")}
+    </pre>
+  );
+}
+
 function ZipIntro({ onDone }: { onDone: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -262,6 +309,16 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
         #intro-screen .boot-terminal{margin-bottom:20px}
         .intro-skip{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;cursor:pointer;font-family:"Orbitron",system-ui,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(0,229,255,.72);background:rgba(2,8,19,.5);border:1px solid rgba(0,229,255,.35);border-radius:999px;padding:8px 18px;transition:color .25s,border-color .25s}
         .intro-skip:hover{color:#00e5ff;border-color:rgba(0,229,255,.75)}
+        #intro-screen .boot-binary{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 22px}
+        #intro-screen .binary-word{margin:0;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;line-height:1;letter-spacing:0;color:#00e5ff;text-shadow:0 0 10px rgba(0,229,255,.65);white-space:pre}
+        #intro-screen #intro-welcome{opacity:0;visibility:hidden}
+        #intro-screen #intro-welcome.show-welcome{opacity:1;visibility:visible}
+        #intro-screen #intro-welcome .wline{display:block;opacity:0}
+        #intro-screen #intro-welcome.show-welcome .wline{animation:welcome-in .95s cubic-bezier(.22,.8,.24,1) both}
+        #intro-screen #intro-welcome.show-welcome .wline-2{animation-delay:.2s}
+        #intro-screen #intro-welcome .wline-1{color:var(--neon-blue);text-shadow:0 0 18px rgba(0,229,255,.55)}
+        #intro-screen #intro-welcome .wline-2{color:#fff;text-shadow:0 0 26px rgba(0,229,255,.85),0 0 60px rgba(0,229,255,.35)}
+        @keyframes welcome-in{0%{opacity:0;transform:translateY(20px) scale(.94);filter:blur(10px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
         #intro-screen .intro-content{padding-bottom:96px}
         @media(max-width:600px){#intro-screen .boot-terminal{margin-bottom:16px;padding-bottom:6px}
           .intro-skip{bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:10px;padding:7px 15px}}
@@ -273,9 +330,9 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
       <div id="intro-screen" className={hidden ? "intro-hidden" : undefined} role="button" tabIndex={0} onClick={skip} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); skip(); } }} aria-label="Shadow Protocol startup screen, click or press Enter to skip">
         <canvas id="matrix-canvas" ref={canvasRef} />
         <div className="intro-content">
-          <div className="boot-label">SHADOW PROTOCOL // SYSTEM BOOT</div>
-          <div className="boot-title">
-            INITIALIZING <span>SECURITY SYSTEM</span>
+          <div className="boot-binary">
+            <BinaryWord text="INSTALL" />
+            <BinaryWord text="SECURITY SYSTEM" />
           </div>
           <div className="boot-terminal" id="boot-terminal" ref={terminalRef}>
             {lines.map((l, i) => (
@@ -288,11 +345,10 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
           <div className="boot-percent">
             SYSTEM LOADING <span id="boot-percent" ref={percentRef}>0%</span>
           </div>
-          <button type="button" className="intro-skip" onClick={(e) => { e.stopPropagation(); skip(); }}>Skip intro · تخطي</button>
+          <button type="button" className="intro-skip" onClick={(e) => { e.stopPropagation(); skip(); }}>Skip to enter · تخطي</button>
           <h1 id="intro-welcome" ref={welcomeRef}>
-            WELCOME TO
-            <br />
-            <span>SHADOW PROTOCOL</span>
+            <span className="wline wline-1">WELCOME TO</span>
+            <span className="wline wline-2">SHADOW PROTOCOL</span>
           </h1>
         </div>
       </div>
