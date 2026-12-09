@@ -12,7 +12,7 @@ import Playground from "./components/Playground";
 import About from "./components/About";
 import Studio, { type Tab } from "./components/Studio";
 import { themedAccent } from "./lib/accent";
-import IntroScreen from "./components/IntroScreen";
+import ZipIntro from "./components/ZipIntro";
 
 type LabState = { text: string; mode: Mode; key: KeyState };
 
@@ -112,7 +112,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden">
-      <IntroScreen onDone={() => setIntroDone(true)} t={t} />
+      <ZipIntro onDone={() => setIntroDone(true)} />
 
       <motion.div className="scroll-progress" style={{ scaleX: progress }} />
 
