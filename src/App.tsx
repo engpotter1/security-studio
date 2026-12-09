@@ -151,6 +151,8 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
   const welcomeRef = useRef<HTMLHeadingElement>(null);
   const [hidden, setHidden] = useState(false);
   const [gone, setGone] = useState(false);
+  const [lines, setLines] = useState<string[]>([]);
+  const stopRef = useRef<(() => void) | null>(null);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
 
@@ -194,10 +196,8 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
     let messageIndex = 0;
     const messageInterval = setInterval(() => {
       if (messageIndex < MESSAGES.length) {
-        const line = document.createElement("p");
-        line.textContent = MESSAGES[messageIndex];
-        terminal.appendChild(line);
         messageIndex++;
+        setLines(MESSAGES.slice(0, messageIndex));
       }
     }, 850);
 
@@ -227,6 +227,14 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
       }
     }, 60);
 
+    stopRef.current = () => {
+      clearInterval(matrixInterval);
+      clearInterval(messageInterval);
+      clearInterval(progressInterval);
+      timers.forEach((t) => clearTimeout(t));
+      window.removeEventListener("resize", resizeCanvas);
+    };
+
     return () => {
       clearInterval(matrixInterval);
       clearInterval(messageInterval);
@@ -236,12 +244,27 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
     };
   }, []);
 
+  const skip = () => {
+    if (gone) return;
+    stopRef.current?.();
+    setGone(true);
+    doneRef.current();
+  };
+
   if (gone) return null;
 
   return (
     <>
       <style>{CSS}</style>
-      <div id="intro-screen" className={hidden ? "intro-hidden" : undefined} aria-label="Shadow Protocol startup screen">
+      <style>{`#intro-screen{cursor:pointer}
+        #intro-screen .boot-title,#intro-screen #intro-welcome{font-family:"Playfair Display",Georgia,serif;font-style:italic;letter-spacing:.01em}
+        #intro-screen .boot-label{font-family:"Playfair Display",Georgia,serif;font-style:italic;letter-spacing:.18em}
+        #intro-screen .boot-terminal{margin-bottom:20px}
+        .intro-skip{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:5;cursor:pointer;font-family:"Orbitron",system-ui,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(0,229,255,.72);background:rgba(2,8,19,.5);border:1px solid rgba(0,229,255,.35);border-radius:999px;padding:8px 18px;transition:color .25s,border-color .25s}
+        .intro-skip:hover{color:#00e5ff;border-color:rgba(0,229,255,.75)}
+        @media(max-width:600px){#intro-screen .boot-terminal{margin-bottom:16px;padding-bottom:6px}
+          .intro-skip{bottom:24px;font-size:10px;padding:7px 15px}}`}</style>
+      <div id="intro-screen" className={hidden ? "intro-hidden" : undefined} role="button" tabIndex={0} onClick={skip} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); skip(); } }} aria-label="Shadow Protocol startup screen, click or press Enter to skip">
         <canvas id="matrix-canvas" ref={canvasRef} />
         <div className="intro-content">
           <div className="boot-label">SHADOW PROTOCOL // SYSTEM BOOT</div>
@@ -249,7 +272,9 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
             INITIALIZING <span>SECURITY SYSTEM</span>
           </div>
           <div className="boot-terminal" id="boot-terminal" ref={terminalRef}>
-            <p>{"> Establishing secure connection..."}</p>
+            {lines.map((l, i) => (
+              <p key={i}>{l}</p>
+            ))}
           </div>
           <div className="boot-progress">
             <div id="boot-progress-bar" ref={barRef} />
@@ -257,6 +282,7 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
           <div className="boot-percent">
             SYSTEM LOADING <span id="boot-percent" ref={percentRef}>0%</span>
           </div>
+          <button type="button" className="intro-skip" onClick={(e) => { e.stopPropagation(); skip(); }}>Skip intro · تخطي</button>
           <h1 id="intro-welcome" ref={welcomeRef}>
             WELCOME TO
             <br />
