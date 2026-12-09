@@ -143,45 +143,51 @@ const CSS = `
 }
 `;
 
-function DigitWord({ text, vbHeight = 58 }: { text: string; vbHeight?: number }) {
-  const vbWidth = 360;
-  const uid = "dw" + text.replace(/[^A-Za-z]/g, "");
+/* Recovered from the original intro (IntroBootScreen): every cell starts as a
+   flipping 0/1 and resolves into the real letter, so the word forms out of binary. */
+function DecodeBlock({ lines, scrambleMs = 700, stepMs = 40 }: { lines: string[]; scrambleMs?: number; stepMs?: number }) {
+  const total = lines.reduce((n, l) => n + l.length, 0);
+  const [resolved, setResolved] = useState(0);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const iv = window.setInterval(() => setTick((t) => t + 1), 110);
+    const timers: number[] = [];
+    for (let i = 1; i <= total; i++) {
+      timers.push(window.setTimeout(() => setResolved(i), scrambleMs + i * stepMs));
+    }
+    return () => {
+      window.clearInterval(iv);
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, [total, scrambleMs, stepMs]);
+  let idx = 0;
   return (
-    <svg
-      className="digit-word"
-      viewBox={`0 0 ${vbWidth} ${vbHeight}`}
-      preserveAspectRatio="xMidYMid meet"
-      role="img"
-      aria-label={text}
-    >
-      <defs>
-        <pattern id={uid} width="17" height="17" patternUnits="userSpaceOnUse">
-          <rect width="17" height="17" fill="#03181d" />
-          <text x="0.5" y="8" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="8.6" fill="#ffffff">0</text>
-          <text x="8.8" y="8" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="8.6" fill="#5ff0ff">1</text>
-          <text x="0.5" y="16.4" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="8.6" fill="#5ff0ff">1</text>
-          <text x="8.8" y="16.4" fontFamily='"JetBrains Mono", ui-monospace, monospace' fontSize="8.6" fill="#ffffff">0</text>
-        </pattern>
-      </defs>
-      <text
-        x={vbWidth / 2}
-        y={vbHeight * 0.74}
-        textAnchor="middle"
-        textLength={vbWidth - 4}
-        lengthAdjust="spacing"
-        fontFamily='"Playfair Display", Georgia, serif'
-        fontStyle="italic"
-        fontWeight="900"
-        fontSize={vbHeight * 1.02}
-        fill={`url(#${uid})`}
-        stroke="#020d10"
-        strokeWidth="1.6"
-        paintOrder="stroke"
-        style={{ filter: "drop-shadow(0 0 6px rgba(34,211,238,0.55))" }}
-      >
-        {text}
-      </text>
-    </svg>
+    <>
+      {lines.map((line, li) => (
+        <div key={li} style={{ whiteSpace: "nowrap" }}>
+          {line.split("").map((ch, ci) => {
+            const my = idx++;
+            const done = my < resolved;
+            const isSpace = ch === " ";
+            const glyph = done || isSpace ? ch : (my + tick) % 3 === 0 ? "1" : "0";
+            return (
+              <span
+                key={`${li}-${ci}-${done ? "d" : "b"}`}
+                style={{
+                  display: "inline-block",
+                  width: isSpace ? "0.32em" : undefined,
+                  overflow: "visible",
+                  animation: done ? "flip-decode .34s cubic-bezier(.2,.8,.3,1) both" : undefined,
+                  color: done ? undefined : "rgba(150,240,255,0.6)",
+                }}
+              >
+                {glyph}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -304,7 +310,7 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
         #intro-screen .boot-terminal{margin-bottom:20px}
         .intro-skip{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;cursor:pointer;font-family:"Orbitron",system-ui,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(0,229,255,.72);background:rgba(2,8,19,.5);border:1px solid rgba(0,229,255,.35);border-radius:999px;padding:8px 18px;transition:color .25s,border-color .25s}
         .intro-skip:hover{color:#00e5ff;border-color:rgba(0,229,255,.75)}
-        #intro-screen .boot-binary{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 20px;padding:10px 6px;border-radius:14px;background:radial-gradient(ellipse at center,rgba(2,8,19,.95) 0%,rgba(2,8,19,.82) 60%,rgba(2,8,19,0) 100%)}
+        #intro-screen .boot-binary{display:flex;flex-direction:column;align-items:center;margin:6px 0 18px;padding:0;background:none}#intro-screen .boot-binary h1{font-family:var(--font-display);font-style:italic;font-weight:800;font-size:24px;line-height:1.34;letter-spacing:.05em;text-align:center;margin:0}#intro-screen .boot-binary .bb-1{display:block;color:#22d3ee;text-shadow:0 0 14px rgba(34,211,238,.38)}#intro-screen .boot-binary .bb-2{display:block;color:#ffffff;text-shadow:0 0 12px rgba(255,255,255,.22)}@media(min-width:641px){#intro-screen .boot-binary h1{font-size:36px}}@keyframes flip-decode{0%{opacity:.35;transform:translateY(-.12em) scale(.92)}100%{opacity:1;transform:none}}
         #intro-screen .digit-word{display:block;width:100%;max-width:352px;filter:drop-shadow(0 0 7px rgba(0,229,255,.9)) drop-shadow(0 0 22px rgba(0,229,255,.35))}
         #intro-screen .binary-word{margin:0;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;line-height:1;letter-spacing:0;color:#00e5ff;text-shadow:0 0 10px rgba(0,229,255,.65);white-space:pre}
         #intro-screen #intro-welcome{opacity:0;visibility:hidden}
@@ -327,9 +333,10 @@ function ZipIntro({ onDone }: { onDone: () => void }) {
         <canvas id="matrix-canvas" ref={canvasRef} />
         <div className="intro-content">
           <div className="boot-binary">
-            <DigitWord text="INSTALL" vbHeight={58} />
-            <DigitWord text="SECURITY" vbHeight={40} />
-            <DigitWord text="SYSTEM" vbHeight={40} />
+            <h1>
+              <span className="bb-1"><DecodeBlock lines={["INSTALL"]} /></span>
+              <span className="bb-2"><DecodeBlock lines={["SECURITY SYSTEM"]} scrambleMs={980} /></span>
+            </h1>
           </div>
           <div className="boot-terminal" id="boot-terminal" ref={terminalRef}>
             {lines.map((l, i) => (
