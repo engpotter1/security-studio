@@ -1,6 +1,7 @@
 // Materialize binary assets that are stored in the repo as base64 text.
 // The GitHub Pages workflow does this with shell steps; this script makes the
 // same assets exist in any build (Vercel included), writing into dist/.
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, copyFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -48,3 +49,14 @@ if (vids.length) {
 }
 
 console.log("materialize: assets written into " + dist + " (bg, icons, video)");
+
+// service worker: give every build its own cache name so a stale shell cannot
+// survive a deploy, and let activate drop the previous cache.
+if (existsSync(join(dist, "sw.js")) && existsSync(join(dist, "index.html"))) {
+  const stamp = createHash("sha1").update(readFileSync(join(dist, "index.html"))).digest("hex").slice(0, 10);
+  const swPath = join(dist, "sw.js");
+  const src = readFileSync(swPath, "utf8");
+  const next = src.replace(/const CACHE = "[^"]*";/, 'const CACHE = "shadow-' + stamp + '";');
+  writeFileSync(swPath, next);
+  console.log("service worker cache:", "shadow-" + stamp);
+}
