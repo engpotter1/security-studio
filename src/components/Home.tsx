@@ -3,7 +3,7 @@ import { ChevronRight, Shield, Wrench } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
 
-export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () => void }) {
+export default function Home({ t, onStart, onDeep }: { t: Dict; lang: Lang; onStart: () => void; onDeep: () => void }) {
   const { scrollY } = useScroll();
   const bgY = useTransform(scrollY, [0, 700], [0, 100]);
   const glowY = useTransform(scrollY, [0, 700], [0, -70]);
@@ -63,7 +63,7 @@ export default function Home({ t, onStart }: { t: Dict; lang: Lang; onStart: () 
       {/* ---------- two intro cards ---------- */}
       <section className="mx-auto grid w-full max-w-[1100px] gap-5 px-5 py-16 sm:grid-cols-2 sm:px-8">
         {[
-          { icon: Shield, title: t.home2.cardCryptoT, body: t.home2.cardCryptoB, act: null },
+          { icon: Shield, title: t.home2.cardCryptoT, body: t.home2.cardCryptoB, act: onDeep },
           { icon: Wrench, title: t.home2.cardToolsT, body: t.home2.cardToolsB, act: onStart },
         ].map((c, i) => (
           <motion.button
