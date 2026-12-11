@@ -16,6 +16,7 @@ import MasriCard from "./MasriCard";
 import HistoryProsCons from "./HistoryProsCons";
 import { Chip, FormulaBox, Reveal, SectionHead, StrengthMeter } from "./ui";
 import { useAccent } from "../lib/accent";
+import { localizeMeta } from "../lib/localize";
 
 function Bidi({ text }: { text: string }) {
   const parts = text.split(/([A-Za-z0-9][A-Za-z0-9 \u00d7\u00f7+\-\u2212=\u2261\u00b7^\u207b\u00b9\u00b2()\[\],.*<>\u2192/]*[A-Za-z0-9)\]])/);
@@ -36,8 +37,8 @@ export default function ExplanationTab({ meta, lang, t }: { meta: AlgorithmMeta;
               <Landmark size={11} /> {meta.era}
             </Chip>
             <Chip color={accent}>{c.name}</Chip>
-            <span className="chip mono">{t.categories[meta.category]}</span>
-            <span className="chip mono">key space · {meta.keyspace}</span>
+            <span className="chip mono max-w-full !whitespace-normal">{t.categories[meta.category]}</span>
+            <span className="chip mono max-w-full !whitespace-normal">{t.home.keyspace} · {localizeMeta(meta.keyspace, lang)}</span>
           </div>
           <p className="mt-4 max-w-4xl text-[14.5px] leading-[1.95] text-white/62">{c.history}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">

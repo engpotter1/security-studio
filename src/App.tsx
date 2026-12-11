@@ -394,14 +394,27 @@ type LabState = { text: string; mode: Mode; key: KeyState };
 
 const CYAN = "#22d3ee";
 
+type Route = { view: View; current: AlgorithmId | null };
+
+/** Each page has its own hash so a refresh or a shared link lands on the same screen. */
+function readRoute(): Route {
+  if (typeof window === "undefined") return { view: "home", current: null };
+  const h = window.location.hash.replace(/^#\/?/, "").trim();
+  if (!h || h === "home") return { view: "home", current: null };
+  if (h === "tools" || h === "about") return { view: h, current: null };
+  const found = ALGORITHMS.find((a) => a.id === h);
+  return found ? { view: "tools", current: found.id } : { view: "home", current: null };
+}
+
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
   const [lang, setLang] = useState<Lang>("en"); // English is always the default; Arabic is a toggle
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     try { return localStorage.getItem("shadow-theme") === "light" ? "light" : "dark"; } catch { return "dark"; }
   });
-  const [view, setView] = useState<View>("home");
-  const [current, setCurrent] = useState<AlgorithmId | null>(null); // deep-dive studio
+  const initialRoute = useMemo(readRoute, []);
+  const [view, setView] = useState<View>(initialRoute.view);
+  const [current, setCurrent] = useState<AlgorithmId | null>(initialRoute.current); // deep-dive studio
   const [tab, setTab] = useState<Tab>("explain");
   const [labs, setLabs] = useState<Partial<Record<AlgorithmId, LabState>>>({});
 
@@ -425,6 +438,22 @@ export default function App() {
     document.documentElement.classList.toggle("light", theme === "light");
     try { localStorage.setItem("shadow-theme", theme); } catch { /* private mode */ }
   }, [theme]);
+
+  /* ---------- URL routing: every screen has its own hash ---------- */
+  useEffect(() => {
+    const target = current ? `#/${current}` : view === "home" ? "#/" : `#/${view}`;
+    if (window.location.hash !== target) window.history.replaceState(null, "", target);
+  }, [current, view]);
+
+  useEffect(() => {
+    const onHash = () => {
+      const r = readRoute();
+      setCurrent(r.current);
+      setView(r.current ? "tools" : r.view);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   /* ---------- per-algorithm lab state (deep-dive studio) ---------- */
   const lab: LabState = useMemo(() => {

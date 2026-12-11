@@ -15,24 +15,6 @@ export default function Emblem({ id, size = 26, className }: { id: AlgorithmId; 
           <path d="M16.2 6.4 17.4 7.6" />
         </svg>
       );
-    case "atbash":
-      return (
-        <svg {...p}>
-          <path d="M12 3v18" strokeOpacity=".5" strokeDasharray="2 2" />
-          <path d="M4 7h5M4 12h5M4 17h5" />
-          <path d="M15 7h5M15 12h5M15 17h5" strokeOpacity=".55" />
-          <path d="m9 7 6 10M9 17l6-10" strokeOpacity=".8" />
-        </svg>
-      );
-    case "rot13":
-      return (
-        <svg {...p}>
-          <circle cx="12" cy="12" r="9" strokeOpacity=".4" />
-          <path d="M12 3a9 9 0 0 1 0 18" />
-          <path d="M12 3a9 9 0 0 0 0 18" strokeDasharray="2.4 2.6" strokeOpacity=".7" />
-          <path d="M9.6 9.2h1.6a1.6 1.6 0 0 1 0 3.2H9.6m3.6-3.2H14a1.6 1.6 0 0 1 0 3.2h-.8M9.6 9.2v6.2M13.2 9.2v6.2" strokeWidth="1.2" />
-        </svg>
-      );
     case "vigenere":
       return (
         <svg {...p}>
@@ -63,26 +45,6 @@ export default function Emblem({ id, size = 26, className }: { id: AlgorithmId; 
           <circle cx="17" cy="12" r="1.3" fill="currentColor" stroke="none" />
         </svg>
       );
-    case "columnar":
-      return (
-        <svg {...p}>
-          <rect x="3" y="3" width="18" height="18" rx="2" strokeOpacity=".4" />
-          <path d="M9 3v18M15 3v18M3 9h18M3 15h18" strokeOpacity=".28" />
-          <path d="M6 20V9m0 0-1.6 1.8M6 9l1.6 1.8" />
-          <path d="M12 20V4m0 0-1.6 1.8M12 4l1.6 1.8" strokeOpacity=".55" />
-          <path d="M18 20v-6m0 0-1.6 1.8M18 14l1.6 1.8" strokeOpacity=".75" />
-        </svg>
-      );
-    case "affine":
-      return (
-        <svg {...p}>
-          <path d="M3 20h18M4 3v18" strokeOpacity=".35" />
-          <path d="M4 19 20 5" />
-          <circle cx="8" cy="15.5" r="1.3" fill="currentColor" stroke="none" />
-          <circle cx="13" cy="11" r="1.3" fill="currentColor" stroke="none" opacity=".7" />
-          <circle cx="17.5" cy="7" r="1.3" fill="currentColor" stroke="none" opacity=".45" />
-        </svg>
-      );
     case "hill":
       return (
         <svg {...p}>
@@ -94,16 +56,36 @@ export default function Emblem({ id, size = 26, className }: { id: AlgorithmId; 
           <path d="M9.4 9h5.2M9.4 15h5.2" strokeOpacity=".25" />
         </svg>
       );
-    case "xor":
+    case "otp":
       return (
         <svg {...p}>
-          <circle cx="12" cy="12" r="8.2" strokeOpacity=".45" />
-          <path d="M12 3.8v16.4M3.8 12h16.4" />
-          <path d="M6.6 6.6 17.4 17.4M17.4 6.6 6.6 17.4" strokeOpacity=".22" />
-          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+          <rect x="3.5" y="2.8" width="17" height="18.4" rx="2" strokeOpacity=".45" />
+          <path d="M6.6 6.4h2.2M10.4 6.4h2.2M14.2 6.4h2.2M6.6 9.6h2.2M14.2 9.6h2.2M6.6 12.8h2.2M14.2 12.8h2.2M6.6 17.8h2.2M14.2 17.8h2.2" strokeOpacity=".5" />
+          <circle cx="12" cy="14.6" r="3" />
+          <path d="M10.9 14.6h2.2M12 13.5v2.2" strokeWidth="1.2" />
         </svg>
       );
-    case "sha256":
+    case "aes":
+      return (
+        <svg {...p}>
+          <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="2.4" strokeOpacity=".4" />
+          <path d="M7.3 2.6v18.8M12 2.6v18.8M16.7 2.6v18.8M2.6 7.3h18.8M2.6 12h18.8M2.6 16.7h18.8" strokeOpacity=".26" />
+          <rect x="8.1" y="8.1" width="3.8" height="3.8" fill="currentColor" stroke="none" opacity=".9" />
+          <rect x="12.1" y="12.1" width="3.8" height="3.8" fill="currentColor" stroke="none" opacity=".55" />
+          <rect x="4.1" y="16.1" width="3.8" height="3.8" fill="currentColor" stroke="none" opacity=".3" />
+        </svg>
+      );
+    case "rsa":
+      return (
+        <svg {...p}>
+          <circle cx="8.4" cy="8.4" r="3.4" strokeOpacity=".85" />
+          <path d="M11 11 20 20" />
+          <path d="M16.4 16.4l1.7-1.7M18.6 18.6l1.2-1.2" strokeOpacity=".8" />
+          <rect x="2.4" y="15.2" width="6.6" height="6.2" rx="1.4" strokeOpacity=".5" />
+          <path d="M4.2 15.2v-1.6a1.7 1.7 0 0 1 3.4 0v1.6" strokeOpacity=".5" />
+        </svg>
+      );
+    case "sha2":
       return (
         <svg {...p}>
           <path d="M12 2.6 20.4 7v10L12 21.4 3.6 17V7z" strokeOpacity=".45" />

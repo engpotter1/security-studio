@@ -1,23 +1,26 @@
 /**
- * Cipher engine — real, working implementations of 11 algorithms
- * with validation and per-character execution traces for the Lab mode.
+ * Cipher engine — real, working implementations of the ten studio algorithms
+ * (Caesar, Rail Fence, Playfair, Vigenère, One-Time Pad, Hill, Jefferson Disk,
+ * AES, RSA, SHA-2) with validation and per-step execution traces for the Lab.
  */
 import { sha256Detailed, sha256 } from "./sha256";
+import { sha512Detailed, sha512 } from "./sha512";
+import { aesEcbDecrypt, aesEcbEncrypt, expandKey, type AesRoundState } from "./aes";
+import { chunkBytes, generateRsaKey, rsaDecryptHex, rsaEncryptBytes, type RsaKey } from "./rsa";
+import { bytesToHex, hexToBytes, randomHex, textToBytes } from "./bytes";
 
 export type Mode = "encrypt" | "decrypt";
 export type AlgorithmId =
   | "caesar"
-  | "atbash"
-  | "rot13"
-  | "vigenere"
-  | "playfair"
   | "railfence"
-  | "columnar"
-  | "affine"
+  | "playfair"
+  | "vigenere"
+  | "otp"
   | "hill"
-  | "xor"
-  | "sha256"
-  | "jefferson";
+  | "jefferson"
+  | "aes"
+  | "rsa"
+  | "sha2";
 
 export type TraceStep = {
   idx: number;
@@ -32,38 +35,47 @@ export type TraceStep = {
 
 export type KeyState = {
   shift: number;
-  a: number;
-  b: number;
   keyword: string;
   rails: number;
   offset: number;
   size: 2 | 3;
   matrix: number[];
-  xorKey: string;
-  xorOut: "hex" | "base64" | "bin";
-  pad: boolean;
+  /** One-Time Pad key, hex */
+  otpKey: string;
+  /** AES key, hex (16 / 24 / 32 bytes) */
+  aesKey: string;
+  aesSize: 128 | 192 | 256;
+  /** RSA key pair, decimal BigInt strings */
+  rsaN: string;
+  rsaE: string;
+  rsaD: string;
+  rsaBits: 512 | 768 | 1024;
+  shaVariant: "256" | "512";
 };
 
 export type CipherResult = {
   output: string;
   trace: TraceStep[];
-  errorCode?: "coprime" | "matrix" | "emptyKey" | "oddLength" | "keyword" | "oneway" | "badFormat" | "empty";
+  errorCode?: "matrix" | "emptyKey" | "keyword" | "oneway" | "badFormat" | "empty" | "keyLength" | "badHex" | "rsaKey";
   errorDetail?: string;
   extras?: Record<string, unknown>;
 };
 
 export const defaultKey: KeyState = {
   shift: 3,
-  a: 5,
-  b: 8,
   keyword: "SECURITY",
   rails: 3,
   offset: 0,
   size: 2,
   matrix: [3, 3, 2, 5],
-  xorKey: "KEY",
-  xorOut: "hex",
-  pad: true,
+  otpKey: "",
+  aesKey: "000102030405060708090a0b0c0d0e0f",
+  aesSize: 128,
+  rsaN: "",
+  rsaE: "",
+  rsaD: "",
+  rsaBits: 512,
+  shaVariant: "256",
 };
 
 /* ------------------------------------------------------------------ */
@@ -100,8 +112,10 @@ export const isUpper = (c: string) => c >= "A" && c <= "Z";
 
 const MAX_TRACE = 420;
 
+export const newOtpKey = (bytes: number) => randomHex(Math.max(1, bytes));
+
 /* ------------------------------------------------------------------ */
-/* 1 · Caesar / 3 · ROT13 — shift substitution                         */
+/* 1 · Caesar — shift substitution                                     */
 /* ------------------------------------------------------------------ */
 function shiftCipher(text: string, mode: Mode, shift: number, trace: TraceStep[]): string {
   const eff = mode === "decrypt" ? -shift : shift;
@@ -134,30 +148,7 @@ function shiftCipher(text: string, mode: Mode, shift: number, trace: TraceStep[]
 }
 
 /* ------------------------------------------------------------------ */
-/* 2 · Atbash — alphabet reversal                                      */
-/* ------------------------------------------------------------------ */
-function atbashCipher(text: string, trace: TraceStep[]): string {
-  let out = "";
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (!isAlpha(ch)) {
-      out += ch;
-      if (trace.length < MAX_TRACE)
-        trace.push({ idx: i, label: ch === " " ? "␣" : ch, math: "—", output: ch, rule: "nonAlpha", kind: "skip" });
-      continue;
-    }
-    const x = charIndex(ch);
-    const y = 25 - x;
-    const res = isUpper(ch) ? ALPHABET[y] : ALPHABET[y].toLowerCase();
-    out += res;
-    if (trace.length < MAX_TRACE)
-      trace.push({ idx: i, label: res, math: `25 − ${x} = ${y}`, output: res, rule: "mirror", kind: "ok", row: x, col: y });
-  }
-  return out;
-}
-
-/* ------------------------------------------------------------------ */
-/* 4 · Vigenère — polyalphabetic keyword substitution                  */
+/* 2 · Vigenère — polyalphabetic keyword substitution                  */
 /* ------------------------------------------------------------------ */
 export function cleanKeyword(k: string) {
   return k.toUpperCase().replace(/[^A-Z]/g, "");
@@ -185,10 +176,7 @@ function vigenereCipher(text: string, mode: Mode, keyword: string, trace: TraceS
       trace.push({
         idx: i,
         label: res,
-        math:
-          mode === "decrypt"
-            ? `(${x} − ${s}) mod 26 = ${y}   [K ${kc}]`
-            : `(${x} + ${s}) mod 26 = ${y}   [K ${kc}]`,
+        math: mode === "decrypt" ? `(${x} − ${s}) mod 26 = ${y}   [K ${kc}]` : `(${x} + ${s}) mod 26 = ${y}   [K ${kc}]`,
         output: res,
         rule: "vigenere",
         kind: "ok",
@@ -201,7 +189,7 @@ function vigenereCipher(text: string, mode: Mode, keyword: string, trace: TraceS
 }
 
 /* ------------------------------------------------------------------ */
-/* 5 · Playfair — 5×5 digraph matrix                                   */
+/* 3 · Playfair — 5×5 digraph matrix                                   */
 /* ------------------------------------------------------------------ */
 export type PlayfairGrid = { cells: string[]; pos: Record<string, [number, number]> };
 
@@ -297,7 +285,7 @@ function playfairCipher(text: string, mode: Mode, trace: TraceStep[], grid: Play
 }
 
 /* ------------------------------------------------------------------ */
-/* 6 · Rail Fence — zig-zag transposition                              */
+/* 4 · Rail Fence — zig-zag transposition                              */
 /* ------------------------------------------------------------------ */
 export function railOf(i: number, rails: number, offset: number) {
   const cycle = 2 * (rails - 1);
@@ -362,105 +350,7 @@ function railDecrypt(ct: string, rails: number, offset: number, trace: TraceStep
 }
 
 /* ------------------------------------------------------------------ */
-/* 7 · Columnar transposition                                          */
-/* ------------------------------------------------------------------ */
-export function columnOrder(keyword: string): number[] {
-  const kw = cleanKeyword(keyword);
-  return kw
-    .split("")
-    .map((c, i) => ({ c, i }))
-    .sort((x, y) => (x.c === y.c ? x.i - y.i : x.c < y.c ? -1 : 1))
-    .map((o) => o.i);
-}
-
-export type ColumnarLayout = {
-  cols: number;
-  rows: number;
-  order: number[];
-  readOrder: number[];
-  grid: (string | null)[][];
-};
-
-export function buildColumnarLayout(text: string, keyword: string, pad: boolean): ColumnarLayout {
-  const kw = cleanKeyword(keyword);
-  const cols = kw.length || 1;
-  const n = text.length;
-  const rows = Math.max(1, Math.ceil(n / cols));
-  const grid: (string | null)[][] = Array.from({ length: rows }, (_, r) =>
-    Array.from({ length: cols }, (_, c) => {
-      const i = r * cols + c;
-      if (i < n) return text[i];
-      return pad ? "X" : null;
-    })
-  );
-  const order = columnOrder(keyword); // order[k] = original column index read at position k
-  const readOrder = new Array(cols).fill(0);
-  order.forEach((colIdx, k) => (readOrder[colIdx] = k + 1));
-  return { cols, rows, order, readOrder, grid };
-}
-
-function columnarEncrypt(text: string, keyword: string, pad: boolean, trace: TraceStep[]) {
-  const kw = cleanKeyword(keyword);
-  const layout = buildColumnarLayout(text, keyword, pad);
-  let out = "";
-  layout.order.forEach((colIdx, k) => {
-    let col = "";
-    for (let r = 0; r < layout.rows; r++) col += layout.grid[r][colIdx] ?? "";
-    out += col;
-    if (trace.length < MAX_TRACE)
-      trace.push({
-        idx: k,
-        label: kw[colIdx],
-        math: `read column ${k + 1} (key letter ${kw[colIdx]})`,
-        output: col || "∅",
-        rule: "column",
-        kind: "ok",
-        col: colIdx,
-      });
-  });
-  return { out, layout };
-}
-
-function columnarDecrypt(ct: string, keyword: string, trace: TraceStep[]) {
-  const kw = cleanKeyword(keyword);
-  const cols = kw.length || 1;
-  const n = ct.length;
-  const rows = Math.max(1, Math.ceil(n / cols));
-  const full = n % cols === 0 ? cols : n % cols;
-  const lengths = new Array(cols).fill(rows - 1);
-  for (let j = 0; j < full; j++) lengths[j] = rows;
-  const order = columnOrder(keyword);
-  const grid: (string | null)[][] = Array.from({ length: rows }, () => new Array(cols).fill(null));
-  let cursor = 0;
-  order.forEach((colIdx, k) => {
-    const len = lengths[colIdx];
-    const chunk = ct.slice(cursor, cursor + len);
-    cursor += len;
-    for (let r = 0; r < len; r++) grid[r][colIdx] = chunk[r] ?? null;
-    if (trace.length < MAX_TRACE)
-      trace.push({
-        idx: k,
-        label: kw[colIdx],
-        math: `column ${k + 1} gets ${len} chars → slot ${colIdx + 1}`,
-        output: chunk || "∅",
-        rule: "column",
-        kind: "ok",
-        col: colIdx,
-      });
-  });
-  let out = "";
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out += grid[r][c] ?? "";
-  const readOrder = new Array(cols).fill(0);
-  order.forEach((colIdx, k) => (readOrder[colIdx] = k + 1));
-  return { out, layout: { cols, rows, order, readOrder, grid } as ColumnarLayout };
-}
-
-/* ------------------------------------------------------------------ */
-/* 8 · Affine — E(x) = (a·x + b) mod 26 (implemented in dispatcher)    */
-/* ------------------------------------------------------------------ */
-
-/* ------------------------------------------------------------------ */
-/* 9 · Hill — matrix multiplication mod 26                             */
+/* 5 · Hill — matrix multiplication mod 26                             */
 /* ------------------------------------------------------------------ */
 export function matDet(M: number[][], n: number): number {
   if (n === 1) return M[0][0];
@@ -522,176 +412,20 @@ function hillCipher(text: string, mode: Mode, M: number[][], n: number, trace: T
 }
 
 /* ------------------------------------------------------------------ */
-/* 10 · XOR — bitwise stream cipher                                    */
-/* ------------------------------------------------------------------ */
-export function bytesToHex(b: Uint8Array) {
-  return Array.from(b)
-    .map((x) => x.toString(16).padStart(2, "0"))
-    .join(" ");
-}
-export function bytesToBin(b: Uint8Array) {
-  return Array.from(b)
-    .map((x) => x.toString(2).padStart(8, "0"))
-    .join(" ");
-}
-const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-export function bytesToBase64(b: Uint8Array) {
-  let out = "";
-  for (let i = 0; i < b.length; i += 3) {
-    const n = (b[i] << 16) | ((b[i + 1] ?? 0) << 8) | (b[i + 2] ?? 0);
-    out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] + (i + 1 < b.length ? B64[(n >> 6) & 63] : "=") + (i + 2 < b.length ? B64[n & 63] : "=");
-  }
-  return out;
-}
-export function base64ToBytes(s: string): Uint8Array | null {
-  const clean = s.replace(/[^A-Za-z0-9+/=]/g, "");
-  if (clean.length === 0 || clean.length % 4 !== 0) return null;
-  const out: number[] = [];
-  for (let i = 0; i < clean.length; i += 4) {
-    const v = [0, 1, 2, 3].map((k) => (clean[i + k] === "=" || clean[i + k] === undefined ? -1 : B64.indexOf(clean[i + k])));
-    if (v.some((x) => x === -2)) return null;
-    const n = ((v[0] < 0 ? 0 : v[0]) << 18) | ((v[1] < 0 ? 0 : v[1]) << 12) | ((v[2] < 0 ? 0 : v[2]) << 6) | (v[3] < 0 ? 0 : v[3]);
-    out.push((n >> 16) & 255);
-    if (v[2] >= 0) out.push((n >> 8) & 255);
-    if (v[3] >= 0) out.push(n & 255);
-  }
-  return new Uint8Array(out);
-}
-export function hexToBytes(s: string): Uint8Array | null {
-  const clean = s.replace(/[^0-9a-fA-F]/g, "");
-  if (clean.length === 0 || clean.length % 2 !== 0) return null;
-  const out = new Uint8Array(clean.length / 2);
-  for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.substr(i * 2, 2), 16);
-  return out;
-}
-export function binToBytes(s: string): Uint8Array | null {
-  const groups = s.split(/[^01]+/).filter((g) => g.length > 0);
-  const joined = groups.join("");
-  if (joined.length === 0 || joined.length % 8 !== 0) return null;
-  const out = new Uint8Array(joined.length / 8);
-  for (let i = 0; i < out.length; i++) out[i] = parseInt(joined.substr(i * 8, 8), 2);
-  return out;
-}
-
-function xorCipher(text: string, mode: Mode, key: string, fmt: KeyState["xorOut"], trace: TraceStep[]): CipherResult {
-  const kb = new TextEncoder().encode(key);
-  if (kb.length === 0) return { output: "", trace, errorCode: "emptyKey" };
-  if (text.trim().length === 0) return { output: "", trace, errorCode: "empty" };
-
-  let data: Uint8Array;
-  if (mode === "encrypt") {
-    data = new TextEncoder().encode(text);
-  } else {
-    const parsed = fmt === "hex" ? hexToBytes(text) : fmt === "base64" ? base64ToBytes(text) : binToBytes(text);
-    if (!parsed) return { output: "", trace, errorCode: "badFormat", errorDetail: fmt };
-    data = parsed;
-  }
-
-  const res = new Uint8Array(data.length);
-  for (let i = 0; i < data.length; i++) res[i] = data[i] ^ kb[i % kb.length];
-
-  const output = mode === "decrypt" ? new TextDecoder().decode(res) : fmt === "hex" ? bytesToHex(res) : fmt === "base64" ? bytesToBase64(res) : bytesToBin(res);
-
-  const shown = Math.min(data.length, 48);
-  for (let i = 0; i < shown; i++) {
-    const p = data[i];
-    const k = kb[i % kb.length];
-    const o = res[i];
-    trace.push({
-      idx: i,
-      label: mode === "decrypt" ? String.fromCharCode(o) : String.fromCharCode(p),
-      math: `${p.toString(2).padStart(8, "0")} ⊕ ${k.toString(2).padStart(8, "0")}`,
-      output: o.toString(2).padStart(8, "0"),
-      rule: "xor",
-      kind: "ok",
-    });
-  }
-  return { output, trace, extras: { bytes: data.length } };
-}
-
-/* ------------------------------------------------------------------ */
-/* 11 · SHA-256                                                        */
-/* ------------------------------------------------------------------ */
-function shaRun(text: string, mode: Mode, trace: TraceStep[]): CipherResult {
-  if (mode === "decrypt") {
-    return { output: "", trace, errorCode: "oneway" };
-  }
-  if (text.length === 0) return { output: "", trace, errorCode: "empty" };
-  const d = sha256Detailed(text);
-  d.rounds.forEach((r, i) => {
-    if (i % 4 === 0 && trace.length < MAX_TRACE)
-      trace.push({
-        idx: r.i,
-        label: `t=${r.i}`,
-        math: `W=${r.W.toString(16).padStart(8, "0")}  T1=${r.T1.toString(16).padStart(8, "0")}  T2=${r.T2.toString(16).padStart(8, "0")}`,
-        output: r.state.map((x) => x.toString(16).padStart(8, "0")).slice(0, 4).join(" "),
-        rule: "round",
-        kind: "ok",
-      });
-  });
-
-  // Avalanche demonstration: flip the last character and compare digests
-  const mutated = text.slice(0, -1) + String.fromCharCode(text.charCodeAt(text.length - 1) + 1);
-  const h2 = sha256(mutated);
-  let diffBits = 0;
-  for (let i = 0; i < 64; i++) {
-    let x = parseInt(d.hex[i], 16) ^ parseInt(h2[i], 16);
-    while (x) {
-      diffBits += x & 1;
-      x >>= 1;
-    }
-  }
-  return {
-    output: d.hex,
-    trace,
-    extras: {
-      hex: d.hex,
-      byteLength: d.byteLength,
-      bitLength: d.bitLength,
-      blockCount: d.blockCount,
-      paddedHex: d.paddedHex,
-      words: d.firstBlockWords,
-      avalanche: { mutated, hash: h2, diffBits },
-    },
-  };
-}
-
-export function sha256BruteForce(target: string, maxLen = 3) {
-  const charset = "abcdefghijklmnopqrstuvwxyz0123456789";
-  const t = target.toLowerCase().trim();
-  let tries = 0;
-  const cand: string[] = [""];
-  for (let len = 1; len <= maxLen; len++) {
-    const next: string[] = [];
-    for (const pre of cand) {
-      for (const c of charset) {
-        const s = pre + c;
-        tries++;
-        if (sha256(s) === t) return { found: s, tries };
-        next.push(s);
-      }
-    }
-    cand.length = 0;
-    cand.push(...next);
-  }
-  return { found: null, tries };
-}
-
-/* ------------------------------------------------------------------ */
-/* Jefferson disk / wheel cipher (Bazeries-style cylinder)             */
-/* 20 disks, each a fixed scrambled alphabet. The keyword picks the    */
-/* disk order; encryption reads 7 positions forward on the disk.       */
+/* 6 · Jefferson disk / wheel cipher                                   */
 /* ------------------------------------------------------------------ */
 const JEFFERSON_DISK_COUNT = 20;
 const JEFFERSON_OFFSET = 7;
 
 function seededShuffle(seed: number): string[] {
   const arr = ALPHABET.split("");
-  let s = seed * 2654435761 >>> 0;
+  let s = (seed * 2654435761) >>> 0;
   const rnd = () => {
-    s ^= s << 13; s >>>= 0;
+    s ^= s << 13;
+    s >>>= 0;
     s ^= s >> 17;
-    s ^= s << 5; s >>>= 0;
+    s ^= s << 5;
+    s >>>= 0;
     return s / 4294967296;
   };
   for (let i = arr.length - 1; i > 0; i--) {
@@ -740,6 +474,258 @@ function jeffersonCipher(text: string, mode: Mode, keyword: string, trace: Trace
 }
 
 /* ------------------------------------------------------------------ */
+/* 7 · One-Time Pad — key as long as the message, used once            */
+/* ------------------------------------------------------------------ */
+function otpRun(text: string, mode: Mode, keyHex: string, trace: TraceStep[]): CipherResult {
+  const key = hexToBytes(keyHex);
+  if (!key || key.length === 0) return { output: "", trace, errorCode: "emptyKey" };
+  if (text.trim().length === 0) return { output: "", trace, errorCode: "empty" };
+
+  let data: Uint8Array;
+  if (mode === "encrypt") {
+    data = textToBytes(text);
+  } else {
+    const parsed = hexToBytes(text);
+    if (!parsed) return { output: "", trace, errorCode: "badFormat", errorDetail: "hex" };
+    data = parsed;
+  }
+  if (key.length < data.length) return { output: "", trace, errorCode: "keyLength", errorDetail: `${key.length} / ${data.length}` };
+
+  const out = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i++) out[i] = data[i] ^ key[i];
+
+  const shown = Math.min(data.length, 64);
+  for (let i = 0; i < shown; i++) {
+    const p = data[i];
+    const k = key[i];
+    const o = out[i];
+    trace.push({
+      idx: i,
+      label: mode === "decrypt" ? String.fromCharCode(o) : String.fromCharCode(p),
+      math: `${p.toString(2).padStart(8, "0")} ⊕ ${k.toString(2).padStart(8, "0")} = ${o.toString(2).padStart(8, "0")}`,
+      output: o.toString(16).padStart(2, "0"),
+      rule: "otp",
+      kind: "ok",
+    });
+  }
+
+  return {
+    output: mode === "decrypt" ? new TextDecoder().decode(out) : bytesToHex(out),
+    trace,
+    extras: { keyHex, keyBytes: key.length, dataBytes: data.length, cipherHex: bytesToHex(out) },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 8 · AES — Rijndael 128/192/256 in ECB mode                          */
+/* ------------------------------------------------------------------ */
+export const AES_KEYS: Record<128 | 192 | 256, string> = {
+  128: "000102030405060708090a0b0c0d0e0f",
+  192: "000102030405060708090a0b0c0d0e0f1011121314151617",
+  256: "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+};
+
+export const AES_VECTOR = { plain: "00112233445566778899aabbccddeeff", cipher128: "69c4e0d86a7b0430d8cdb78070b4c55a" };
+
+function aesRun(text: string, mode: Mode, keyHex: string, bits: 128 | 192 | 256, trace: TraceStep[]): CipherResult {
+  const key = hexToBytes(keyHex);
+  if (!key || key.length === 0) return { output: "", trace, errorCode: "emptyKey" };
+  if (key.length !== bits / 8) return { output: "", trace, errorCode: "keyLength", errorDetail: `${key.length * 8} / ${bits}` };
+  if (text.trim().length === 0) return { output: "", trace, errorCode: "empty" };
+
+  const roundStates: AesRoundState[] = [];
+  let out: number[] = [];
+  let blocks = 1;
+
+  if (mode === "encrypt") {
+    const data = textToBytes(text);
+    const r = aesEcbEncrypt(Array.from(key), Array.from(data), roundStates);
+    out = r.out;
+    blocks = r.blocks;
+  } else {
+    const data = hexToBytes(text);
+    if (!data || data.length % 16 !== 0) return { output: "", trace, errorCode: "badFormat", errorDetail: "hex16" };
+    const r = aesEcbDecrypt(Array.from(key), Array.from(data), roundStates);
+    out = r.out;
+    blocks = data.length / 16;
+  }
+
+  const nr = expandKey(Array.from(key)).length - 1;
+  roundStates.forEach((rs) => {
+    trace.push({
+      idx: rs.round,
+      label: `R${rs.round}`,
+      math: rs.round === nr ? "SubBytes → ShiftRows → AddRoundKey" : "SubBytes → ShiftRows → MixColumns → AddRoundKey",
+      output: bytesToHex(rs.state.slice(0, 8)),
+      rule: "round",
+      kind: "ok",
+    });
+  });
+
+  return {
+    output: mode === "decrypt" ? new TextDecoder().decode(new Uint8Array(out)) : bytesToHex(out),
+    trace,
+    extras: {
+      rounds: roundStates,
+      keyHex: bytesToHex(key),
+      keyBits: bits,
+      nr,
+      blocks,
+      cipherHex: bytesToHex(out),
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 9 · RSA — textbook RSA with a real generated key pair               */
+/* ------------------------------------------------------------------ */
+export type RsaKeyFields = Pick<KeyState, "rsaN" | "rsaE" | "rsaD" | "rsaBits">;
+
+export function makeRsaKey(bits: 512 | 768 | 1024): RsaKeyFields {
+  const k = generateRsaKey(bits);
+  return { rsaN: k.n, rsaE: k.e, rsaD: k.d, rsaBits: bits };
+}
+
+function rsaRun(text: string, mode: Mode, key: KeyState, trace: TraceStep[]): CipherResult {
+  if (!key.rsaN || !key.rsaE || !key.rsaD) return { output: "", trace, errorCode: "rsaKey" };
+  if (text.trim().length === 0) return { output: "", trace, errorCode: "empty" };
+  const k: RsaKey = { p: "", q: "", n: key.rsaN, e: key.rsaE, d: key.rsaD, bits: key.rsaBits };
+
+  if (mode === "encrypt") {
+    const data = textToBytes(text);
+    const { hex, chunks } = rsaEncryptBytes(data, k);
+    chunks.slice(0, 40).forEach((c, i) => {
+      trace.push({
+        idx: i,
+        label: `m${i + 1}`,
+        math: `c = m^e mod n = ${c.input.toString()} ^${k.e} mod n`,
+        output: c.hex.slice(0, 24) + (c.hex.length > 24 ? "…" : ""),
+        rule: "rsa",
+        kind: "ok",
+      });
+    });
+    return { output: hex, trace, extras: { chunks: chunks.length, chunkBytes: chunkBytes(k), keyBytes: Math.ceil(k.bits / 8) } };
+  }
+
+  const r = rsaDecryptHex(text, k);
+  if (r.bad) return { output: "", trace, errorCode: "badFormat", errorDetail: `hex × ${Math.ceil(k.bits / 8) * 2}` };
+  r.chunks.slice(0, 40).forEach((c, i) => {
+    trace.push({
+      idx: i,
+      label: `c${i + 1}`,
+      math: `m = c^d mod n = ${c.input.toString().slice(0, 18)}… ^d mod n`,
+      output: c.output.toString().slice(0, 18),
+      rule: "rsa",
+      kind: "ok",
+    });
+  });
+  return { output: r.text, trace, extras: { chunks: r.chunks.length } };
+}
+
+/* ------------------------------------------------------------------ */
+/* 10 · SHA-2 family — SHA-256 and SHA-512                             */
+/* ------------------------------------------------------------------ */
+function countBits(a: string, b: string) {
+  let diff = 0;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    let x = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+    while (x) {
+      diff += x & 1;
+      x >>= 1;
+    }
+  }
+  return diff;
+}
+
+function sha2Run(text: string, variant: "256" | "512", mode: Mode, trace: TraceStep[]): CipherResult {
+  if (mode === "decrypt") return { output: "", trace, errorCode: "oneway" };
+  if (text.length === 0) return { output: "", trace, errorCode: "empty" };
+
+  const mutated = text.slice(0, -1) + String.fromCharCode(text.charCodeAt(text.length - 1) + 1);
+
+  if (variant === "512") {
+    const d = sha512Detailed(text);
+    d.rounds.forEach((r, i) => {
+      if (i % 8 === 0 && trace.length < MAX_TRACE)
+        trace.push({
+          idx: r.i,
+          label: `t=${r.i}`,
+          math: `W=${r.W.toString(16).padStart(16, "0")}  T1=${r.T1.toString(16).padStart(16, "0")}`,
+          output: r.T2.toString(16).padStart(16, "0").slice(0, 16),
+          rule: "round",
+          kind: "ok",
+        });
+    });
+    return {
+      output: d.hex,
+      trace,
+      extras: {
+        variant,
+        hex: d.hex,
+        byteLength: d.byteLength,
+        bitLength: d.bitLength,
+        blockCount: d.blockCount,
+        paddedHex: d.paddedHex,
+        words: d.firstBlockWords,
+        rounds: d.rounds.length,
+        avalanche: { mutated, hash: sha512(mutated), diffBits: countBits(d.hex, sha512(mutated)), total: 512 },
+      },
+    };
+  }
+
+  const d = sha256Detailed(text);
+  d.rounds.forEach((r, i) => {
+    if (i % 4 === 0 && trace.length < MAX_TRACE)
+      trace.push({
+        idx: r.i,
+        label: `t=${r.i}`,
+        math: `W=${r.W.toString(16).padStart(8, "0")}  T1=${r.T1.toString(16).padStart(8, "0")}  T2=${r.T2.toString(16).padStart(8, "0")}`,
+        output: r.state.map((x) => x.toString(16).padStart(8, "0")).slice(0, 4).join(" "),
+        rule: "round",
+        kind: "ok",
+      });
+  });
+
+  return {
+    output: d.hex,
+    trace,
+    extras: {
+      variant,
+      hex: d.hex,
+      byteLength: d.byteLength,
+      bitLength: String(d.bitLength),
+      blockCount: d.blockCount,
+      paddedHex: d.paddedHex,
+      words: d.firstBlockWords.map((w) => w.toString(16).padStart(8, "0")),
+      rounds: d.rounds.length,
+      avalanche: { mutated, hash: sha256(mutated), diffBits: countBits(d.hex, sha256(mutated)), total: 256 },
+    },
+  };
+}
+
+export function sha2BruteForce(target: string, variant: "256" | "512", maxLen = 3) {
+  const hash = variant === "512" ? sha512 : sha256;
+  const charset = "abcdefghijklmnopqrstuvwxyz0123456789";
+  const t = target.toLowerCase().trim();
+  let tries = 0;
+  const cand: string[] = [""];
+  for (let len = 1; len <= maxLen; len++) {
+    const next: string[] = [];
+    for (const pre of cand) {
+      for (const c of charset) {
+        const s = pre + c;
+        tries++;
+        if (hash(s) === t) return { found: s, tries };
+        next.push(s);
+      }
+    }
+    cand.length = 0;
+    cand.push(...next);
+  }
+  return { found: null, tries };
+}
+
+/* ------------------------------------------------------------------ */
 /* dispatcher                                                          */
 /* ------------------------------------------------------------------ */
 export function runCipher(id: AlgorithmId, mode: Mode, text: string, key: KeyState): CipherResult {
@@ -748,14 +734,6 @@ export function runCipher(id: AlgorithmId, mode: Mode, text: string, key: KeySta
     case "caesar": {
       if (text.length === 0) return { output: "", trace, errorCode: "empty" };
       return { output: shiftCipher(text, mode, mod(key.shift, 26), trace), trace };
-    }
-    case "rot13": {
-      if (text.length === 0) return { output: "", trace, errorCode: "empty" };
-      return { output: shiftCipher(text, mode, 13, trace), trace };
-    }
-    case "atbash": {
-      if (text.length === 0) return { output: "", trace, errorCode: "empty" };
-      return { output: atbashCipher(text, trace), trace };
     }
     case "vigenere": {
       if (text.length === 0) return { output: "", trace, errorCode: "empty" };
@@ -774,47 +752,6 @@ export function runCipher(id: AlgorithmId, mode: Mode, text: string, key: KeySta
       const r = mode === "decrypt" ? railDecrypt(text, rails, key.offset, trace) : railEncrypt(text, rails, key.offset, trace);
       return { output: r.out, trace, extras: { path: r.path, rails, rows: r.rows } };
     }
-    case "columnar": {
-      if (text.length === 0) return { output: "", trace, errorCode: "empty" };
-      if (cleanKeyword(key.keyword).length === 0) return { output: "", trace, errorCode: "keyword" };
-      const r = mode === "decrypt" ? columnarDecrypt(text, key.keyword, trace) : columnarEncrypt(text, key.keyword, key.pad, trace);
-      return { output: r.out, trace, extras: { layout: r.layout } };
-    }
-    case "affine": {
-      if (text.length === 0) return { output: "", trace, errorCode: "empty" };
-      const a = mod(key.a, 26);
-      if (gcd(a, 26) !== 1) return { output: "", trace, errorCode: "coprime", errorDetail: String(a) };
-      const aInv = modInverse(a, 26)!;
-      let out = "";
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        if (!isAlpha(ch)) {
-          out += ch;
-          if (trace.length < MAX_TRACE)
-            trace.push({ idx: i, label: ch === " " ? "␣" : ch, math: "—", output: ch, rule: "nonAlpha", kind: "skip" });
-          continue;
-        }
-        const x = charIndex(ch);
-        const y = mode === "decrypt" ? mod(aInv * (x - key.b), 26) : mod(a * x + key.b, 26);
-        const res = isUpper(ch) ? ALPHABET[y] : ALPHABET[y].toLowerCase();
-        out += res;
-        if (trace.length < MAX_TRACE)
-          trace.push({
-            idx: i,
-            label: res,
-            math:
-              mode === "decrypt"
-                ? `${aInv} × (${x} − ${key.b}) mod 26 = ${y}`
-                : `(${a} × ${x} + ${key.b}) mod 26 = ${mod(a * x + key.b, 26 * 100)} mod 26 = ${y}`,
-            output: res,
-            rule: "affine",
-            kind: "ok",
-            row: x,
-            col: y,
-          });
-      }
-      return { output: out, trace, extras: { aInv } };
-    }
     case "hill": {
       if (text.length === 0) return { output: "", trace, errorCode: "empty" };
       const n = key.size;
@@ -822,11 +759,7 @@ export function runCipher(id: AlgorithmId, mode: Mode, text: string, key: KeySta
       const det = mod(matDet(M, n), 26);
       if (det === 0 || gcd(det, 26) !== 1) return { output: "", trace, errorCode: "matrix", errorDetail: String(det) };
       const r = hillCipher(text, mode, M, n, trace);
-      return {
-        output: r.out,
-        trace,
-        extras: { det, work: r.work, matrix: M },
-      };
+      return { output: r.out, trace, extras: { det, work: r.work, matrix: M } };
     }
     case "jefferson": {
       if (text.length === 0) return { output: "", trace, errorCode: "empty" };
@@ -834,9 +767,13 @@ export function runCipher(id: AlgorithmId, mode: Mode, text: string, key: KeySta
       const order = jeffersonOrder(key.keyword);
       return { output: jeffersonCipher(text, mode, key.keyword, trace), trace, extras: { disks: JEFFERSON_DISKS, order } };
     }
-    case "xor":
-      return xorCipher(text, mode, key.xorKey, key.xorOut, trace);
-    case "sha256":
-      return shaRun(text, mode, trace);
+    case "otp":
+      return otpRun(text, mode, key.otpKey, trace);
+    case "aes":
+      return aesRun(text, mode, key.aesKey, key.aesSize, trace);
+    case "rsa":
+      return rsaRun(text, mode, key, trace);
+    case "sha2":
+      return sha2Run(text, key.shaVariant, mode, trace);
   }
 }

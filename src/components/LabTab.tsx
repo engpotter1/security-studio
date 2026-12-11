@@ -13,6 +13,7 @@ import {
   KeyRound,
   Lock,
   LockOpen,
+  RefreshCw,
   Sparkles,
   Terminal,
   Wand2,
@@ -20,37 +21,26 @@ import {
 import type { AlgorithmMeta, Lang } from "../data/types";
 import type { Dict } from "../i18n/ui";
 import {
+  AES_KEYS,
   JEFFERSON_DISKS,
-  buildColumnarLayout,
   buildPlayfairGrid,
   cleanKeyword,
   gcd,
   jeffersonOrder,
+  makeRsaKey,
   matDet,
   matInverseMod26,
   mod,
   modInverse,
+  newOtpKey,
   runCipher,
-  sha256BruteForce,
+  sha2BruteForce,
   toMatrix,
-  type ColumnarLayout,
   type KeyState,
   type Mode,
 } from "../lib/ciphers";
 import { CopyButton, SectionHead } from "./ui";
-import {
-  AffineMapViz,
-  AlphabetStrip,
-  AtbashMirror,
-  CaesarWheel,
-  ColumnarViz,
-  HillViz,
-  PlayfairGridViz,
-  RailFenceViz,
-  ShaViz,
-  VigenereStream,
-  XorViz,
-} from "./viz";
+import { AesViz, AlphabetStrip, CaesarWheel, HillViz, OtpViz, PlayfairGridViz, RailFenceViz, RsaViz, ShaViz, VigenereStream } from "./viz";
 import { useAccent } from "../lib/accent";
 
 type Props = {
@@ -65,8 +55,6 @@ type Props = {
   setKeyState: (k: KeyState) => void;
 };
 
-const VALID_A = [1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25];
-
 const MATRIX_PRESETS: { label: string; size: 2 | 3; m: number[] }[] = [
   { label: "[[3,3],[2,5]]", size: 2, m: [3, 3, 2, 5] },
   { label: "[[2,3],[5,7]]", size: 2, m: [2, 3, 5, 7] },
@@ -76,7 +64,7 @@ const MATRIX_PRESETS: { label: string; size: 2 | 3; m: number[] }[] = [
 export default function LabTab({ meta, lang, t, text, setText, mode, setMode, keyState, setKeyState }: Props) {
   const accent = useAccent(meta.accent);
   const c = meta.content[lang];
-  const isHash = meta.id === "sha256";
+  const isHash = meta.id === "sha2";
   const [traceOpen, setTraceOpen] = useState(true);
   const [traceLimit, setTraceLimit] = useState(40);
   const [brute, setBrute] = useState<{ state: "idle" | "run" | "found" | "fail"; pre?: string | null; tries?: number }>({ state: "idle" });
@@ -88,43 +76,39 @@ export default function LabTab({ meta, lang, t, text, setText, mode, setMode, ke
     setTraceLimit(40);
   }, [meta.id, text, mode]);
 
+  /* One-Time Pad needs a key as long as the message; RSA needs a key pair. */
+  useEffect(() => {
+    if (meta.id === "otp" && mode === "encrypt") {
+      const need = Math.max(1, new TextEncoder().encode(text).length);
+      const have = keyState.otpKey.replace(/[^0-9a-fA-F]/g, "").length / 2;
+      if (have < need) setKeyState({ ...keyState, otpKey: newOtpKey(need) });
+    }
+    if (meta.id === "rsa" && !keyState.rsaN) setKeyState({ ...keyState, ...makeRsaKey(keyState.rsaBits) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meta.id, text, mode, keyState.otpKey, keyState.rsaN, keyState.rsaBits]);
+
   const set = (patch: Partial<KeyState>) => setKeyState({ ...keyState, ...patch });
 
   const letters = text.replace(/[^A-Za-z]/g, "").length;
   const errMsg = result.errorCode ? t.errors[result.errorCode] : null;
 
   type ShaExtras = {
+    variant: "256" | "512";
     hex: string;
     byteLength: number;
-    bitLength: number;
+    bitLength: string;
     blockCount: number;
     paddedHex: string;
-    words: number[];
-    avalanche: { mutated: string; hash: string; diffBits: number };
+    words: string[];
+    avalanche: { mutated: string; hash: string; diffBits: number; total: number };
   };
   const sha: ShaExtras | null = isHash && result.extras ? (result.extras as unknown as ShaExtras) : null;
 
   /* ---------------- derived helpers for panels ---------------- */
-  const affineOk = gcd(mod(keyState.a, 26), 26) === 1;
   const hillMat = toMatrix(keyState.matrix, keyState.size);
   const hillDet = mod(matDet(hillMat, keyState.size), 26);
   const hillOk = hillDet !== 0 && gcd(hillDet, 26) === 1;
   const hillInv = useMemo(() => (hillOk ? matInverseMod26(hillMat, keyState.size) : null), [JSON.stringify(keyState.matrix), keyState.size, hillOk]);
-
-  const columnarLayout: ColumnarLayout | null = useMemo(() => {
-    if (meta.id !== "columnar" || cleanKeyword(keyState.keyword).length === 0) return null;
-    if (mode === "decrypt" && result.extras?.layout) return result.extras.layout as ColumnarLayout;
-    if (mode === "decrypt") return null;
-    return buildColumnarLayout(text, keyState.keyword, keyState.pad);
-  }, [meta.id, keyState.keyword, keyState.pad, text, mode, result.extras]);
-
-  const xorRows = useMemo(() => {
-    if (meta.id !== "xor") return [];
-    return result.trace.slice(0, 10).map((s) => {
-      const parts = s.math.split("⊕");
-      return { p: (parts[0] ?? "").trim(), k: (parts[1] ?? "").trim(), o: s.output, label: s.label };
-    });
-  }, [meta.id, result.trace]);
 
   return (
     <div className="space-y-5 overflow-x-hidden">
@@ -172,7 +156,7 @@ export default function LabTab({ meta, lang, t, text, setText, mode, setMode, ke
                 onChange={(e) => setText(e.target.value)}
                 rows={4}
                 spellCheck={false}
-                dir={meta.id === "xor" || isHash ? undefined : "ltr"}
+                dir={isHash ? undefined : "ltr"}
                 className="field mono resize-y text-[14px] leading-relaxed"
                 placeholder={c.lab.inputPlaceholder}
               />
@@ -248,8 +232,8 @@ export default function LabTab({ meta, lang, t, text, setText, mode, setMode, ke
               lang={lang}
               accent={accent}
               keyState={keyState}
+              text={text}
               set={set}
-              affineOk={affineOk}
               hillDet={hillDet}
               hillOk={hillOk}
               hillInv={hillInv}
@@ -272,8 +256,6 @@ export default function LabTab({ meta, lang, t, text, setText, mode, setMode, ke
               keyState={keyState}
               result={result}
               accent={accent}
-              layout={columnarLayout}
-              xorRows={xorRows}
               hillInv={hillInv}
             />
           </div>
@@ -322,12 +304,12 @@ export default function LabTab({ meta, lang, t, text, setText, mode, setMode, ke
                 <motion.div
                   className="h-full rounded-full"
                   style={{ background: `linear-gradient(90deg, ${accent}, #FF5D73)` }}
-                  animate={{ width: `${(sha.avalanche.diffBits / 256) * 100}%` }}
+                  animate={{ width: `${(sha.avalanche.diffBits / sha.avalanche.total) * 100}%` }}
                   transition={{ type: "spring", stiffness: 90, damping: 18 }}
                 />
               </div>
               <span className="mono shrink-0 text-[11.5px] sm:text-[12px] font-bold" style={{ color: accent }}>
-                {sha.avalanche.diffBits} / 256 {t.lab.flipped}
+                {sha.avalanche.diffBits} / {sha.avalanche.total} {t.lab.flipped}
               </span>
             </div>
           </div>
@@ -341,7 +323,7 @@ export default function LabTab({ meta, lang, t, text, setText, mode, setMode, ke
               onClick={() => {
                 setBrute({ state: "run" });
                 setTimeout(() => {
-                  const r = sha256BruteForce(String(result.extras?.hex ?? ""), 3);
+                  const r = sha2BruteForce(String(result.extras?.hex ?? ""), sha?.variant ?? "256", 3);
                   setBrute({ state: r.found ? "found" : "fail", pre: r.found, tries: r.tries });
                 }, 40);
               }}
@@ -460,13 +442,13 @@ function KeyControls(props: {
   lang: Lang;
   accent: string;
   keyState: KeyState;
+  text: string;
   set: (p: Partial<KeyState>) => void;
-  affineOk: boolean;
   hillDet: number;
   hillOk: boolean;
   hillInv: number[][] | null;
 }) {
-  const { meta, t, accent, keyState, set, affineOk, hillDet, hillOk, hillInv } = props;
+  const { meta, t, accent, keyState, text, set, hillDet, hillOk, hillInv } = props;
   const kind = meta.keyKind;
 
   if (kind === "none" || kind === "hash") {
@@ -478,28 +460,44 @@ function KeyControls(props: {
         </div>
         <p className="mt-2 text-[12.5px] leading-relaxed text-white/48">
           {kind === "hash"
-            ? "SHA-256 takes only the message. Security comes from the fixed internal constants and the compression function, not from a secret."
-            : meta.id === "atbash"
-              ? "The mapping is fixed by the alphabet: A↔Z, B↔Y … The key space is exactly one."
-              : "The shift is welded at 13 — half of 26. Encryption and decryption are the same operation."}
+            ? "SHA-2 takes only the message. Security comes from the fixed constants and the compression function, not from a secret — the only choice is the digest size."
+            : "The mapping is fixed by the algorithm; the message is the only input."}
         </p>
-        {kind !== "hash" && (
-          <div className="mt-4 overflow-x-auto">
-            <AlphabetStrip accent={accent} mapping={(i) => (meta.id === "atbash" ? 25 - i : (i + 13) % 26)} />
-          </div>
-        )}
         {kind === "hash" && (
-          <div dir="ltr" className="ltr mono mt-3 grid grid-cols-4 gap-1.5">
-            {["6a09e667", "bb67ae85", "3c6ef372", "a54ff53a", "510e527f", "9b05688c", "1f83d9ab", "5be0cd19"].map((h) => (
-              <span key={h} className="rounded border border-white/8 bg-black/40 px-1 py-1 text-center text-[9px] text-white/45">
-                {h}
-              </span>
-            ))}
+          <div className="mt-4 space-y-3">
+            <Field label={t.lab.shaVariant}>
+              <div className="flex gap-2">
+                {(["256", "512"] as const).map((v) => (
+                  <button
+                    key={v}
+                    onClick={() => set({ shaVariant: v })}
+                    className="mono flex-1 rounded-lg border py-2 text-[12px] font-bold transition-all"
+                    style={{ borderColor: keyState.shaVariant === v ? accent : "rgba(255,255,255,0.12)", background: keyState.shaVariant === v ? `${accent}18` : "transparent", color: keyState.shaVariant === v ? accent : "rgba(255,255,255,0.5)" }}
+                  >
+                    SHA-{v}
+                  </button>
+                ))}
+              </div>
+            </Field>
+            <div dir="ltr" className="ltr mono grid grid-cols-4 gap-1.5">
+              {(keyState.shaVariant === "512"
+                ? ["6a09e667f3bcc908", "bb67ae8584caa73b", "3c6ef372fe94f82b", "a54ff53a5f1d36f1"]
+                : ["6a09e667", "bb67ae85", "3c6ef372", "a54ff53a"]
+              ).map((h) => (
+                <span key={h} className="rounded border border-white/8 bg-black/40 px-1 py-1 text-center text-[9px] text-white/45">
+                  {h}
+                </span>
+              ))}
+            </div>
+            <p dir="ltr" className="ltr mono text-[11px] text-white/38">
+              {keyState.shaVariant === "512" ? "80 rounds · 1024-bit blocks · 128 hex chars" : "64 rounds · 512-bit blocks · 64 hex chars"}
+            </p>
           </div>
         )}
       </div>
     );
   }
+
 
   if (kind === "shift") {
     return (
@@ -560,63 +558,6 @@ function KeyControls(props: {
         <Slider label={t.lab.offset} value={keyState.offset} min={0} max={11} accent={accent} onChange={(v) => set({ offset: v })} />
         <div className="mono rounded-xl border border-white/8 bg-black/30 p-3 text-[11px] text-white/45">
           cycle length = 2(k−1) = {2 * (keyState.rails - 1)}
-        </div>
-      </div>
-    );
-  }
-
-  if (kind === "columnKey") {
-    const kw = cleanKeyword(keyState.keyword);
-    const order = kw.split("").map((ch, i) => ({ ch, i })).sort((a, b) => (a.ch === b.ch ? a.i - b.i : a.ch < b.ch ? -1 : 1));
-    return (
-      <div className="space-y-4">
-        <Field label={t.lab.keyword}>
-          <input dir="ltr" className="field mono uppercase" value={keyState.keyword} maxLength={14} onChange={(e) => set({ keyword: e.target.value })} placeholder="ZEBRA" />
-        </Field>
-        <div dir="ltr" className="ltr flex flex-wrap gap-1.5">
-          {kw.split("").map((ch, i) => {
-            const rank = order.findIndex((o) => o.i === i) + 1;
-            return (
-              <div key={i} className="flex flex-col items-center gap-1">
-                <span className="mono grid h-8 w-8 place-items-center rounded-lg text-[13px] font-bold text-white/80" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                  {ch}
-                </span>
-                <span className="mono grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold" style={{ background: `${accent}20`, color: accent }}>
-                  {rank}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/8 bg-white/[0.02] px-3 py-2.5 transition-colors hover:border-white/16">
-          <input type="checkbox" checked={keyState.pad} onChange={(e) => set({ pad: e.target.checked })} className="h-4 w-4 accent-[#22D3EE]" />
-          <span className="text-[12.5px] text-white/65">{t.lab.padOption}</span>
-        </label>
-      </div>
-    );
-  }
-
-  if (kind === "affine") {
-    const aInv = modInverse(mod(keyState.a, 26), 26);
-    return (
-      <div className="space-y-4">
-        <Field label={t.lab.multiplier}>
-          <div className="flex flex-wrap gap-1.5">
-            {VALID_A.map((v) => (
-              <button key={v} onClick={() => set({ a: v })} className="mono h-9 w-9 rounded-lg border text-[12.5px] font-bold transition-all hover:-translate-y-0.5" style={{ borderColor: keyState.a === v ? accent : "rgba(255,255,255,0.12)", background: keyState.a === v ? `${accent}1c` : "transparent", color: keyState.a === v ? accent : "rgba(255,255,255,0.5)" }}>
-                {v}
-              </button>
-            ))}
-            {[2, 4, 13, 26].map((v) => (
-              <button key={v} onClick={() => set({ a: v })} title="invalid on purpose" className="mono h-9 w-9 rounded-lg border border-dashed border-[#FF5D73]/40 text-[12.5px] font-bold text-[#FF5D73]/70 transition-all hover:-translate-y-0.5" style={{ background: keyState.a === v ? "rgba(255,93,115,0.14)" : "transparent" }}>
-                {v}
-              </button>
-            ))}
-          </div>
-        </Field>
-        <Slider label={t.lab.additive} value={keyState.b} min={0} max={25} accent={accent} onChange={(v) => set({ b: v })} />
-        <div dir="ltr" className={`ltr mono rounded-xl border px-3 py-2.5 text-[11.5px] ${affineOk ? "border-[#38E0B0]/30 bg-[#38E0B0]/[0.06] text-[#7ef0cd]" : "border-[#FF5D73]/35 bg-[#FF5D73]/[0.07] text-[#ffb3be]"}`}>
-          gcd({mod(keyState.a, 26)}, 26) = {gcd(mod(keyState.a, 26), 26)} → {affineOk ? `a⁻¹ = ${aInv}` : "NOT invertible"}
         </div>
       </div>
     );
@@ -689,34 +630,100 @@ function KeyControls(props: {
     );
   }
 
-  /* xor */
+  if (kind === "otp") {
+    const clean = keyState.otpKey.replace(/[^0-9a-fA-F]/g, "");
+    const keyBytes = Math.floor(clean.length / 2);
+    const msgBytes = new TextEncoder().encode(text).length;
+    const enough = keyBytes >= msgBytes;
+    return (
+      <div className="space-y-4">
+        <Field label={t.lab.otpKey}>
+          <textarea dir="ltr" rows={3} spellCheck={false} className="field mono text-[11.5px] leading-relaxed" value={keyState.otpKey} onChange={(e) => set({ otpKey: e.target.value })} />
+        </Field>
+        <div className="flex flex-wrap items-center gap-2">
+          <button className="btn btn-ghost !px-2.5 !py-1.5 !text-[11.5px]" onClick={() => set({ otpKey: newOtpKey(Math.max(1, msgBytes)) })}>
+            <RefreshCw size={12} /> {t.lab.otpGen}
+          </button>
+          <span className="mono rounded-lg border px-2.5 py-1.5 text-[11px]" style={{ borderColor: enough ? `${accent}44` : "rgba(255,93,115,0.45)", color: enough ? accent : "#ffb3be" }}>
+            {keyBytes} / {msgBytes} bytes
+          </span>
+        </div>
+        <div dir="ltr" className="ltr mono grid grid-cols-8 gap-1">
+          {(clean.slice(0, 64).match(/.{1,2}/g) ?? []).map((b, i) => (
+            <span key={i} className="rounded border border-white/8 bg-black/40 py-1 text-center text-[9.5px] text-white/50">
+              {b}
+            </span>
+          ))}
+        </div>
+        <p className="text-[11.5px] leading-relaxed text-white/45">{t.lab.otpHint}</p>
+      </div>
+    );
+  }
+
+  if (kind === "aes") {
+    const keyBytes = keyState.aesKey.replace(/[^0-9a-fA-F]/g, "").length / 2;
+    const ok = keyBytes === keyState.aesSize / 8;
+    return (
+      <div className="space-y-4">
+        <Field label={t.lab.aesSize}>
+          <div className="flex gap-2">
+            {([128, 192, 256] as const).map((b) => (
+              <button
+                key={b}
+                onClick={() => set({ aesSize: b, aesKey: AES_KEYS[b] })}
+                className="mono flex-1 rounded-lg border py-2 text-[12px] font-bold transition-all"
+                style={{ borderColor: keyState.aesSize === b ? accent : "rgba(255,255,255,0.12)", background: keyState.aesSize === b ? `${accent}18` : "transparent", color: keyState.aesSize === b ? accent : "rgba(255,255,255,0.5)" }}
+              >
+                {b}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <Field label={t.lab.aesKey}>
+          <input dir="ltr" spellCheck={false} className="field mono text-[11.5px]" value={keyState.aesKey} onChange={(e) => set({ aesKey: e.target.value })} />
+        </Field>
+        <div dir="ltr" className={`ltr mono rounded-xl border px-3 py-2.5 text-[11.5px] ${ok ? "border-[#38E0B0]/30 bg-[#38E0B0]/[0.06] text-[#7ef0cd]" : "border-[#FF5D73]/35 bg-[#FF5D73]/[0.07] text-[#ffb3be]"}`}>
+          key = {keyBytes * 8} bits {ok ? `✓ ${keyState.aesSize / 32 + 6} rounds` : `✗ expected ${keyState.aesSize} bits`}
+        </div>
+        <div className="mono rounded-xl border border-white/8 bg-black/30 p-3 text-[11px] leading-relaxed text-white/45" dir="ltr">
+          ECB · PKCS#7 · 16-byte blocks
+        </div>
+      </div>
+    );
+  }
+
+  /* rsa */
   return (
     <div className="space-y-4">
-      <Field label={t.lab.xorKey}>
-        <input dir="ltr" className="field mono" value={keyState.xorKey} maxLength={24} onChange={(e) => set({ xorKey: e.target.value })} placeholder="KEY" />
-      </Field>
-      <Field label={t.lab.xorFormat}>
+      <Field label={t.lab.rsaSize}>
         <div className="flex gap-2">
-          {(["hex", "base64", "bin"] as const).map((f) => (
+          {([512, 768, 1024] as const).map((b) => (
             <button
-              key={f}
-              onClick={() => set({ xorOut: f })}
-              className="mono flex-1 rounded-lg border py-2 text-[12px] font-bold uppercase transition-all"
-              style={{ borderColor: keyState.xorOut === f ? accent : "rgba(255,255,255,0.12)", background: keyState.xorOut === f ? `${accent}18` : "transparent", color: keyState.xorOut === f ? accent : "rgba(255,255,255,0.5)" }}
+              key={b}
+              onClick={() => set({ ...makeRsaKey(b), rsaBits: b })}
+              className="mono flex-1 rounded-lg border py-2 text-[12px] font-bold transition-all"
+              style={{ borderColor: keyState.rsaBits === b ? accent : "rgba(255,255,255,0.12)", background: keyState.rsaBits === b ? `${accent}18` : "transparent", color: keyState.rsaBits === b ? accent : "rgba(255,255,255,0.5)" }}
             >
-              {f}
+              {b}
             </button>
           ))}
         </div>
       </Field>
-      <div className="mono rounded-xl border border-white/8 bg-black/30 p-3 text-[11px] leading-relaxed text-white/45">
-        <div dir="ltr" className="ltr">
-          key bytes: {Array.from(new TextEncoder().encode(keyState.xorKey)).map((b) => b.toString(16).padStart(2, "0")).join(" ") || "—"}
+      <button className="btn btn-ghost w-full" onClick={() => set(makeRsaKey(keyState.rsaBits))}>
+        <RefreshCw size={13} /> {t.lab.rsaGen}
+      </button>
+      <div dir="ltr" className="ltr space-y-2">
+        <div className="rounded-lg border border-white/8 bg-black/40 px-3 py-2">
+          <div className="mono text-[10px] text-white/30">{t.lab.rsaPub}</div>
+          <div className="mono break-all text-[10.5px] text-white/60">n = {keyState.rsaN || "—"}</div>
+          <div className="mono text-[10.5px] text-white/60">e = {keyState.rsaE || "—"}</div>
         </div>
-        <div className="mt-1" dir="ltr">
-          0⊕0=0 · 0⊕1=1 · 1⊕0=1 · 1⊕1=0
+        <div className="rounded-lg border px-3 py-2" style={{ borderColor: `${accent}33`, background: `${accent}0a` }}>
+          <div className="mono text-[10px] text-white/30">{t.lab.rsaPriv}</div>
+          <div className="mono break-all text-[10.5px]" style={{ color: accent }}>d = {keyState.rsaD || "—"}</div>
         </div>
       </div>
+      <p className="text-[11.5px] leading-relaxed text-white/45">{t.lab.rsaHint}</p>
     </div>
   );
 }
@@ -731,8 +738,6 @@ function Visualization({
   keyState,
   result,
   accent,
-  layout,
-  xorRows,
   hillInv,
 }: {
   meta: AlgorithmMeta;
@@ -741,30 +746,17 @@ function Visualization({
   keyState: KeyState;
   result: ReturnType<typeof runCipher>;
   accent: string;
-  layout: ColumnarLayout | null;
-  xorRows: { p: string; k: string; o: string; label: string }[];
   hillInv: number[][] | null;
 }) {
+  const aesRounds = (result.extras?.rounds as { round: number; label: string; state: number[] }[] | undefined) ?? [];
+  const otpKey = String(result.extras?.keyHex ?? keyState.otpKey);
+
   switch (meta.id) {
     case "caesar":
       return (
         <div className="grid gap-6 md:grid-cols-2 md:items-center">
           <CaesarWheel shift={mod(keyState.shift, 26)} accent={accent} />
           <AlphabetStrip accent={accent} mapping={(i) => (mode === "decrypt" ? mod(i - keyState.shift, 26) : (i + keyState.shift) % 26)} />
-        </div>
-      );
-    case "rot13":
-      return (
-        <div className="grid gap-6 md:grid-cols-2 md:items-center">
-          <CaesarWheel shift={13} accent={accent} />
-          <AlphabetStrip accent={accent} mapping={(i) => (i + 13) % 26} />
-        </div>
-      );
-    case "atbash":
-      return (
-        <div className="space-y-5">
-          <AtbashMirror accent={accent} />
-          <AlphabetStrip accent={accent} mapping={(i) => 25 - i} />
         </div>
       );
     case "vigenere":
@@ -775,24 +767,6 @@ function Visualization({
       return <PlayfairGridViz grid={buildPlayfairGrid(keyState.keyword)} text={text} mode={mode} accent={accent} />;
     case "railfence":
       return <RailFenceViz text={text} rails={keyState.rails} offset={keyState.offset} accent={accent} mode={mode} />;
-    case "columnar":
-      return layout ? (
-        <ColumnarViz layout={layout} keyword={keyState.keyword} accent={accent} />
-      ) : (
-        <p className="mono py-8 text-center text-[12px] text-white/30">paste the ciphertext produced in encrypt mode</p>
-      );
-    case "affine":
-      return (
-        <div className="grid gap-6 md:grid-cols-2 md:items-center">
-          <AffineMapViz a={mod(keyState.a, 26)} b={keyState.b} mode={mode} accent={accent} />
-          <div className="space-y-2">
-            <AlphabetStrip accent={accent} mapping={(i) => (mode === "decrypt" && props_inv(keyState.a) !== null ? mod(props_inv(keyState.a)! * (i - keyState.b), 26) : mod(keyState.a * i + keyState.b, 26))} />
-            <div dir="ltr" className="ltr mono rounded-xl border border-white/8 bg-black/30 px-3 py-2 text-[11.5px] text-white/45">
-              E(x) = ({mod(keyState.a, 26)}·x + {keyState.b}) mod 26
-            </div>
-          </div>
-        </div>
-      );
     case "hill":
       return (
         <div className="space-y-4">
@@ -811,20 +785,33 @@ function Visualization({
           )}
         </div>
       );
-    case "xor":
-      return xorRows.length ? (
-        <XorViz rows={xorRows} accent={accent} />
+    case "otp":
+      return otpKey ? (
+        <OtpViz keyHex={otpKey} text={text} mode={mode} accent={accent} />
       ) : (
-        <p className="mono py-8 text-center text-[12px] text-white/30">type a message and a key</p>
+        <p className="mono py-8 text-center text-[12px] text-white/30">generate a key to see the byte stream</p>
       );
-    case "sha256":
+    case "aes":
+      return aesRounds.length ? (
+        <AesViz rounds={aesRounds} cipherHex={String(result.extras?.cipherHex ?? "")} accent={accent} />
+      ) : (
+        <p className="mono py-8 text-center text-[12px] text-white/30">type a message to watch the state matrix change</p>
+      );
+    case "rsa":
+      return keyState.rsaN ? (
+        <RsaViz n={keyState.rsaN} e={keyState.rsaE} d={keyState.rsaD} trace={result.trace} accent={accent} />
+      ) : (
+        <p className="mono py-8 text-center text-[12px] text-white/30">generate a key pair to see the modular powers</p>
+      );
+    case "sha2":
       return result.extras?.hex ? (
         <ShaViz
           hex={String(result.extras.hex)}
           blocks={Number(result.extras.blockCount)}
           byteLength={Number(result.extras.byteLength)}
-          bitLength={Number(result.extras.bitLength)}
-          words={(result.extras.words as number[]) ?? []}
+          bitLength={String(result.extras.bitLength)}
+          words={(result.extras.words as string[]) ?? []}
+          variant={(result.extras.variant as "256" | "512") ?? "256"}
           accent={accent}
         />
       ) : (
@@ -833,24 +820,18 @@ function Visualization({
   }
 }
 
-function props_inv(a: number) {
-  return modInverse(mod(a, 26), 26);
-}
-
 function vizTitle(id: AlgorithmMeta["id"], t: Dict) {
   const map: Record<string, string> = {
     caesar: t.lab.wheel,
-    rot13: t.lab.wheel,
-    atbash: t.lab.mirror,
     vigenere: t.lab.keyStream,
     playfair: t.lab.grid,
     railfence: t.lab.fence,
-    columnar: t.lab.columns,
-    affine: t.lab.affineLine,
     hill: t.lab.blocksTitle,
-    xor: t.lab.xorBits,
     jefferson: t.lab.columns,
-    sha256: t.lab.digest,
+    otp: t.lab.otpBits,
+    aes: t.lab.aesState,
+    rsa: t.lab.rsaKeys,
+    sha2: t.lab.digest,
   };
   return map[id] ?? t.lab.viz;
 }
@@ -858,16 +839,15 @@ function vizTitle(id: AlgorithmMeta["id"], t: Dict) {
 function vizHint(id: AlgorithmMeta["id"], t: Dict) {
   const map: Record<string, string> = {
     caesar: t.lab.wheelHint,
-    rot13: t.lab.wheelHint,
-    atbash: "Every letter maps to its mirror at distance 25 − x. The cipher is its own inverse.",
     vigenere: t.lab.keyStreamHint,
     playfair: t.lab.gridHint,
     railfence: t.lab.fenceHint,
-    columnar: t.lab.columnsHint,
-    affine: t.lab.affineHint,
     hill: "Each block of n letters becomes a vector; the highlighted row of M produces one ciphertext letter.",
-    xor: t.lab.xorHint,
-    sha256: "Padding → 512-bit blocks → 16-word schedule → 64 compression rounds → 256-bit digest.",
+    jefferson: t.lab.columnsHint,
+    otp: t.lab.otpHint,
+    aes: t.lab.aesHint,
+    rsa: t.lab.rsaHint,
+    sha2: t.lab.shaHint,
   };
   return map[id] ?? "";
 }

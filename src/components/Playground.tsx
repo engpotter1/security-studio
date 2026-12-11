@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpenText, Check, ChevronDown, Copy, Eraser, Info, Play, Sparkles } from "lucide-react";
+import { BookOpenText, Check, ChevronDown, Copy, Eraser, Info, Play, RefreshCw, Sparkles } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
 import { ALGORITHMS, DEFAULT_TEXT, byId } from "../data/algorithms";
-import { defaultKey, runCipher, type AlgorithmId, type KeyState, type Mode } from "../lib/ciphers";
+import { AES_KEYS, defaultKey, makeRsaKey, newOtpKey, runCipher, type AlgorithmId, type KeyState, type Mode } from "../lib/ciphers";
 import MasriCard from "./MasriCard";
 
 const CYAN = "#22d3ee";
@@ -166,7 +166,10 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
     setId(nid);
     setMode("encrypt");
     setText(DEFAULT_TEXT[nid]);
-    setKeyState({ ...defaultKey });
+    const next: KeyState = { ...defaultKey };
+    if (nid === "otp") next.otpKey = newOtpKey(Math.max(1, new TextEncoder().encode(DEFAULT_TEXT[nid]).length));
+    if (nid === "rsa") Object.assign(next, makeRsaKey(next.rsaBits));
+    setKeyState(next);
     setResult({ out: "", error: null });
     setCopied(false);
   };
@@ -176,7 +179,15 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
   const run = () => {
     setRunning(true);
     setTimeout(() => {
-      const r = runCipher(id, mode, text, keyState);
+      let ks = keyState;
+      if (id === "otp" && mode === "encrypt") {
+        const need = Math.max(1, new TextEncoder().encode(text).length);
+        if (ks.otpKey.replace(/[^0-9a-fA-F]/g, "").length / 2 < need) {
+          ks = { ...ks, otpKey: newOtpKey(need) };
+          setKeyState(ks);
+        }
+      }
+      const r = runCipher(id, mode, text, ks);
       if (r.errorCode) {
         setResult({ out: "", error: t.errors[r.errorCode] ?? r.errorDetail ?? r.errorCode });
       } else {
@@ -227,7 +238,6 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
           </div>
         );
       case "keyword":
-      case "columnKey":
         return (
           <div>
             <label className={labelCls}>{t.pg.keyKeyword}</label>
@@ -239,20 +249,6 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
           <div>
             <label className={labelCls}>{t.pg.keyRails}</label>
             <input type="number" min={2} max={12} value={keyState.rails} onChange={(e) => patchKey({ rails: Number(e.target.value) })} className={inputCls} dir="ltr" />
-          </div>
-        );
-      case "affine":
-        return (
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelCls}>{t.pg.keyA}</label>
-              <input type="number" value={keyState.a} onChange={(e) => patchKey({ a: Number(e.target.value) })} className={inputCls} dir="ltr" />
-            </div>
-            <div>
-              <label className={labelCls}>{t.pg.keyB}</label>
-              <input type="number" value={keyState.b} onChange={(e) => patchKey({ b: Number(e.target.value) })} className={inputCls} dir="ltr" />
-            </div>
-            <p className="mono col-span-2 text-[10.5px] text-white/35 light:text-slate-500" dir="ltr">{t.pg.validA}</p>
           </div>
         );
       case "matrix": {
@@ -287,23 +283,61 @@ export default function Playground({ t, lang, onDeep }: { t: Dict; lang: Lang; o
           </div>
         );
       }
-      case "xor":
+      case "otp":
+        return (
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+            <div>
+              <label className={labelCls}>{t.lab.otpKey}</label>
+              <input value={keyState.otpKey} onChange={(e) => patchKey({ otpKey: e.target.value })} className={inputCls} dir="ltr" placeholder="a3f19c…" />
+            </div>
+            <div className="flex items-end">
+              <button
+                type="button"
+                onClick={() => patchKey({ otpKey: newOtpKey(Math.max(1, new TextEncoder().encode(text).length)) })}
+                className="mono inline-flex cursor-pointer items-center gap-2 rounded-xl border border-cyan-400/50 px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.16em] text-cyan-300 light:border-teal-600/50 light:text-teal-700"
+              >
+                <RefreshCw size={13} /> {t.lab.otpGen}
+              </button>
+            </div>
+          </div>
+        );
+      case "aes":
         return (
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className={labelCls}>{t.pg.keyXor}</label>
-              <input value={keyState.xorKey} onChange={(e) => patchKey({ xorKey: e.target.value })} className={inputCls} dir="ltr" placeholder="KEY" />
-            </div>
-            <div>
-              <label className={labelCls}>{t.pg.keyXorFmt}</label>
+              <label className={labelCls}>{t.lab.aesSize}</label>
               <div>
                 <Pills
-                  options={[{ v: "hex" as const, label: "hex" }, { v: "base64" as const, label: "base64" }, { v: "bin" as const, label: "binary" }]}
-                  value={keyState.xorOut}
-                  onPick={(v) => patchKey({ xorOut: v })}
+                  options={[{ v: 128, label: "128" }, { v: 192, label: "192" }, { v: 256, label: "256" }]}
+                  value={keyState.aesSize}
+                  onPick={(v) => patchKey({ aesSize: v as 128 | 192 | 256, aesKey: AES_KEYS[v as 128 | 192 | 256] })}
                 />
               </div>
             </div>
+            <div>
+              <label className={labelCls}>{t.lab.aesKey}</label>
+              <input value={keyState.aesKey} onChange={(e) => patchKey({ aesKey: e.target.value })} className={inputCls} dir="ltr" />
+            </div>
+          </div>
+        );
+      case "rsa":
+        return (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className={labelCls} style={{ margin: 0 }}>{t.lab.rsaSize}</label>
+              <Pills
+                options={[{ v: 512, label: "512" }, { v: 768, label: "768" }, { v: 1024, label: "1024" }]}
+                value={keyState.rsaBits}
+                onPick={(v) => patchKey({ ...makeRsaKey(v as 512 | 768 | 1024), rsaBits: v as 512 | 768 | 1024 })}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => patchKey(makeRsaKey(keyState.rsaBits))}
+              className="mono inline-flex cursor-pointer items-center gap-2 rounded-xl border border-cyan-400/50 px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.16em] text-cyan-300 light:border-teal-600/50 light:text-teal-700"
+            >
+              <RefreshCw size={13} /> {t.lab.rsaGen}
+            </button>
           </div>
         );
       default:

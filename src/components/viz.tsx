@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ALPHABET, mod, type ColumnarLayout, type PlayfairGrid } from "../lib/ciphers";
+import { ALPHABET, mod, type PlayfairGrid } from "../lib/ciphers";
+import { hexToBytes } from "../lib/bytes";
 
 const cap = (s: string, n: number) => (s.length > n ? s.slice(0, n) : s);
 
@@ -83,42 +84,6 @@ export function CaesarWheel({ shift, accent, hot }: { shift: number; accent: str
 }
 
 /* ========================= Atbash mirror ========================= */
-export function AtbashMirror({ accent }: { accent: string }) {
-  const w = 560;
-  const top = ALPHABET.split("");
-  return (
-    <div className="w-full max-w-full overflow-x-auto">
-      <svg viewBox={`0 0 ${w} 118`} className="block w-full min-w-[460px]">
-        <line x1={10} y1={59} x2={w - 10} y2={59} stroke={`${accent}33`} strokeDasharray="4 6" className="anim-dash" />
-        {top.map((ch, i) => {
-          const x = 18 + (i * (w - 36)) / 25;
-          const mirror = ALPHABET[25 - i];
-          return (
-            <g key={i}>
-              <motion.line
-                x1={x}
-                y1={30}
-                x2={x}
-                y2={88}
-                stroke={`${accent}22`}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ delay: i * 0.02, duration: 0.4 }}
-              />
-              <text x={x} y={22} textAnchor="middle" className="mono" fontSize={11} fontWeight={700} fill="rgba(255,255,255,0.72)">
-                {ch}
-              </text>
-              <text x={x} y={106} textAnchor="middle" className="mono" fontSize={11} fontWeight={700} fill={accent}>
-                {mirror}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
-}
-
 /* ========================= Vigenère key stream ========================= */
 export function VigenereStream({ text, keyword, accent, mode }: { text: string; keyword: string; accent: string; mode: "encrypt" | "decrypt" }) {
   const chars = cap(text.replace(/\s+/g, " "), 34).split("");
@@ -305,107 +270,7 @@ export function RailFenceViz({ text, rails, offset, accent, mode }: { text: stri
 }
 
 /* ========================= Columnar grid ========================= */
-export function ColumnarViz({ layout, keyword, accent }: { layout: ColumnarLayout; keyword: string; accent: string }) {
-  const kw = keyword.toUpperCase().replace(/[^A-Z]/g, "");
-  const [step, setStep] = useState(-1);
-  useEffect(() => {
-    const t = setInterval(() => setStep((s) => (s + 1) % (layout.cols + 1)), 1300);
-    return () => clearInterval(t);
-  }, [layout.cols]);
-  const activeCol = step >= 0 && step < layout.cols ? layout.order[step] : -1;
-
-  return (
-    <div className="w-full max-w-full overflow-x-auto">
-      <div dir="ltr" className="ltr inline-block min-w-full">
-        <div className="grid gap-[5px]" style={{ gridTemplateColumns: `repeat(${layout.cols}, minmax(30px, 1fr))` }}>
-          {Array.from({ length: layout.cols }).map((_, c) => (
-            <div key={`h${c}`} className="flex flex-col items-center gap-1">
-              <span className="mono text-[11px] font-bold text-white/70">{kw[c] ?? "·"}</span>
-              <motion.span
-                className="mono grid h-[19px] w-[19px] place-items-center rounded-full text-[10px] font-bold"
-                animate={{ background: c === activeCol ? accent : `${accent}18`, color: c === activeCol ? "#141003" : accent, scale: c === activeCol ? 1.15 : 1 }}
-              >
-                {layout.readOrder[c]}
-              </motion.span>
-            </div>
-          ))}
-          {layout.grid.map((row, r) =>
-            row.map((cell, c) => (
-              <motion.div
-                key={`${r}-${c}`}
-                className="cell-tile h-[34px] text-[13px]"
-                data-warm={c === activeCol}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: cell === null ? 0.25 : 1 }}
-                transition={{ delay: (r * layout.cols + c) * 0.008 }}
-              >
-                {cell === null ? "·" : cell === " " ? "␣" : cell}
-              </motion.div>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ========================= Affine map ========================= */
-export function AffineMapViz({ a, b, mode, accent }: { a: number; b: number; mode: "encrypt" | "decrypt"; accent: string }) {
-  const size = 260;
-  const cx = size / 2;
-  const cy = size / 2;
-  const R = size / 2 - 22;
-  const pt = (i: number) => {
-    const ang = ((i * (360 / 26) - 90) * Math.PI) / 180;
-    return [cx + Math.cos(ang) * R, cy + Math.sin(ang) * R] as const;
-  };
-  const mapFn = (x: number) => (mode === "decrypt" ? mod(21 * (x - b), 26) : mod(a * x + b, 26));
-  const shown = 13;
-
-  return (
-    <div className="w-full max-w-full overflow-hidden">
-      <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[250px] sm:max-w-[280px]">
-        <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(255,255,255,0.08)" />
-        {Array.from({ length: shown }).map((_, i) => {
-          const x = i * 2;
-          const [x1, y1] = pt(x);
-          const [x2, y2] = pt(mapFn(x));
-          return (
-            <motion.line
-              key={i}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke={accent}
-              strokeWidth={1.1}
-              strokeOpacity={0.5}
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ delay: i * 0.05, duration: 0.5 }}
-            />
-          );
-        })}
-        {ALPHABET.split("").map((ch, i) => {
-          const [x, y] = pt(i);
-          const hot = i % 2 === 0 && i < shown * 2;
-          return (
-            <text key={i} x={x} y={y + 3.5} textAnchor="middle" className="mono" fontSize={9} fontWeight={hot ? 800 : 400} fill={hot ? accent : "rgba(255,255,255,0.4)"}>
-              {ch}
-            </text>
-          );
-        })}
-        <text x={cx} y={cy - 2} textAnchor="middle" className="mono" fontSize={17} fontWeight={800} fill="#fff">
-          {a}x + {b}
-        </text>
-        <text x={cx} y={cy + 16} textAnchor="middle" className="mono" fontSize={8} letterSpacing="1.5" fill="rgba(255,255,255,0.35)">
-          MOD 26
-        </text>
-      </svg>
-    </div>
-  );
-}
-
 /* ========================= Hill matrix ========================= */
 export function HillViz({ matrix, size, accent, workLabel }: { matrix: number[][]; size: number; accent: string; workLabel?: string }) {
   const [active, setActive] = useState(-1);
@@ -442,50 +307,8 @@ export function HillViz({ matrix, size, accent, workLabel }: { matrix: number[][
 }
 
 /* ========================= XOR bits ========================= */
-export function XorViz({ rows, accent }: { rows: { p: string; k: string; o: string; label: string }[]; accent: string }) {
-  return (
-    <div className="w-full max-w-full space-y-1.5 overflow-x-auto pb-1">
-      {rows.map((r, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: Math.min(i * 0.04, 0.6) }}
-          dir="ltr"
-          className="ltr flex w-max min-w-full items-center gap-2 rounded-lg border border-white/6 bg-black/30 px-2 py-1.5"
-        >
-          <span className="mono w-6 shrink-0 text-center text-[12px] font-bold text-white/70">{r.label}</span>
-          <Bits value={r.p} color="rgba(255,255,255,0.55)" />
-          <span className="mono text-[13px] font-bold" style={{ color: accent }}>⊕</span>
-          <Bits value={r.k} color={accent} />
-          <span className="mono text-[13px] text-white/35">=</span>
-          <Bits value={r.o} color="#38E0B0" flip />
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
-function Bits({ value, color, flip }: { value: string; color: string; flip?: boolean }) {
-  return (
-    <span className="mono flex shrink-0 gap-[2px]">
-      {value.split("").map((b, i) => (
-        <motion.span
-          key={i}
-          className="grid h-[18px] w-[12px] sm:w-[13px] place-items-center rounded-[3px] text-[9.5px] sm:text-[10px] font-bold"
-          style={{ background: b === "1" ? `${color}26` : "transparent", color: b === "1" ? color : "rgba(255,255,255,0.22)", border: `1px solid ${b === "1" ? `${color}44` : "rgba(255,255,255,0.06)"}` }}
-          animate={flip && b === "1" ? { scale: [1, 1.25, 1] } : {}}
-          transition={{ duration: 0.5, delay: i * 0.03 }}
-        >
-          {b}
-        </motion.span>
-      ))}
-    </span>
-  );
-}
-
 /* ========================= SHA-256 pipeline ========================= */
-export function ShaViz({ hex, blocks, byteLength, bitLength, words, accent }: { hex: string; blocks: number; byteLength: number; bitLength: number; words: number[]; accent: string }) {
+export function ShaViz({ hex, blocks, byteLength, bitLength, words, variant, accent }: { hex: string; blocks: number; byteLength: number; bitLength: string; words: string[]; variant: "256" | "512"; accent: string }) {
   const bits = useMemo(
     () =>
       hex
@@ -502,8 +325,8 @@ export function ShaViz({ hex, blocks, byteLength, bitLength, words, accent }: { 
           { k: `${byteLength} B`, v: "input" },
           { k: `${bitLength}`, v: "bits" },
           { k: `${blocks}`, v: blocks === 1 ? "block" : "blocks" },
-          { k: "64", v: "rounds" },
-          { k: "256", v: "output bits" },
+          { k: variant === "512" ? "80" : "64", v: "rounds" },
+          { k: variant, v: "output bits" },
         ].map((s, i, arr) => (
           <React.Fragment key={s.v}>
             <div className="rounded-lg border border-white/8 bg-white/[0.02] px-2 sm:px-2.5 py-1.5">
@@ -525,7 +348,7 @@ export function ShaViz({ hex, blocks, byteLength, bitLength, words, accent }: { 
             className="mono rounded-[4px] border border-white/8 bg-black/40 px-1 py-1 text-center text-[8.5px] text-white/55 truncate"
             title={`W${i}`}
           >
-            {w.toString(16).padStart(8, "0")}
+            {w}
           </motion.div>
         ))}
       </div>
@@ -550,25 +373,172 @@ export function ShaViz({ hex, blocks, byteLength, bitLength, words, accent }: { 
 /* ========================= Generic alphabet strip (Atbash / substitution) ========================= */
 export function AlphabetStrip({ accent, mapping, highlight }: { accent: string; mapping?: (i: number) => number; highlight?: string }) {
   return (
-    <div dir="ltr" className="ltr w-full max-w-full overflow-x-auto pb-1">
-      <div className="flex w-max gap-[3px]">
+    <div dir="ltr" className="ltr w-full max-w-full pb-1">
+      <div className="flex w-full gap-[1px] sm:gap-[3px]">
         {ALPHABET.split("").map((ch, i) => {
           const out = mapping ? ALPHABET[mapping(i)] : ch;
           const on = highlight?.toUpperCase() === ch;
           return (
-            <div key={ch} className="flex w-[22px] shrink-0 flex-col items-center gap-1">
-              <span className="mono text-[12px] font-bold" style={{ color: on ? accent : "rgba(255,255,255,0.62)" }}>{ch}</span>
+            <div key={ch} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+              <span className="mono text-[10px] sm:text-[12px] font-bold" style={{ color: on ? accent : "rgba(255,255,255,0.62)" }}>{ch}</span>
               <span className="mono text-[8px] text-white/25">{i}</span>
               {mapping && (
                 <>
                   <motion.span initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: i * 0.015 }} className="h-3 w-px" style={{ background: `${accent}55`, transformOrigin: "top" }} />
-                  <span className="mono text-[12px] font-bold" style={{ color: accent, opacity: on ? 1 : 0.75 }}>{out}</span>
+                  <span className="mono text-[10px] sm:text-[12px] font-bold" style={{ color: accent, opacity: on ? 1 : 0.75 }}>{out}</span>
                 </>
               )}
             </div>
           );
         })}
       </div>
+    </div>
+  );
+}
+
+
+function Bits({ value, color, flip }: { value: string; color: string; flip?: boolean }) {
+  return (
+    <span className="mono flex shrink-0 gap-[2px]">
+      {value.split("").map((b, i) => (
+        <motion.span
+          key={i}
+          className="grid h-[18px] w-[12px] sm:w-[13px] place-items-center rounded-[3px] text-[9.5px] sm:text-[10px] font-bold"
+          style={{ background: b === "1" ? `${color}26` : "transparent", color: b === "1" ? color : "rgba(255,255,255,0.22)", border: `1px solid ${b === "1" ? `${color}44` : "rgba(255,255,255,0.06)"}` }}
+          animate={flip && b === "1" ? { scale: [1, 1.25, 1] } : {}}
+          transition={{ duration: 0.5, delay: i * 0.03 }}
+        >
+          {b}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
+/* ========================= One-Time Pad byte stream ========================= */
+export function OtpViz({ keyHex, text, mode, accent }: { keyHex: string; text: string; mode: "encrypt" | "decrypt"; accent: string }) {
+  const rows = useMemo(() => {
+    const key = hexToBytes(keyHex) ?? new Uint8Array();
+    let data: Uint8Array;
+    if (mode === "encrypt") data = new TextEncoder().encode(text);
+    else data = hexToBytes(text) ?? new Uint8Array();
+    const out: { label: string; p: string; k: string; o: string }[] = [];
+    const n = Math.min(data.length, key.length, 8);
+    for (let i = 0; i < n; i++) {
+      const p = data[i];
+      const k = key[i];
+      const o = p ^ k;
+      out.push({
+        label: mode === "encrypt" ? String.fromCharCode(p) : String.fromCharCode(o),
+        p: p.toString(2).padStart(8, "0"),
+        k: k.toString(2).padStart(8, "0"),
+        o: o.toString(2).padStart(8, "0"),
+      });
+    }
+    return out;
+  }, [keyHex, text, mode]);
+
+  if (rows.length === 0) return <p className="mono py-8 text-center text-[12px] text-white/30">type a message to see the key stream</p>;
+
+  return (
+    <div className="w-full max-w-full space-y-1.5 overflow-x-auto pb-1">
+      <div dir="ltr" className="ltr mono flex w-max min-w-full items-center gap-2 px-2 text-[9.5px] uppercase tracking-[0.14em] text-white/30">
+        <span className="w-6 shrink-0 text-center">#</span>
+        <span className="w-[68px] shrink-0">plain</span>
+        <span className="w-4" />
+        <span className="w-[68px] shrink-0">key</span>
+        <span className="w-4" />
+        <span className="w-[68px] shrink-0">cipher</span>
+      </div>
+      {rows.map((r, i) => (
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: Math.min(i * 0.04, 0.5) }}
+          dir="ltr"
+          className="ltr flex w-max min-w-full items-center gap-2 rounded-lg border border-white/6 bg-black/30 px-2 py-1.5"
+        >
+          <span className="mono w-6 shrink-0 text-center text-[11px] text-white/35">{i + 1}</span>
+          <Bits value={r.p} color="rgba(255,255,255,0.55)" />
+          <span className="mono text-[13px] font-bold" style={{ color: accent }}>⊕</span>
+          <Bits value={r.k} color={accent} />
+          <span className="mono text-[13px] text-white/35">=</span>
+          <Bits value={r.o} color="#38E0B0" flip />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* ========================= AES state per round ========================= */
+export function AesViz({ rounds, cipherHex, accent }: { rounds: { round: number; label: string; state: number[] }[]; cipherHex: string; accent: string }) {
+  return (
+    <div className="w-full max-w-full space-y-3">
+      <div dir="ltr" className="ltr flex gap-2 overflow-x-auto pb-2">
+        {rounds.map((r) => (
+          <div key={r.round} className="shrink-0 rounded-xl border border-white/8 bg-black/30 p-1.5">
+            <div className="mono mb-1 text-center text-[10px] font-bold" style={{ color: r.label === "final" ? "#38E0B0" : accent }}>
+              R{r.round}
+            </div>
+            <div className="grid grid-cols-4 gap-[2px]">
+              {Array.from({ length: 16 }, (_, k) => {
+                const row = k % 4;
+                const col = Math.floor(k / 4);
+                const v = r.state[4 * col + row] ?? 0;
+                return (
+                  <span
+                    key={k}
+                    className="mono grid h-[22px] w-[24px] place-items-center rounded-[3px] text-[9.5px]"
+                    style={{ background: v === 0 ? "rgba(255,255,255,0.03)" : `${accent}14`, color: v === 0 ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.75)" }}
+                  >
+                    {v.toString(16).padStart(2, "0")}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+      {cipherHex && (
+        <div dir="ltr" className="ltr mono rounded-xl border border-white/8 bg-black/40 px-3 py-2 text-[10.5px] leading-relaxed break-all text-white/55">
+          {cipherHex.length > 320 ? cipherHex.slice(0, 320) + "…" : cipherHex}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ========================= RSA key pair + powers ========================= */
+export function RsaViz({ n, e, d, trace, accent }: { n: string; e: string; d: string; trace: { label: string; math: string; output: string }[]; accent: string }) {
+  const cut = (v: string, len = 96) => (v.length > len ? v.slice(0, len) + "…" : v);
+  return (
+    <div className="w-full max-w-full space-y-3">
+      <div className="grid gap-2 sm:grid-cols-3">
+        <div className="rounded-lg border border-white/8 bg-black/40 px-3 py-2">
+          <div className="mono text-[9.5px] uppercase tracking-[0.14em] text-white/30">n = p·q</div>
+          <div className="mono break-all text-[10.5px] text-white/60" title={n}>{cut(n)}</div>
+        </div>
+        <div className="rounded-lg border border-white/8 bg-black/40 px-3 py-2">
+          <div className="mono text-[9.5px] uppercase tracking-[0.14em] text-white/30">public e</div>
+          <div className="mono break-all text-[10.5px]" style={{ color: accent }}>{cut(e, 40)}</div>
+        </div>
+        <div className="rounded-lg border border-white/8 bg-black/40 px-3 py-2">
+          <div className="mono text-[9.5px] uppercase tracking-[0.14em] text-white/30">private d</div>
+          <div className="mono break-all text-[10.5px] text-white/60" title={d}>{cut(d)}</div>
+        </div>
+      </div>
+      {trace.length > 0 && (
+        <div dir="ltr" className="ltr space-y-1">
+          {trace.slice(0, 6).map((t, i) => (
+            <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="mono flex items-center gap-2 rounded-lg border border-white/6 bg-black/30 px-2.5 py-1.5 text-[10.5px]">
+              <span className="shrink-0 font-bold" style={{ color: accent }}>{t.label}</span>
+              <span className="truncate text-white/40">{t.math}</span>
+              <span className="ms-auto shrink-0 text-white/70">{t.output}</span>
+            </motion.div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

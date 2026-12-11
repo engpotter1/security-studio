@@ -5,7 +5,7 @@ export type Localized<T> = Record<Lang, T>;
 
 export type CategoryKey = "mono" | "poly" | "digraph" | "transposition" | "math" | "modern";
 
-export type KeyKind = "shift" | "none" | "keyword" | "rails" | "columnKey" | "affine" | "matrix" | "xor" | "hash";
+export type KeyKind = "shift" | "none" | "keyword" | "rails" | "matrix" | "otp" | "aes" | "rsa" | "hash";
 
 export type FormulaSymbol = { sym: string; meaning: string };
 

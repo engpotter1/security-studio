@@ -5,6 +5,7 @@ import type { Dict } from "../i18n/ui";
 import { ALGORITHMS } from "../data/algorithms";
 import type { KeyState, Mode } from "../lib/ciphers";
 import { Chip, StrengthMeter, Tilt } from "./ui";import { useAccent } from "../lib/accent";
+import { localizeMeta } from "../lib/localize";
 import Emblem from "./Emblem";
 import ExplanationTab from "./ExplanationTab";
 import LabTab from "./LabTab";
@@ -80,11 +81,11 @@ export default function Studio({
             </Tilt>
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <Chip color={accent} filled>{t.categories[meta.category]}</Chip>
-                <Chip color={accent}>{meta.era}</Chip>
-                <Chip color={accent}>key space · {meta.keyspace}</Chip>
-                <span className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 sm:px-3 py-1">
+              <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 sm:gap-2">
+                <Chip color={accent} filled className="max-w-full !whitespace-normal">{t.categories[meta.category]}</Chip>
+                <Chip color={accent} className="max-w-full !whitespace-normal">{localizeMeta(meta.era, lang)}</Chip>
+                <Chip color={accent} className="max-w-full !whitespace-normal">{t.home.keyspace} · {localizeMeta(meta.keyspace, lang)}</Chip>
+                <span className="flex min-w-0 max-w-full flex-wrap items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 sm:px-3 py-1">
                   <span className="mono text-[9.5px] sm:text-[10px] uppercase tracking-wider text-white/35">{t.sections.meter}</span>
                   <StrengthMeter value={meta.strength} accent={accent} />
                 </span>

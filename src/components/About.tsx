@@ -174,8 +174,8 @@ export default function About({ t }: { t: Dict }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-40px" }}
           transition={{ duration: 0.5 }}
-          className="flex items-center justify-center gap-3 text-[16px] font-bold tracking-[0.22em] text-cyan-300 light:text-teal-700"
-          style={{ fontFamily: "var(--font-display)" }}
+          className="mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-3 rounded-full border border-cyan-400/30 bg-[#04121a]/88 px-4 py-2.5 text-[15px] font-bold tracking-[0.22em] text-cyan-100 backdrop-blur-md light:border-teal-600/30 light:bg-white/92 light:text-teal-800 sm:px-5 sm:text-[16px]"
+          style={{ fontFamily: "var(--font-display)", textShadow: "0 1px 12px rgba(0,0,0,0.85)" }}
         >
           <span className="h-px w-10 bg-gradient-to-r from-transparent to-cyan-400/60 light:to-teal-600/50" />
           <Users size={18} /> {t.about2.team}
