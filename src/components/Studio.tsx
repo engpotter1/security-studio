@@ -50,7 +50,7 @@ export default function Studio({
   return (
     <div className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-9 pb-24 overflow-x-hidden">
       <nav aria-label="breadcrumb" className="mt-4 sm:mt-6 flex flex-wrap items-center gap-1.5 text-[12px] sm:text-[12.5px] font-semibold text-white/45">
-        <button onClick={onBack} className="inline-flex items-center gap-1.5 hover:text-[#22D3EE]"><LayoutGrid size={14} />{lang === "ar" ? "الرئيسية" : "Home"}</button>
+        <button onClick={onBack} className="inline-flex items-center gap-1.5 hover:text-[#22D3EE]"><LayoutGrid size={14} />{t.nav2.tools}</button>
         <ChevronRight size={12} className="rtl:-scale-x-100 opacity-50" />
         <span className="text-white/70">{meta.n}. {c.name}</span>
         <ChevronRight size={12} className="rtl:-scale-x-100 opacity-50" />
