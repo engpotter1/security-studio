@@ -406,6 +406,11 @@ function readRoute(): Route {
   return found ? { view: "tools", current: found.id } : { view: "home", current: null };
 }
 
+/** The hash a screen lives at: #/ for home, #/tools, #/about, #/<cipher>. */
+function routeUrl(current: AlgorithmId | null, view: View): string {
+  return current ? `#/${current}` : view === "home" ? "#/" : `#/${view}`;
+}
+
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
   const [lang, setLang] = useState<Lang>("en"); // English is always the default; Arabic is a toggle
@@ -439,20 +444,34 @@ export default function App() {
     try { localStorage.setItem("shadow-theme", theme); } catch { /* private mode */ }
   }, [theme]);
 
-  /* ---------- URL routing: every screen has its own hash ---------- */
-  useEffect(() => {
-    const target = current ? `#/${current}` : view === "home" ? "#/" : `#/${view}`;
-    if (window.location.hash !== target) window.history.replaceState(null, "", target);
-  }, [current, view]);
+  /* ---------- URL routing: every screen has its own hash and its own history entry ----------
+     Screens are pushed (not replaced), so the browser back button walks back through the site:
+     cipher -> cipher list -> home. Back from home leaves the site, which is what a visitor expects. */
+  const syncUrl = useCallback((nextCurrent: AlgorithmId | null, nextView: View, mode: "push" | "replace") => {
+    const url = routeUrl(nextCurrent, nextView);
+    if ((window.location.hash || "#/") === url) return;
+    if (mode === "push") window.history.pushState({ route: url }, "", url);
+    else window.history.replaceState({ route: url }, "", url);
+  }, []);
 
+  /* A bare URL gets the home hash without adding an entry, so the first back press still leaves. */
   useEffect(() => {
-    const onHash = () => {
+    syncUrl(initialRoute.current, initialRoute.view, "replace");
+  }, [initialRoute, syncUrl]);
+
+  /* Back/forward (popstate) and hand-edited hashes (hashchange) only read the URL; they never push. */
+  useEffect(() => {
+    const onHistory = () => {
       const r = readRoute();
       setCurrent(r.current);
       setView(r.current ? "tools" : r.view);
     };
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    window.addEventListener("popstate", onHistory);
+    window.addEventListener("hashchange", onHistory);
+    return () => {
+      window.removeEventListener("popstate", onHistory);
+      window.removeEventListener("hashchange", onHistory);
+    };
   }, []);
 
   /* ---------- per-algorithm lab state (deep-dive studio) ---------- */
@@ -475,20 +494,23 @@ export default function App() {
   const goView = useCallback((v: View) => {
     setCurrent(null);
     setView(v);
+    syncUrl(null, v, "push");
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [syncUrl]);
 
   const openDeep = useCallback((id: AlgorithmId) => {
     setCurrent(id);
     setTab("explain");
+    syncUrl(id, "tools", "push");
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [syncUrl]);
 
   const closeDeep = useCallback(() => {
     setCurrent(null);
     setView("tools");
+    syncUrl(null, "tools", "push");
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [syncUrl]);
 
   /* ---------- keyboard navigation inside the deep-dive ---------- */
   useEffect(() => {
