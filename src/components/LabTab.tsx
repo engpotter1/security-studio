@@ -404,13 +404,13 @@ export default function LabTab({ meta, lang, t, text, setText, mode, setMode, ke
                           style={{ minWidth: 0 }}
                         >
                           <span className="text-white/25">{String(s.idx).padStart(2, "0")}</span>
-                          <span className="font-bold" style={{ color: s.kind === "skip" ? "rgba(255,255,255,0.35)" : "#fff" }}>
+                          <span className={"font-bold " + (s.kind === "skip" ? "text-white/35" : "text-white")}>
                             {s.label}
                           </span>
                           <span className="truncate" style={{ color: s.kind === "skip" ? "rgba(255,255,255,0.25)" : `${accent}cc` }} title={s.math}>
                             {s.math}
                           </span>
-                          <span className="text-center font-bold" style={{ color: s.kind === "pad" ? "#38E0B0" : s.kind === "skip" ? "rgba(255,255,255,0.3)" : "#fff" }}>
+                          <span className={"text-center font-bold " + (s.kind === "pad" ? "text-[#38E0B0] light:text-emerald-700" : s.kind === "skip" ? "text-white/30" : "text-white")}>
                             {s.output}
                           </span>
                           <span className="truncate text-end text-[10.5px] text-white/35">{s.rule ? t.rules[s.rule as keyof Dict["rules"]] ?? s.rule : ""}</span>
