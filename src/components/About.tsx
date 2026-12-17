@@ -82,6 +82,8 @@ function HaloAvatar({
 }
 
 export default function About({ t }: { t: Dict }) {
+  /* the credit line follows the site language; Arabic is the only RTL case */
+  const rtl = /[\u0600-\u06FF]/.test(t.about2.supervised);
   return (
     <div className="relative mx-auto w-full max-w-[980px] px-5 py-14 sm:px-8 sm:py-20">
       <style>{`
@@ -217,16 +219,16 @@ export default function About({ t }: { t: Dict }) {
               </span>
             </div>
             <div
-              dir="rtl"
-              lang="ar"
+              dir={rtl ? "rtl" : "ltr"}
+              lang={rtl ? "ar" : "en"}
               className="mt-2 flex items-center justify-center gap-2.5 rounded-[10px] border-t border-cyan-300/25 bg-cyan-300/[0.05] px-1 py-3 light:border-teal-600/20 light:bg-teal-600/[0.05]"
             >
               <span className="h-1.5 w-1.5 rotate-45 bg-cyan-300/75 light:bg-teal-600/70" />
               <span
                 className="text-[17px] leading-[1.7] text-cyan-50 light:text-teal-900"
-                style={{ fontFamily: "var(--font-arabic)", letterSpacing: 0 }}
+                style={{ fontFamily: rtl ? "var(--font-arabic)" : "var(--font-body)", letterSpacing: rtl ? 0 : "0.01em" }}
               >
-                بإشراف د. ديفيد كمال
+                {t.about2.supervised}
               </span>
               <span className="h-1.5 w-1.5 rotate-45 bg-cyan-300/75 light:bg-teal-600/70" />
             </div>
