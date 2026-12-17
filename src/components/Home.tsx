@@ -3,7 +3,7 @@ import { ChevronRight, Shield, Wrench } from "lucide-react";
 import type { Dict } from "../i18n/ui";
 import type { Lang } from "../data/types";
 
-export default function Home({ t, onStart, onDeep }: { t: Dict; lang: Lang; onStart: () => void; onDeep: () => void }) {
+export default function Home({ t, lang, onStart, onDeep }: { t: Dict; lang: Lang; onStart: () => void; onDeep: () => void }) {
   const { scrollY } = useScroll();
   const bgY = useTransform(scrollY, [0, 700], [0, 100]);
   const glowY = useTransform(scrollY, [0, 700], [0, -70]);
