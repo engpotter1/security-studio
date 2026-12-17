@@ -268,6 +268,7 @@ const en = {
     body: "Shadow Protocol is an interactive cybersecurity platform designed to explore the world of cryptography. We provide hands-on tools to encrypt, decrypt, and hash messages using various classical and modern algorithms — every engine fully implemented, with a live workbench, a bilingual deep-dive and a plain Egyptian-Arabic explanation for each one.",
     team: "MEET THE TEAM",
     leader: "Team Leader",
+    supervised: "Supervised by Dr. David Kamal",
   },
   footer2: { tag: "SECURE • ENCRYPT • PROTECT" },
   common: {
@@ -554,6 +555,7 @@ const ar: Dict = {
     body: "Shadow Protocol منصة تفاعلية في أمن المعلومات مصممة لاستكشاف عالم التشفير. نوفر أدوات عملية لتشفير وفك تشفير وتجزئة الرسائل بخوارزميات كلاسيكية وحديثة — كل محرك منفَّذ بالكامل، مع معمل حي وشرح مفصل بلغتين وشرح مبسط بالمصري لكل خوارزمية.",
     team: "فريق العمل",
     leader: "قائد الفريق",
+    supervised: "بإشراف د. ديفيد كمال",
   },
   footer2: { tag: "SECURE • ENCRYPT • PROTECT" },
   common: {
