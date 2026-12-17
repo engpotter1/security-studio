@@ -166,7 +166,7 @@ export default function About({ t }: { t: Dict }) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.22 }}
-          className="mx-auto mt-6 max-w-[700px] text-[15px] leading-[2] text-white/85 [text-shadow:0_1px_5px_rgba(0,0,0,.75)] light:text-slate-600"
+          className="mx-auto mt-6 max-w-[700px] text-[15px] leading-[2] text-white/85 [text-shadow:0_1px_5px_rgba(0,0,0,.75)] light:text-slate-600 [html:not(.light)_&]:rounded-2xl [html:not(.light)_&]:bg-[#04080f]/65 [html:not(.light)_&]:px-6 [html:not(.light)_&]:py-4 [html:not(.light)_&]:text-white [html:not(.light)_&]:backdrop-blur-[3px]"
         >
           {t.about2.body}
         </motion.p>
