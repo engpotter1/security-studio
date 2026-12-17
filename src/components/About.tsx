@@ -185,34 +185,52 @@ export default function About({ t }: { t: Dict }) {
           <span className="h-px w-10 bg-gradient-to-l from-transparent to-cyan-400/60 light:to-teal-600/50" />
         </motion.div>
 
-        {/* supervisor group photo - sits above the team leader card */}
+        {/* supervisor group photo - framed like a site exhibit */}
         <motion.figure
-          initial={{ opacity: 0, y: 22, scale: 0.97 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          initial={{ opacity: 0, y: 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-40px" }}
           transition={{ duration: 0.6 }}
-          className="mx-auto mt-10 w-full max-w-[520px]"
+          className="mx-auto mt-10 w-full max-w-[560px]"
         >
           <div
-            className="about-card rounded-3xl border border-cyan-300/35 light:border-teal-600/30"
-            style={{ boxShadow: "0 0 70px -22px rgba(34,211,238,.55)" }}
+            className="about-card relative rounded-[22px] border border-cyan-300/40 bg-[#050f16]/92 p-3 light:border-teal-600/35 light:bg-white"
+            style={{ boxShadow: "0 0 80px -26px rgba(34,211,238,.6), 0 24px 60px -30px rgba(0,0,0,.9)" }}
           >
             <span className="sheen" />
-            <img
-              src={SUPERVISOR_GROUP_URL}
-              alt="فريق Shadow Protocol مع د. ديفيد كمال"
-              draggable={false}
-              className="block h-auto w-full rounded-3xl"
-            />
+            <div className="mono mb-2.5 flex items-center justify-between px-0.5 text-[9px] font-bold uppercase tracking-[0.32em] text-cyan-200/70 light:text-teal-700/80">
+              <span className="flex items-center gap-1.5"><Shield size={10} /> Shadow Protocol</span>
+              <span>Team 2026</span>
+            </div>
+            <div className="relative overflow-hidden rounded-[14px] border border-cyan-300/25 light:border-teal-600/25">
+              <img
+                src={SUPERVISOR_GROUP_URL}
+                alt="فريق Shadow Protocol مع د. ديفيد كمال"
+                draggable={false}
+                className="block h-auto w-full"
+              />
+              <span className="pointer-events-none absolute inset-0">
+                <span className="absolute left-2 top-2 h-5 w-5 rounded-tl-[7px] border-l-2 border-t-2 border-cyan-300/85 light:border-teal-600/70" />
+                <span className="absolute right-2 top-2 h-5 w-5 rounded-tr-[7px] border-r-2 border-t-2 border-cyan-300/85 light:border-teal-600/70" />
+                <span className="absolute bottom-2 left-2 h-5 w-5 rounded-bl-[7px] border-b-2 border-l-2 border-cyan-300/85 light:border-teal-600/70" />
+                <span className="absolute bottom-2 right-2 h-5 w-5 rounded-br-[7px] border-b-2 border-r-2 border-cyan-300/85 light:border-teal-600/70" />
+              </span>
+            </div>
+            <div
+              dir="rtl"
+              lang="ar"
+              className="mt-2 flex items-center justify-center gap-2.5 rounded-[10px] border-t border-cyan-300/25 bg-cyan-300/[0.05] px-1 py-3 light:border-teal-600/20 light:bg-teal-600/[0.05]"
+            >
+              <span className="h-1.5 w-1.5 rotate-45 bg-cyan-300/75 light:bg-teal-600/70" />
+              <span
+                className="text-[17px] leading-[1.7] text-cyan-50 light:text-teal-900"
+                style={{ fontFamily: "var(--font-arabic)", letterSpacing: 0 }}
+              >
+                بإشراف د. ديفيد كمال
+              </span>
+              <span className="h-1.5 w-1.5 rotate-45 bg-cyan-300/75 light:bg-teal-600/70" />
+            </div>
           </div>
-          <figcaption
-            dir="rtl"
-            lang="ar"
-            className="mx-auto mt-4 w-fit max-w-full text-center text-[16px] leading-[1.9] text-cyan-100/95 [text-shadow:0_1px_6px_rgba(0,0,0,.85)] light:text-teal-800"
-            style={{ fontFamily: "var(--font-arabic)", letterSpacing: 0 }}
-          >
-            بإشراف د. ديفيد كمال
-          </figcaption>
         </motion.figure>
 
         {/* leader card */}
