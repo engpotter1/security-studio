@@ -28,16 +28,16 @@ export default function Home({ t, onStart, onDeep }: { t: Dict; lang: Lang; onSt
             initial="hidden"
             animate="show"
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } } }}
-            className="max-w-[640px]"
+            className={lang === "ar" ? "ms-auto max-w-[560px]" : "max-w-[640px]"}
           >
             <motion.h1
               variants={{ hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: [0.22, 0.8, 0.24, 1] } } }}
-              className="text-[36px] font-bold leading-[1.12] tracking-wide text-white light:text-slate-900 min-[420px]:text-[42px] sm:text-[52px]"
-              style={{ fontFamily: "var(--font-display)", textShadow: "0 2px 18px rgba(0,0,0,0.35)" }}
+              className={lang === "ar" ? "text-[36px] font-bold leading-[1.3] text-white light:text-slate-900 min-[420px]:text-[40px] sm:text-[60px] sm:leading-[1.22]" : "text-[36px] font-bold leading-[1.12] tracking-wide text-white light:text-slate-900 min-[420px]:text-[42px] sm:text-[52px]"}
+              style={{ fontFamily: lang === "ar" ? "var(--font-arabic-display)" : "var(--font-display)", textShadow: "0 2px 18px rgba(0,0,0,0.35)" }}
             >
               {t.home2.welcomeA}
               <br />
-              <span className="text-shimmer" style={{ filter: "drop-shadow(0 0 22px rgba(34,211,238,0.45))" }}>{t.home2.welcomeB}</span>
+              <span className={"text-shimmer" + (lang === "ar" ? " whitespace-nowrap text-[0.68em]" : "")} style={{ fontFamily: lang === "ar" ? "var(--font-display)" : undefined, fontStyle: lang === "ar" ? "italic" : undefined, fontWeight: lang === "ar" ? 700 : undefined, filter: "drop-shadow(0 0 22px rgba(34,211,238,0.45))" }}>{t.home2.welcomeB}</span>
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8 } } }}
