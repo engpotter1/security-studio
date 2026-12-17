@@ -50,7 +50,7 @@ export default function Home({ t, onStart, onDeep }: { t: Dict; lang: Lang; onSt
               onClick={onStart}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
-              className="mono mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full border border-cyan-400/80 px-8 py-3.5 text-[13px] font-bold uppercase tracking-[0.22em] text-cyan-300 transition-all duration-300 hover:bg-cyan-400/10 hover:tracking-[0.3em] light:border-teal-700 light:bg-teal-700 light:text-white light:hover:bg-teal-800 light:shadow-[0_16px_36px_-14px_rgba(13,148,136,0.6)]"
+              className="mono mt-8 inline-flex cursor-pointer items-center gap-2 rounded-full border border-cyan-400/80 px-8 py-3.5 text-[13px] font-bold uppercase tracking-[0.22em] text-cyan-300 transition-all duration-300 [html:not(.light)_&]:bg-[#041019]/88 [html:not(.light)_&]:hover:bg-[#06202f] [html:not(.light)_&]:backdrop-blur-[2px] hover:tracking-[0.3em] light:border-teal-700 light:bg-teal-700 light:text-white light:hover:bg-teal-800 light:shadow-[0_16px_36px_-14px_rgba(13,148,136,0.6)]"
               style={{ boxShadow: "0 0 26px -6px rgba(34,211,238,0.55), inset 0 0 20px -12px rgba(34,211,238,0.7)" }}
             >
               {t.home2.start}
