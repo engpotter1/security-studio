@@ -41,8 +41,7 @@ export default function Home({ t, lang, onStart, onDeep }: { t: Dict; lang: Lang
             </motion.h1>
             <motion.p
               variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.8 } } }}
-              className="mt-4 max-w-[460px] text-[15px] leading-relaxed text-white/80 light:text-slate-800 sm:text-[17px]"
-            >
+              className={lang === "ar" ? "mt-4 max-w-[460px] rounded-[10px] px-3.5 py-2 text-[15px] leading-relaxed text-white light:text-slate-800 sm:text-[18px] [html:not(.light)_&]:bg-[#04080f]/45 [html:not(.light)_&]:backdrop-blur-[2px]" : "mt-4 max-w-[460px] text-[15px] leading-relaxed text-white/80 light:text-slate-800 sm:text-[17px]"}            >
               {t.home2.lead}
             </motion.p>
             <motion.button
